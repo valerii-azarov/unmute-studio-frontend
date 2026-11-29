@@ -1,0 +1,6 @@
+@use '../../styles/tokens' as *;
+
+.replace {
+  @include tool-button;
+  width: 100%;
+}

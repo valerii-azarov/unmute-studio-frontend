@@ -17,10 +17,12 @@ const SCALE_EPSILON = 0.001;
 type ElementNodeProps = {
   element: DesignElement;
   palette: Palette;
+  isEditing: boolean;
   onChange: (id: string, patch: ElementPatch) => void;
+  onStartEditing: (id: string) => void;
 };
 
-const ElementNode = ({ element, palette, onChange }: ElementNodeProps) => {
+const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: ElementNodeProps) => {
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
   const liveRef = useRef<{ width: number; height: number } | null>(null);
 
@@ -109,6 +111,10 @@ const ElementNode = ({ element, palette, onChange }: ElementNodeProps) => {
     });
   };
 
+  const handleDoubleTap = () => {
+    if (element.type === 'text' && !element.locked) onStartEditing(element.id);
+  };
+
   const renderContent = () => {
     switch (element.type) {
       case 'text':
@@ -118,13 +124,25 @@ const ElementNode = ({ element, palette, onChange }: ElementNodeProps) => {
           <ImageNode
             src={element.src}
             focusY={element.focusY}
+            fit={element.fit}
+            cornerRadius={element.cornerRadius}
             width={width}
             height={height}
             placeholder={palette.line}
           />
         );
       case 'shape':
-        return <ShapeNode shape={element.shape} width={width} height={height} fill={palette[element.fill]} />;
+        return (
+          <ShapeNode
+            shape={element.shape}
+            width={width}
+            height={height}
+            fill={element.fill ? palette[element.fill] : null}
+            stroke={element.stroke ? palette[element.stroke] : null}
+            strokeWidth={element.strokeWidth}
+            cornerRadius={element.cornerRadius}
+          />
+        );
       case 'brand':
         return <BrandNode element={element} width={width} height={height} color={palette[element.color]} />;
       default:
@@ -142,7 +160,10 @@ const ElementNode = ({ element, palette, onChange }: ElementNodeProps) => {
       offsetY={height / 2}
       rotation={element.rotation}
       opacity={element.opacity}
-      draggable={!element.locked}
+      visible={!isEditing}
+      draggable={!element.locked && !isEditing}
+      onDblClick={handleDoubleTap}
+      onDblTap={handleDoubleTap}
       onDragEnd={handleDragEnd}
       onTransformStart={handleTransformStart}
       onTransform={handleTransform}

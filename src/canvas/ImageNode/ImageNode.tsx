@@ -1,19 +1,44 @@
-import { Image, Rect } from 'react-konva';
+import { Group, Image, Rect } from 'react-konva';
+import type { ImageElement } from '../../design/types';
 import { useImageElement } from '../../hooks/useImageElement';
 import { imageNodeUtils } from './utils/imageNodeUtils';
+
+const HIT_FILL = 'rgba(0, 0, 0, 0)';
 
 type ImageNodeProps = {
   src: string;
   focusY: number;
+  fit: ImageElement['fit'];
+  cornerRadius: number;
   width: number;
   height: number;
   placeholder: string;
 };
 
-const ImageNode = ({ src, focusY, width, height, placeholder }: ImageNodeProps) => {
+const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder }: ImageNodeProps) => {
   const image = useImageElement(src);
+  const radius = imageNodeUtils.clampRadius(cornerRadius, width, height);
 
-  if (!image) return <Rect name="content" width={width} height={height} fill={placeholder} />;
+  if (!image) {
+    return <Rect name="content" width={width} height={height} fill={placeholder} cornerRadius={radius} />;
+  }
+
+  if (fit === 'contain') {
+    const rect = imageNodeUtils.getContainRect(image, width, height);
+    return (
+      <Group name="content">
+        <Rect width={width} height={height} fill={HIT_FILL} />
+        <Image
+          image={image}
+          x={rect.x}
+          y={rect.y}
+          width={rect.width}
+          height={rect.height}
+          cornerRadius={imageNodeUtils.clampRadius(cornerRadius, rect.width, rect.height)}
+        />
+      </Group>
+    );
+  }
 
   return (
     <Image
@@ -21,6 +46,7 @@ const ImageNode = ({ src, focusY, width, height, placeholder }: ImageNodeProps) 
       image={image}
       width={width}
       height={height}
+      cornerRadius={radius}
       crop={imageNodeUtils.getCoverCrop(image, width, height, focusY)}
     />
   );

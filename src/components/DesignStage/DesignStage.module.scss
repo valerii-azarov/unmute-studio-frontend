@@ -13,7 +13,8 @@
   }
 }
 
-.box {
+.box,
+.boxCompact {
   position: relative;
   width: 100%;
   aspect-ratio: var(--ratio);
@@ -27,6 +28,12 @@
     min-height: 0;
     aspect-ratio: auto;
     max-height: none;
+  }
+}
+
+.boxCompact {
+  @media (max-width: ($bp-desktop - 1px)) {
+    max-height: 30dvh;
   }
 }
 

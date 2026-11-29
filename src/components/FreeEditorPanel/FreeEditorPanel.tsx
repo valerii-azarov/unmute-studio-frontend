@@ -1,40 +1,46 @@
-import { FORMATS } from '../../content/formats';
 import type { Format, Theme } from '../../content/types';
-import { ui } from '../../content/ui';
-import { Segmented } from '../Segmented/Segmented';
+import { designTokens } from '../../design/designTokens';
+import { useDesign } from '../../hooks/useDesign';
+import { AddElements } from '../AddElements/AddElements';
+import { DocumentProperties } from '../DocumentProperties/DocumentProperties';
+import { ElementProperties } from '../ElementProperties/ElementProperties';
 import styles from './FreeEditorPanel.module.scss';
 
-const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.id, label: format.label }));
-
-const THEME_OPTIONS: { value: Theme; label: string }[] = [
-  { value: 'dark', label: ui.themes.dark },
-  { value: 'light', label: ui.themes.light },
-];
-
 type FreeEditorPanelProps = {
-  format: Format;
-  theme: Theme;
   onFormatChange: (format: Format) => void;
   onThemeChange: (theme: Theme) => void;
   onReset: () => void;
 };
 
-const FreeEditorPanel = ({ format, theme, onFormatChange, onThemeChange, onReset }: FreeEditorPanelProps) => {
+const FreeEditorPanel = ({ onFormatChange, onThemeChange, onReset }: FreeEditorPanelProps) => {
+  const { document, selected, select, updateElement, duplicateElement, removeElement } = useDesign();
+  const palette = designTokens.PALETTES[document.theme];
+
   return (
     <div className={styles.panel}>
-      <div className={styles.row}>
-        <Segmented label={ui.editor.format} value={format} options={FORMAT_OPTIONS} onChange={onFormatChange} />
-        <Segmented label={ui.editor.theme} value={theme} options={THEME_OPTIONS} onChange={onThemeChange} />
-      </div>
-      <section className={styles.group}>
-        <div className={styles.groupHead}>
-          <h2 className={styles.groupTitle}>{ui.freeMode.title}</h2>
-          <button type="button" className={styles.link} onClick={onReset}>
-            {ui.freeMode.reset}
-          </button>
+      {selected ? (
+        <div className={styles.sheet}>
+          <ElementProperties
+            element={selected}
+            palette={palette}
+            onChange={updateElement}
+            onDuplicate={duplicateElement}
+            onRemove={removeElement}
+            onDone={() => select(null)}
+          />
         </div>
-        <p className={styles.hint}>{ui.freeMode.hint}</p>
-      </section>
+      ) : (
+        <DocumentProperties
+          format={document.format}
+          theme={document.theme}
+          onFormatChange={onFormatChange}
+          onThemeChange={onThemeChange}
+          onReset={onReset}
+        />
+      )}
+      <div className={selected ? styles.addWhenSelected : styles.add}>
+        <AddElements />
+      </div>
     </div>
   );
 };

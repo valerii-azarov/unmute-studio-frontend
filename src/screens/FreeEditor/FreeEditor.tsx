@@ -1,5 +1,5 @@
 import type Konva from 'konva';
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DesignStage } from '../../components/DesignStage/DesignStage';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../../components/FreeEditorPanel/FreeEditorPanel';
@@ -7,11 +7,14 @@ import { FORMATS } from '../../content/formats';
 import type { Format, Photo, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { DesignProvider } from '../../context/DesignProvider';
-import { buildCoverDocument } from '../../design/templates/coverDocument';
+import { buildCoverDocument, rebuildCoverDocument } from '../../design/templates/coverDocument';
+import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
 import { useFontsReady } from '../../hooks/useFontsReady';
 import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
+
+const MOBILE_QUERY = '(max-width: 899px)';
 
 type FreeEditorClassNames = {
   stage: string;
@@ -46,7 +49,7 @@ const FreeEditor = (props: FreeEditorProps) => {
   }
 
   return (
-    <DesignProvider key={format} createInitialDocument={() => buildCoverDocument({ values, format, theme, photo })}>
+    <DesignProvider createInitialDocument={() => buildCoverDocument({ values, format, theme, photo })}>
       <FreeEditorContent {...props} />
     </DesignProvider>
   );
@@ -60,18 +63,47 @@ const FreeEditorContent = ({
   onFormatChange,
   onThemeChange,
 }: FreeEditorProps) => {
-  const { document, load, setTheme, select } = useDesign();
+  const { document, selectedId, editingId, load, setTheme, select, removeElement } = useDesign();
   const stageRef = useRef<Konva.Stage>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const hasSelection = selectedId !== null;
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [actionsHeight, setActionsHeight] = useState(0);
+
+  useEffect(() => {
+    const actions = actionsRef.current;
+    if (!actions) return;
+    const observer = new ResizeObserver(() => setActionsHeight(actions.offsetHeight));
+    observer.observe(actions);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  const removeSelected = useCallback(() => {
+    if (selectedId) removeElement(selectedId);
+  }, [selectedId, removeElement]);
+
+  useDeleteShortcut(hasSelection && !editingId, removeSelected);
+
+  useEffect(() => {
+    if (hasSelection && window.matchMedia(MOBILE_QUERY).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [hasSelection]);
 
   const changeTheme = (next: Theme) => {
     setTheme(next);
     onThemeChange(next);
   };
 
+  const changeFormat = (next: Format) => {
+    if (next === document.format) return;
+    load(rebuildCoverDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
+    onFormatChange(next);
+  };
+
   const reset = () => {
-    load(buildCoverDocument({ values, photo, format: document.format, theme: document.theme }));
+    load(rebuildCoverDocument({ current: document, values, photo, format: document.format, mode: 'reset' }));
   };
 
   const download = async () => {
@@ -97,21 +129,15 @@ const FreeEditorContent = ({
   return (
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
-        <DesignStage stageRef={stageRef} />
+        <DesignStage stageRef={stageRef} isCompact={hasSelection} />
       </section>
 
-      <aside className={classNames.panel}>
+      <aside className={classNames.panel} style={{ '--actions-height': `${actionsHeight}px` }}>
         {panelHeader}
-        <FreeEditorPanel
-          format={document.format}
-          theme={document.theme}
-          onFormatChange={onFormatChange}
-          onThemeChange={changeTheme}
-          onReset={reset}
-        />
+        <FreeEditorPanel onFormatChange={changeFormat} onThemeChange={changeTheme} onReset={reset} />
       </aside>
 
-      <div className={classNames.actions}>
+      <div ref={actionsRef} className={classNames.actions}>
         <DownloadBar hasOverflow={false} hasError={hasError} isExporting={isExporting} onDownload={download} />
       </div>
     </>

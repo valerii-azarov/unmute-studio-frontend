@@ -6,52 +6,34 @@
   gap: 28px;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 12px;
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.add,
+.addWhenSelected {
   padding-top: 28px;
   border-top: 1px solid $line;
 }
 
-.groupHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
+.addWhenSelected {
+  display: none;
 
-.groupTitle {
-  margin: 0;
-  font-family: $font-display;
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: $grey-2;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-
-  &:hover {
-    color: $paper;
+  @media (min-width: $bp-desktop) {
+    display: block;
   }
 }
 
-.hint {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: $grey-2;
+.sheet {
+  @media (max-width: ($bp-desktop - 1px)) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--actions-height, 0px);
+    z-index: 25;
+    max-height: 42dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 16px 20px;
+    background: $surface-raised;
+    border-top: 1px solid $line;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
+  }
 }

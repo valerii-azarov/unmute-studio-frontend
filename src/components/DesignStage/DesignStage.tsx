@@ -8,6 +8,7 @@ import { FORMATS } from '../../content/formats';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
+import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import styles from './DesignStage.module.scss';
 
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
@@ -17,35 +18,51 @@ const ROTATION_SNAPS = [0, 90, 180, 270];
 
 type DesignStageProps = {
   stageRef: RefObject<Konva.Stage | null>;
+  isCompact?: boolean;
 };
 
-const DesignStage = ({ stageRef }: DesignStageProps) => {
-  const { document, selectedId, select, updateElement } = useDesign();
+const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
+  const { document, selectedId, selected, editingId, select, setEditingId, updateElement } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const { width, height } = FORMATS[document.format];
   const scale = useScaleToFit(boxRef, width, height);
   const palette = designTokens.PALETTES[document.theme];
-  const selected = document.elements.find((element) => element.id === selectedId) ?? null;
+  const editing = selected?.type === 'text' && editingId === selected.id ? selected : null;
 
   useEffect(() => {
     const transformer = transformerRef.current;
     if (!transformer) return;
-    const node = selectedId ? stageRef.current?.findOne(`#${selectedId}`) : null;
+    const node = selectedId && !editingId ? stageRef.current?.findOne(`#${selectedId}`) : null;
     transformer.nodes(node ? [node] : []);
     transformer.getLayer()?.batchDraw();
-  }, [selectedId, document, stageRef, scale]);
+  }, [selectedId, editingId, document, stageRef, scale]);
 
   const handlePointerDown = (event: KonvaEventObject<PointerEvent>) => {
+    if (editingId && window.document.activeElement instanceof HTMLElement) window.document.activeElement.blur();
     const target = event.target;
     if (target.findAncestor('Transformer', true)) return;
     const elementNode = target.findAncestor('.element', true);
     select(elementNode ? elementNode.id() : null);
   };
 
+  const startEditing = (id: string) => {
+    select(id);
+    setEditingId(id);
+  };
+
+  const commitText = (text: string) => {
+    if (editing && text !== editing.text) updateElement(editing.id, { text });
+    setEditingId(null);
+  };
+
   return (
     <div className={styles.stage}>
-      <div ref={boxRef} className={styles.box} style={{ '--ratio': `${width} / ${height}` }}>
+      <div
+        ref={boxRef}
+        className={isCompact ? styles.boxCompact : styles.box}
+        style={{ '--ratio': `${width} / ${height}` }}
+      >
         <div className={styles.frame} style={{ width: width * scale, height: height * scale }}>
           {scale > 0 && (
             <Stage
@@ -60,14 +77,23 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               <Layer>
                 <Rect name="background" width={width} height={height} fill={palette[document.background]} />
                 {document.elements.map((element) => {
-                  return <ElementNode key={element.id} element={element} palette={palette} onChange={updateElement} />;
+                  return (
+                    <ElementNode
+                      key={element.id}
+                      element={element}
+                      palette={palette}
+                      isEditing={element.id === editing?.id}
+                      onChange={updateElement}
+                      onStartEditing={startEditing}
+                    />
+                  );
                 })}
               </Layer>
               <Layer name="ui">
                 <Transformer
                   ref={transformerRef}
                   enabledAnchors={selected ? elementNodeUtils.getAnchors(selected) : []}
-                  keepRatio
+                  keepRatio={selected ? elementNodeUtils.keepsRatio(selected) : true}
                   flipEnabled={false}
                   rotationSnaps={ROTATION_SNAPS}
                   rotationSnapTolerance={4}
@@ -87,6 +113,17 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
                 />
               </Layer>
             </Stage>
+          )}
+          {editing && scale > 0 && (
+            <TextEditOverlay
+              key={editing.id}
+              element={editing}
+              palette={palette}
+              width={width}
+              height={height}
+              scale={scale}
+              onCommit={commitText}
+            />
           )}
         </div>
       </div>

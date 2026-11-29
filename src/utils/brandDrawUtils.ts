@@ -25,13 +25,29 @@ const getMicPath = () => {
   return micPath;
 };
 
+const getMicWidth = (height: number) => {
+  return (height * MIC_VIEWBOX_WIDTH) / MIC_VIEWBOX_HEIGHT;
+};
+
+const drawMic = (context: CanvasRenderingContext2D, height: number, color: string) => {
+  const scale = height / MIC_VIEWBOX_HEIGHT;
+  context.save();
+  context.scale(scale, scale);
+  context.strokeStyle = color;
+  context.lineWidth = MIC_STROKE;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.stroke(getMicPath());
+  context.restore();
+};
+
 const getLogoParts = (size: number) => {
   const context = textLayoutUtils.getMeasureContext();
   const wordStyle = { font: 'display', fontSize: size * LOGO_WORD_SIZE_EM, fontWeight: 600 } as const;
   context.font = textLayoutUtils.getFont(wordStyle);
   const letterSpacing = LOGO_WORD_TRACKING * wordStyle.fontSize;
   const wordWidth = textLayoutUtils.measureWidth(context, LOGO_WORD, letterSpacing);
-  const iconWidth = (size * MIC_VIEWBOX_WIDTH) / MIC_VIEWBOX_HEIGHT;
+  const iconWidth = getMicWidth(size);
   const barWidth = Math.max(size * LOGO_BAR_WIDTH_EM, LOGO_BAR_MIN_WIDTH);
   const gap = size * LOGO_GAP_EM;
 
@@ -56,14 +72,7 @@ const drawLogo = (context: CanvasRenderingContext2D, width: number, height: numb
   context.save();
   context.scale(width / parts.width, 1);
 
-  context.save();
-  context.scale(height / MIC_VIEWBOX_HEIGHT, height / MIC_VIEWBOX_HEIGHT);
-  context.strokeStyle = color;
-  context.lineWidth = MIC_STROKE;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.stroke(getMicPath());
-  context.restore();
+  drawMic(context, height, color);
 
   const barX = parts.iconWidth + parts.gap;
   const barHeight = height * LOGO_BAR_HEIGHT_EM;
@@ -113,6 +122,8 @@ const drawSoundWave = (
 
 const brandDrawUtils = {
   SOUND_WAVE_PATTERN,
+  getMicWidth,
+  drawMic,
   getLogoWidth,
   drawLogo,
   getSoundWaveWidth,

@@ -10,6 +10,8 @@ type TextAlign = 'left' | 'center' | 'right';
 
 type ElementType = 'text' | 'image' | 'shape' | 'brand';
 
+type ShapeKind = 'rect' | 'ellipse' | 'line';
+
 type ElementBase = {
   id: string;
   x: number;
@@ -19,6 +21,7 @@ type ElementBase = {
   rotation: number;
   opacity: number;
   locked?: boolean;
+  fromTemplate?: boolean;
 };
 
 type TextElement = ElementBase & {
@@ -40,24 +43,33 @@ type ImageElement = ElementBase & {
   type: 'image';
   src: string;
   focusY: number;
+  fit: 'cover' | 'contain';
+  cornerRadius: number;
 };
 
 type ShapeElement = ElementBase & {
   type: 'shape';
-  shape: 'rect' | 'ellipse' | 'line';
-  fill: ColorToken;
+  shape: ShapeKind;
+  fill: ColorToken | null;
+  stroke: ColorToken | null;
+  strokeWidth: number;
+  cornerRadius: number;
 };
 
 type BrandElement = ElementBase & {
   type: 'brand';
   color: ColorToken;
-} & ({ brand: 'logo' } | { brand: 'soundWave'; bars: number });
+} & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'soundWave'; bars: number });
+
+type BrandKind = BrandElement['brand'];
 
 type DesignElement = TextElement | ImageElement | ShapeElement | BrandElement;
 
 type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
   Partial<Omit<ImageElement, 'id' | 'type'>> &
-  Partial<Omit<ShapeElement, 'id' | 'type'>>;
+  Partial<Omit<ShapeElement, 'id' | 'type' | 'fill'>> & {
+    fill?: ColorToken | null;
+  };
 
 type DesignDocument = {
   format: Format;
@@ -70,6 +82,7 @@ type Palette = Record<ColorToken, string>;
 
 export type {
   BrandElement,
+  BrandKind,
   ColorToken,
   DesignDocument,
   DesignElement,
@@ -81,6 +94,7 @@ export type {
   ImageElement,
   Palette,
   ShapeElement,
+  ShapeKind,
   TextAlign,
   TextElement,
 };

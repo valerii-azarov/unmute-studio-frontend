@@ -1,16 +1,30 @@
 import { createContext } from 'react';
 import type { Theme } from '../content/types';
-import type { DesignDocument, ElementPatch } from '../design/types';
+import type { DesignDocument, DesignElement, ElementPatch } from '../design/types';
+
+type UpdateOptions = {
+  coalesceKey?: string;
+};
+
+type AddOptions = {
+  index?: number;
+};
 
 type DesignContextValue = {
   document: DesignDocument;
   selectedId: string | null;
+  selected: DesignElement | null;
+  editingId: string | null;
   select: (id: string | null) => void;
+  setEditingId: (id: string | null) => void;
   load: (document: DesignDocument) => void;
-  updateElement: (id: string, patch: ElementPatch) => void;
+  addElement: (element: DesignElement, options?: AddOptions) => void;
+  removeElement: (id: string) => void;
+  duplicateElement: (id: string) => void;
+  updateElement: (id: string, patch: ElementPatch, options?: UpdateOptions) => void;
   setTheme: (theme: Theme) => void;
 };
 
 const DesignContext = createContext<DesignContextValue | null>(null);
 
-export { DesignContext, type DesignContextValue };
+export { DesignContext, type DesignContextValue, type UpdateOptions };

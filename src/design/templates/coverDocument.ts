@@ -171,6 +171,8 @@ const buildCoverDocument = ({ values, format, theme, photo }: CoverInput): Desig
       type: 'image',
       src: photo.url,
       focusY: photo.positionY,
+      fit: 'cover',
+      cornerRadius: 0,
       x: frame.side,
       y: photoTop,
       width: contentWidth,
@@ -215,6 +217,9 @@ const buildCoverDocument = ({ values, format, theme, photo }: CoverInput): Desig
     type: 'shape',
     shape: 'rect',
     fill: 'line',
+    stroke: null,
+    strokeWidth: 0,
+    cornerRadius: 0,
     x: frame.side,
     y: footerLineTop,
     width: contentWidth,
@@ -250,7 +255,84 @@ const buildCoverDocument = ({ values, format, theme, photo }: CoverInput): Desig
     opacity: 1,
   });
 
-  return { format, theme, background: 'bg', elements };
+  return {
+    format,
+    theme,
+    background: 'bg',
+    elements: elements.map((element) => ({ ...element, fromTemplate: true })),
+  };
 };
 
-export { buildCoverDocument };
+const TEXT_KEYS: Record<string, keyof Values> = {
+  'cover-eyebrow': 'eyebrow',
+  'cover-title': 'title',
+  'cover-subtitle': 'subtitle',
+  'cover-number': 'number',
+  'cover-footer-text': 'footer',
+};
+
+type RebuildInput = {
+  current: DesignDocument;
+  values: Values;
+  format: Format;
+  photo: Photo | null;
+  mode: 'reset' | 'reformat';
+};
+
+const getTemplateValues = (current: DesignDocument, values: Values) => {
+  const nextValues = { ...values };
+  current.elements.forEach((element) => {
+    const key = TEXT_KEYS[element.id];
+    if (key && element.type === 'text' && element.fromTemplate) nextValues[key] = element.text;
+  });
+  return nextValues;
+};
+
+const keepStyle = (current: DesignElement, rebuilt: DesignElement): DesignElement => {
+  const geometry = {
+    x: rebuilt.x,
+    y: rebuilt.y,
+    width: rebuilt.width,
+    height: rebuilt.height,
+    rotation: rebuilt.rotation,
+  };
+  if (current.type === 'text' && rebuilt.type === 'text')
+    return { ...current, ...geometry, fontSize: rebuilt.fontSize };
+  return { ...current, ...geometry } as DesignElement;
+};
+
+const insertMissing = (elements: DesignElement[], built: DesignElement[]) => {
+  const result = [...elements];
+  built.forEach((element, builtIndex) => {
+    if (result.some((item) => item.id === element.id)) return;
+    const previousIds = built.slice(0, builtIndex).map((item) => item.id);
+    const anchorIndex = result.reduce((found, item, index) => (previousIds.includes(item.id) ? index : found), -1);
+    result.splice(anchorIndex + 1, 0, element);
+  });
+  return result;
+};
+
+const rebuildCoverDocument = ({ current, values, format, photo, mode }: RebuildInput): DesignDocument => {
+  const nextValues = mode === 'reset' ? values : getTemplateValues(current, values);
+  const built = buildCoverDocument({ values: nextValues, format, theme: current.theme, photo });
+  const builtById = new Map(built.elements.map((element) => [element.id, element]));
+  const heightRatio = FORMATS[format].height / FORMATS[current.format].height;
+
+  const merged = current.elements.flatMap((element): DesignElement[] => {
+    if (element.fromTemplate) {
+      const rebuilt = builtById.get(element.id);
+      if (!rebuilt) return [];
+      return [mode === 'reset' ? rebuilt : keepStyle(element, rebuilt)];
+    }
+    if (heightRatio === 1) return [element];
+    const centerY = element.y + element.height / 2;
+    return [{ ...element, y: centerY * heightRatio - element.height / 2 }];
+  });
+
+  const hasTemplate = current.elements.some((element) => element.fromTemplate);
+  const elements = mode === 'reset' || !hasTemplate ? insertMissing(merged, built.elements) : merged;
+
+  return { ...built, background: current.background, elements };
+};
+
+export { buildCoverDocument, rebuildCoverDocument };

@@ -1,0 +1,49 @@
+@use '../../styles/tokens' as *;
+
+.properties {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  @include group-title;
+}
+
+.done {
+  @include tool-button;
+  padding: 8px 16px;
+  background: $paper;
+  border-color: $paper;
+  color: $ink;
+
+  &:hover {
+    border-color: $paper;
+  }
+
+  @media (min-width: $bp-desktop) {
+    display: none;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.action,
+.actionDanger {
+  @include tool-button;
+}
+
+.actionDanger {
+  color: $error;
+}

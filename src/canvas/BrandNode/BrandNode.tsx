@@ -16,6 +16,13 @@ const BrandNode = ({ element, width, height, color }: BrandNodeProps) => {
       brandDrawUtils.drawLogo(context._context, width, height, color);
       return;
     }
+    if (element.brand === 'mic') {
+      context._context.save();
+      context._context.scale(width / brandDrawUtils.getMicWidth(height), 1);
+      brandDrawUtils.drawMic(context._context, height, color);
+      context._context.restore();
+      return;
+    }
     brandDrawUtils.drawSoundWave(context._context, width, height, element.bars, color);
   };
 

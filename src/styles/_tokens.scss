@@ -37,3 +37,28 @@ $bp-desktop: 900px;
     border-color: $grey-4;
   }
 }
+
+@mixin tool-button {
+  @include field-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: $paper;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@mixin group-title {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}

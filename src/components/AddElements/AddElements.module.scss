@@ -1,0 +1,50 @@
+@use '../../styles/tokens' as *;
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  @include group-title;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.button,
+.text_heading,
+.text_body,
+.text_script {
+  @include tool-button;
+}
+
+.text_heading {
+  font-family: $font-display;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.text_body {
+  font-weight: 500;
+}
+
+.text_script {
+  font-family: $font-script;
+  font-size: 18px;
+  font-weight: 400;
+}
