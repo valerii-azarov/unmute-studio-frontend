@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-
-const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
+import { domUtils } from '../utils/domUtils';
 
 const useDeleteShortcut = (isEnabled: boolean, onDelete: () => void) => {
   useEffect(() => {
@@ -8,8 +7,7 @@ const useDeleteShortcut = (isEnabled: boolean, onDelete: () => void) => {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-      const target = event.target;
-      if (target instanceof Element && target.closest(EDITABLE_SELECTOR)) return;
+      if (domUtils.isEditableTarget(event.target)) return;
       event.preventDefault();
       onDelete();
     };

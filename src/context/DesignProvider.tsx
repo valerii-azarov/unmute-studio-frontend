@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer, useState, type ReactNode } from 'react';
 import type { Theme } from '../content/types';
-import { designReducer } from '../design/designReducer';
+import { createHistory, withHistory } from '../design/history';
 import { elementFactory } from '../design/elementFactory';
 import type { DesignDocument, DesignElement, ElementPatch } from '../design/types';
 import { DesignContext, type DesignContextValue, type UpdateOptions } from './designContext';
@@ -11,11 +11,13 @@ type DesignProviderProps = {
 };
 
 const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps) => {
-  const [document, dispatch] = useReducer(designReducer, undefined, createInitialDocument);
+  const [history, dispatch] = useReducer(withHistory, undefined, () => createHistory(createInitialDocument()));
+  const document = history.present;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const select = useCallback((id: string | null) => {
+    dispatch({ type: 'endCoalesce' });
     setSelectedId(id);
     setEditingId((current) => (current === id ? current : null));
   }, []);
@@ -53,6 +55,24 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
     dispatch({ type: 'setTheme', theme });
   }, []);
 
+  const moveElement = useCallback((id: string, toIndex: number) => {
+    dispatch({ type: 'moveElement', id, toIndex });
+  }, []);
+
+  const undo = useCallback(() => {
+    setEditingId(null);
+    dispatch({ type: 'undo' });
+  }, []);
+
+  const redo = useCallback(() => {
+    setEditingId(null);
+    dispatch({ type: 'redo' });
+  }, []);
+
+  const endCoalesce = useCallback(() => {
+    dispatch({ type: 'endCoalesce' });
+  }, []);
+
   const value = useMemo<DesignContextValue>(() => {
     const selected = document.elements.find((element) => element.id === selectedId) ?? null;
     const isEditing = selected?.type === 'text' && editingId === selected.id;
@@ -69,8 +89,22 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
       duplicateElement,
       updateElement,
       setTheme,
+      moveElement,
+      loadId: history.loadId,
+      canUndo: history.past.length > 0,
+      canRedo: history.future.length > 0,
+      undo,
+      redo,
+      endCoalesce,
     };
   }, [
+    history.loadId,
+    history.past.length,
+    history.future.length,
+    moveElement,
+    undo,
+    redo,
+    endCoalesce,
     document,
     selectedId,
     editingId,

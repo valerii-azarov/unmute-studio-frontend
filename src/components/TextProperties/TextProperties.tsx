@@ -1,4 +1,5 @@
 import { ui } from '../../content/ui';
+import { useDesign } from '../../hooks/useDesign';
 import { designTokens } from '../../design/designTokens';
 import type { FontToken, FontWeight, Palette, TextAlign, TextElement } from '../../design/types';
 import type { UpdateOptions } from '../../context/designContext';
@@ -36,6 +37,7 @@ type TextPropertiesProps = {
 };
 
 const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => {
+  const { endCoalesce } = useDesign();
   const weights = designTokens.FONT_WEIGHTS[element.font];
   const weightOptions = weights.map((weight) => ({ value: String(weight), label: ui.freeMode.weights[weight] }));
 
@@ -49,6 +51,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
   return (
     <>
       <TextField
+        onBlur={endCoalesce}
         field={TEXT_FIELD}
         value={element.text}
         onChange={(text) => onChange({ text }, { coalesceKey: `text:${element.id}` })}
@@ -63,6 +66,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         />
       )}
       <RangeField
+        onCommit={endCoalesce}
         label={ui.freeMode.props.size}
         value={element.fontSize}
         min={12}
@@ -71,6 +75,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         onChange={(fontSize) => onChange({ fontSize }, { coalesceKey: `fontSize:${element.id}` })}
       />
       <RangeField
+        onCommit={endCoalesce}
         label={ui.freeMode.props.lineHeight}
         value={element.lineHeight}
         min={0.8}

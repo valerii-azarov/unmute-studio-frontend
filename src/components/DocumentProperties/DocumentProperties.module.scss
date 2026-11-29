@@ -46,3 +46,9 @@
   line-height: 1.5;
   color: $grey-2;
 }
+
+.restart {
+  @include tool-button;
+  align-self: flex-start;
+  color: $error;
+}

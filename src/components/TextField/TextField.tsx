@@ -9,9 +9,10 @@ type TextFieldProps = {
   field: FieldData;
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 };
 
-const TextField = ({ field, value, onChange }: TextFieldProps) => {
+const TextField = ({ field, value, onChange, onBlur }: TextFieldProps) => {
   const id = useId();
   const charsLeft = field.maxLength - value.length;
   const isNearLimit = charsLeft <= Math.max(NEAR_LIMIT_MIN, Math.round(field.maxLength * NEAR_LIMIT_SHARE));
@@ -35,6 +36,7 @@ const TextField = ({ field, value, onChange }: TextFieldProps) => {
           placeholder={field.placeholder}
           rows={field.rows ?? 3}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
         />
       ) : (
         <input
@@ -45,6 +47,7 @@ const TextField = ({ field, value, onChange }: TextFieldProps) => {
           maxLength={field.maxLength}
           placeholder={field.placeholder}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
         />
       )}
       {field.hint && <p className={styles.hint}>{field.hint}</p>}

@@ -1,6 +1,7 @@
 import type Konva from 'konva';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DesignStage } from '../../components/DesignStage/DesignStage';
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../../components/FreeEditorPanel/FreeEditorPanel';
 import { FORMATS } from '../../content/formats';
@@ -8,9 +9,13 @@ import type { Format, Photo, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { DesignProvider } from '../../context/DesignProvider';
 import { buildCoverDocument, rebuildCoverDocument } from '../../design/templates/coverDocument';
+import { useAutosave } from '../../hooks/useAutosave';
 import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
 import { useFontsReady } from '../../hooks/useFontsReady';
+import { useHistoryShortcuts } from '../../hooks/useHistoryShortcuts';
+import { useRestoredDocument } from '../../hooks/useRestoredDocument';
+import { designStorageUtils } from '../../utils/designStorageUtils';
 import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
 
@@ -36,8 +41,9 @@ type FreeEditorProps = {
 const FreeEditor = (props: FreeEditorProps) => {
   const { values, photo, format, theme, panelHeader, classNames } = props;
   const isFontsReady = useFontsReady();
+  const restored = useRestoredDocument(format);
 
-  if (!isFontsReady) {
+  if (!isFontsReady || !restored.isReady) {
     return (
       <>
         <section className={classNames.stage} aria-label={ui.previewLabel}>
@@ -49,7 +55,9 @@ const FreeEditor = (props: FreeEditorProps) => {
   }
 
   return (
-    <DesignProvider createInitialDocument={() => buildCoverDocument({ values, format, theme, photo })}>
+    <DesignProvider
+      createInitialDocument={() => restored.document ?? buildCoverDocument({ values, format, theme, photo })}
+    >
       <FreeEditorContent {...props} />
     </DesignProvider>
   );
@@ -58,12 +66,16 @@ const FreeEditor = (props: FreeEditorProps) => {
 const FreeEditorContent = ({
   values,
   photo,
+  theme,
   panelHeader,
   classNames,
   onFormatChange,
   onThemeChange,
 }: FreeEditorProps) => {
-  const { document, selectedId, editingId, load, setTheme, select, removeElement } = useDesign();
+  const { document, selectedId, editingId, loadId, load, setTheme, select, removeElement, undo, redo } = useDesign();
+  const autosave = useAutosave(document, loadId);
+  const [isRestartOpen, setIsRestartOpen] = useState(false);
+  const closeRestart = useCallback(() => setIsRestartOpen(false), []);
   const stageRef = useRef<Konva.Stage>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -86,6 +98,14 @@ const FreeEditorContent = ({
   }, [selectedId, removeElement]);
 
   useDeleteShortcut(hasSelection && !editingId, removeSelected);
+  useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
+
+  const hasSyncedThemeRef = useRef(false);
+  useEffect(() => {
+    if (hasSyncedThemeRef.current) return;
+    hasSyncedThemeRef.current = true;
+    if (document.theme !== theme) onThemeChange(document.theme);
+  }, [document.theme, theme, onThemeChange]);
 
   useEffect(() => {
     if (hasSelection && window.matchMedia(MOBILE_QUERY).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -96,14 +116,24 @@ const FreeEditorContent = ({
     onThemeChange(next);
   };
 
-  const changeFormat = (next: Format) => {
+  const changeFormat = async (next: Format) => {
     if (next === document.format) return;
-    load(rebuildCoverDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
+    await autosave.flush();
+    const stored = await designStorageUtils.loadDocument(next);
+    load(stored ?? rebuildCoverDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
     onFormatChange(next);
+    if (stored && stored.theme !== document.theme) onThemeChange(stored.theme);
   };
 
   const reset = () => {
     load(rebuildCoverDocument({ current: document, values, photo, format: document.format, mode: 'reset' }));
+  };
+
+  const restart = async () => {
+    setIsRestartOpen(false);
+    await autosave.flush();
+    await designStorageUtils.clearDocument(document.format);
+    load(buildCoverDocument({ values, photo, format: document.format, theme: document.theme }));
   };
 
   const download = async () => {
@@ -134,12 +164,33 @@ const FreeEditorContent = ({
 
       <aside className={classNames.panel} style={{ '--actions-height': `${actionsHeight}px` }}>
         {panelHeader}
-        <FreeEditorPanel onFormatChange={changeFormat} onThemeChange={changeTheme} onReset={reset} />
+        {autosave.hasError && (
+          <p className={styles.saveError} role="status">
+            {ui.freeMode.storage.saveError}
+          </p>
+        )}
+        <FreeEditorPanel
+          onFormatChange={changeFormat}
+          onThemeChange={changeTheme}
+          onReset={reset}
+          onRestart={() => setIsRestartOpen(true)}
+        />
       </aside>
 
       <div ref={actionsRef} className={classNames.actions}>
         <DownloadBar hasOverflow={false} hasError={hasError} isExporting={isExporting} onDownload={download} />
       </div>
+
+      {isRestartOpen && (
+        <ConfirmDialog
+          title={ui.freeMode.storage.restartTitle}
+          text={ui.freeMode.storage.restartText}
+          confirmLabel={ui.freeMode.storage.restartConfirm}
+          cancelLabel={ui.freeMode.storage.cancel}
+          onConfirm={restart}
+          onCancel={closeRestart}
+        />
+      )}
     </>
   );
 };

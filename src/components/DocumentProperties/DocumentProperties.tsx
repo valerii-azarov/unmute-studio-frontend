@@ -17,9 +17,17 @@ type DocumentPropertiesProps = {
   onFormatChange: (format: Format) => void;
   onThemeChange: (theme: Theme) => void;
   onReset: () => void;
+  onRestart: () => void;
 };
 
-const DocumentProperties = ({ format, theme, onFormatChange, onThemeChange, onReset }: DocumentPropertiesProps) => {
+const DocumentProperties = ({
+  format,
+  theme,
+  onFormatChange,
+  onThemeChange,
+  onReset,
+  onRestart,
+}: DocumentPropertiesProps) => {
   return (
     <section className={styles.group}>
       <div className={styles.row}>
@@ -33,6 +41,9 @@ const DocumentProperties = ({ format, theme, onFormatChange, onThemeChange, onRe
         </button>
       </div>
       <p className={styles.hint}>{ui.freeMode.hint}</p>
+      <button type="button" className={styles.restart} onClick={onRestart}>
+        {ui.freeMode.storage.restartButton}
+      </button>
     </section>
   );
 };

@@ -1,8 +1,11 @@
 import { ui } from '../../content/ui';
+import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
 import { ImageProperties } from '../ImageProperties/ImageProperties';
+import { LayerOrder } from '../LayerOrder/LayerOrder';
+import { HistoryButtons } from '../HistoryButtons/HistoryButtons';
 import { RangeField } from '../RangeField/RangeField';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
 import { TextProperties } from '../TextProperties/TextProperties';
@@ -18,6 +21,7 @@ type ElementPropertiesProps = {
 };
 
 const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, onDone }: ElementPropertiesProps) => {
+  const { endCoalesce } = useDesign();
   const props = ui.freeMode.props;
   const change = (patch: ElementPatch, options?: UpdateOptions) => onChange(element.id, patch, options);
 
@@ -52,9 +56,14 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
         </button>
       </div>
 
+      <HistoryButtons />
+
+      {element.locked && <p className={styles.note}>{ui.freeMode.layers.locked}</p>}
+
       {renderFields()}
 
       <RangeField
+        onCommit={endCoalesce}
         label={props.opacity}
         value={Math.round(element.opacity * 100)}
         min={0}
@@ -62,6 +71,8 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
         unit="%"
         onChange={(value) => change({ opacity: value / 100 }, { coalesceKey: `opacity:${element.id}` })}
       />
+
+      <LayerOrder id={element.id} />
 
       <div className={styles.actions}>
         <button type="button" className={styles.action} onClick={() => onDuplicate(element.id)}>

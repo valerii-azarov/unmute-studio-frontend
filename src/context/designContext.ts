@@ -21,8 +21,15 @@ type DesignContextValue = {
   addElement: (element: DesignElement, options?: AddOptions) => void;
   removeElement: (id: string) => void;
   duplicateElement: (id: string) => void;
+  moveElement: (id: string, toIndex: number) => void;
   updateElement: (id: string, patch: ElementPatch, options?: UpdateOptions) => void;
   setTheme: (theme: Theme) => void;
+  loadId: number;
+  canUndo: boolean;
+  canRedo: boolean;
+  undo: () => void;
+  redo: () => void;
+  endCoalesce: () => void;
 };
 
 const DesignContext = createContext<DesignContextValue | null>(null);

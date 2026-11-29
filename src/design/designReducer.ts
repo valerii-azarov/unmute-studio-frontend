@@ -8,11 +8,17 @@ type DesignAction =
   | { type: 'addElement'; element: DesignElement; index?: number }
   | { type: 'removeElement'; id: string }
   | { type: 'duplicateElement'; id: string; newId: string }
+  | { type: 'moveElement'; id: string; toIndex: number }
   | { type: 'updateElement'; id: string; patch: ElementPatch; coalesceKey?: string }
   | { type: 'setTheme'; theme: Theme };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
   return { ...element, ...patch, id: element.id, type: element.type } as DesignElement;
+};
+
+const hasChanges = (element: DesignElement, patch: ElementPatch) => {
+  const current = element as Record<string, unknown>;
+  return Object.entries(patch).some(([key, value]) => current[key] !== value);
 };
 
 const insertAt = (elements: DesignElement[], element: DesignElement, index = elements.length) => {
@@ -42,13 +48,25 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       };
       return { ...state, elements: insertAt(state.elements, copy, index + 1) };
     }
-    case 'updateElement':
+    case 'moveElement': {
+      const index = state.elements.findIndex((element) => element.id === action.id);
+      const toIndex = Math.max(0, Math.min(action.toIndex, state.elements.length - 1));
+      if (index < 0 || index === toIndex) return state;
+      const elements = [...state.elements];
+      const [moved] = elements.splice(index, 1);
+      elements.splice(toIndex, 0, moved);
+      return { ...state, elements };
+    }
+    case 'updateElement': {
+      const target = state.elements.find((element) => element.id === action.id);
+      if (!target || !hasChanges(target, action.patch)) return state;
       return {
         ...state,
         elements: state.elements.map((element) => {
           return element.id === action.id ? applyPatch(element, action.patch) : element;
         }),
       };
+    }
     case 'setTheme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
     default:

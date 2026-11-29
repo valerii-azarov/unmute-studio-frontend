@@ -9,9 +9,10 @@ type RangeFieldProps = {
   step?: number;
   unit?: string;
   onChange: (value: number) => void;
+  onCommit?: () => void;
 };
 
-const RangeField = ({ label, value, min, max, step = 1, unit = '', onChange }: RangeFieldProps) => {
+const RangeField = ({ label, value, min, max, step = 1, unit = '', onChange, onCommit }: RangeFieldProps) => {
   const id = useId();
   const decimals = step < 1 ? (String(step).split('.')[1]?.length ?? 2) : 0;
 
@@ -35,6 +36,9 @@ const RangeField = ({ label, value, min, max, step = 1, unit = '', onChange }: R
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
+        onPointerUp={onCommit}
+        onKeyUp={onCommit}
+        onBlur={onCommit}
       />
     </div>
   );

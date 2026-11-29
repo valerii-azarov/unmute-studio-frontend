@@ -1,4 +1,5 @@
 import { ui } from '../../content/ui';
+import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
 import type { ElementPatch, Palette, ShapeElement } from '../../design/types';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
@@ -11,6 +12,7 @@ type ShapePropertiesProps = {
 };
 
 const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) => {
+  const { endCoalesce } = useDesign();
   const props = ui.freeMode.props;
 
   if (element.shape === 'line') {
@@ -23,6 +25,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
           onChange={(stroke) => stroke && onChange({ stroke, fill: null })}
         />
         <RangeField
+          onCommit={endCoalesce}
           label={props.thickness}
           value={element.height}
           min={1}
@@ -60,6 +63,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
       />
       {element.stroke && (
         <RangeField
+          onCommit={endCoalesce}
           label={props.strokeWidth}
           value={element.strokeWidth}
           min={1}
@@ -70,6 +74,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
       )}
       {element.shape === 'rect' && (
         <RangeField
+          onCommit={endCoalesce}
           label={props.cornerRadius}
           value={element.cornerRadius}
           min={0}

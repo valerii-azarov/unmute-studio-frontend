@@ -7,3 +7,13 @@
   font-size: 14px;
   color: $grey-2;
 }
+
+.saveError {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 138, 122, 0.4);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: $error;
+}

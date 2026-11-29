@@ -1,4 +1,5 @@
 import { ui } from '../../content/ui';
+import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { imageFileUtils } from '../../utils/imageFileUtils';
@@ -18,6 +19,7 @@ type ImagePropertiesProps = {
 };
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
+  const { endCoalesce } = useDesign();
   const replace = async (file: File) => {
     try {
       const image = await imageFileUtils.readImage(file);
@@ -39,6 +41,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         onChange={(fit) => onChange({ fit })}
       />
       <RangeField
+        onCommit={endCoalesce}
         label={ui.freeMode.props.cornerRadius}
         value={element.cornerRadius}
         min={0}
