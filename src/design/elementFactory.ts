@@ -214,7 +214,7 @@ const createShape = (preset: ShapePreset, document: DesignDocument): CreatedElem
   return { element, index: isBackdrop ? 0 : undefined };
 };
 
-const createBrand = (kind: BrandKind, document: DesignDocument): CreatedElement => {
+const createBrand = (kind: Exclude<BrandKind, 'arrow'>, document: DesignDocument): CreatedElement => {
   const base = { type: 'brand', id: createId() } as const;
   if (kind === 'logo') {
     const width = brandDrawUtils.getLogoWidth(LOGO_HEIGHT);

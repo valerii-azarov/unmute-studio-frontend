@@ -9,6 +9,10 @@ const MIC_VIEWBOX_HEIGHT = 28;
 const MIC_STROKE = 1.9;
 const MIC_PATH = 'M11 1A5 5 0 0 1 16 6V13A5 5 0 0 1 6 13V6A5 5 0 0 1 11 1ZM2 13a9 9 0 0 0 18 0M11 22v5M6 27h10';
 
+const ARROW_VIEWBOX = 24;
+const ARROW_STROKE = 2;
+const ARROW_PATH = 'M3 12h18M14 5l7 7-7 7';
+
 const LOGO_GAP_EM = 0.42;
 const LOGO_BAR_WIDTH_EM = 0.045;
 const LOGO_BAR_MIN_WIDTH = 2;
@@ -19,6 +23,7 @@ const LOGO_WORD_SIZE_EM = 0.6;
 const LOGO_WORD_TRACKING = 0.02;
 
 let micPath: Path2D | null = null;
+let arrowPath: Path2D | null = null;
 
 const getMicPath = () => {
   if (!micPath) micPath = new Path2D(MIC_PATH);
@@ -38,6 +43,18 @@ const drawMic = (context: CanvasRenderingContext2D, height: number, color: strin
   context.lineCap = 'round';
   context.lineJoin = 'round';
   context.stroke(getMicPath());
+  context.restore();
+};
+
+const drawArrow = (context: CanvasRenderingContext2D, width: number, height: number, color: string) => {
+  if (!arrowPath) arrowPath = new Path2D(ARROW_PATH);
+  context.save();
+  context.scale(width / ARROW_VIEWBOX, height / ARROW_VIEWBOX);
+  context.strokeStyle = color;
+  context.lineWidth = ARROW_STROKE;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.stroke(arrowPath);
   context.restore();
 };
 
@@ -124,6 +141,7 @@ const brandDrawUtils = {
   SOUND_WAVE_PATTERN,
   getMicWidth,
   drawMic,
+  drawArrow,
   getLogoWidth,
   drawLogo,
   getSoundWaveWidth,

@@ -14,12 +14,16 @@ const MARKER_GAP_EM = 14 / 22;
 const MARKER_RAISE_EM = 1 / 22;
 const OUTLINE_WIDTH = 3;
 const WRAP_TOLERANCE = 0.5;
+const BALANCE_STEPS = 14;
+const PRETTY_MIN_FILL = 0.8;
 
 type TextStyle = Pick<
   TextElement,
   'text' | 'font' | 'fontSize' | 'fontWeight' | 'letterSpacing' | 'lineHeight' | 'uppercase' | 'marker' | 'width'
 > & {
   align?: TextElement['align'];
+  balance?: boolean;
+  pretty?: boolean;
 };
 
 type Item = {
@@ -67,9 +71,14 @@ type TextColors = {
 
 let measureContext: CanvasRenderingContext2D | null = null;
 
+const setPreciseRendering = (context: CanvasRenderingContext2D) => {
+  if ('textRendering' in context) context.textRendering = 'geometricPrecision';
+};
+
 const getMeasureContext = () => {
   if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
   if (!measureContext) throw new Error('Canvas 2D is not available');
+  setPreciseRendering(measureContext);
   return measureContext;
 };
 
@@ -198,19 +207,63 @@ const layoutText = (style: TextStyle): TextLayout => {
   const hardLines = richTextUtils.parse(text.replace(/ {2,}/g, ' '));
   const wrapped: Item[][] = [];
 
-  hardLines.forEach((segments) => {
+  const wrapSegments = (segments: Segment[], width: number, isFirst: boolean) => {
+    const result: Item[][] = [];
     let line: Item[] = [];
     groupWords(toItems(segments)).forEach(({ gap, word }) => {
-      const offset = wrapped.length === 0 ? markerWidth : 0;
+      const offset = isFirst && result.length === 0 ? markerWidth : 0;
       const candidate = line.length ? [...line, ...gap, ...word] : word;
-      if (line.length && offset + measureItems(candidate) > maxWidth + WRAP_TOLERANCE) {
-        wrapped.push(line);
+      if (line.length && offset + measureItems(candidate) > width + WRAP_TOLERANCE) {
+        result.push(line);
         line = word;
         return;
       }
       line = candidate;
     });
-    wrapped.push(line);
+    result.push(line);
+    return result;
+  };
+
+  const countWords = (items: Item[]) => {
+    return items.filter((item, index) => !item.isSpace && (index === 0 || items[index - 1].isSpace)).length;
+  };
+
+  const avoidOrphan = (result: Item[][]) => {
+    if (!style.pretty || result.length < 2) return result;
+    const last = result[result.length - 1];
+    const previous = result[result.length - 2];
+    if (countWords(last) !== 1 || countWords(previous) < 2) return result;
+    const spaceIndex = previous.reduce((found, item, index) => (item.isSpace ? index : found), -1);
+    if (spaceIndex < 0) return result;
+    if (measureItems(previous.slice(0, spaceIndex)) < maxWidth * PRETTY_MIN_FILL) return result;
+    return [
+      ...result.slice(0, -2),
+      previous.slice(0, spaceIndex),
+      [...previous.slice(spaceIndex + 1), previous[spaceIndex], ...last],
+    ];
+  };
+
+  const balanceSegments = (segments: Segment[], isFirst: boolean) => {
+    const greedy = avoidOrphan(wrapSegments(segments, maxWidth, isFirst));
+    if (!style.balance || greedy.length < 2 || !Number.isFinite(maxWidth)) return greedy;
+    let low = maxWidth / greedy.length;
+    let high = maxWidth;
+    let best = greedy;
+    for (let step = 0; step < BALANCE_STEPS; step += 1) {
+      const middle = (low + high) / 2;
+      const candidate = wrapSegments(segments, middle, isFirst);
+      if (candidate.length <= greedy.length) {
+        best = candidate;
+        high = middle;
+      } else {
+        low = middle;
+      }
+    }
+    return best;
+  };
+
+  hardLines.forEach((segments) => {
+    wrapped.push(...balanceSegments(segments, wrapped.length === 0));
   });
 
   const lines = wrapped.map((items, index): LayoutLine => {
@@ -262,6 +315,7 @@ const drawLayout = (context: CanvasRenderingContext2D, layout: TextLayout, color
   const contentHeight = ascent + descent;
 
   context.save();
+  setPreciseRendering(context);
   context.font = layout.font;
   context.textBaseline = 'alphabetic';
   context.textAlign = 'left';
@@ -278,8 +332,10 @@ const drawLayout = (context: CanvasRenderingContext2D, layout: TextLayout, color
     line.runs.forEach((run) => {
       if (run.kind !== 'accent') return;
       const padding = ACCENT_PADDING_EM * fontSize;
+      const left = Math.max(run.x - padding, 0);
+      const right = Math.min(run.x + run.width + padding, layout.width);
       context.fillStyle = colors.accent;
-      context.fillRect(run.x - padding, contentTop, run.width + padding * 2, contentHeight);
+      context.fillRect(left, contentTop, right - left, contentHeight);
     });
 
     line.runs.forEach((run) => {

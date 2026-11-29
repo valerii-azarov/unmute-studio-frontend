@@ -1,7 +1,7 @@
-import type { Format } from '../content/types';
+import type { Format, TemplateId } from '../content/types';
 import type { DesignDocument, DesignElement } from '../design/types';
 
-const STORAGE_PREFIX = 'unmute-studio:free:cover:';
+const STORAGE_PREFIX = 'unmute-studio:free:';
 const STORAGE_VERSION = 1;
 const IMAGE_PREFIX = 'idb:';
 const DB_NAME = 'unmute-studio';
@@ -17,9 +17,11 @@ type StoredDesign = {
 let databasePromise: Promise<IDBDatabase> | null = null;
 const savedImageSources = new Map<string, string>();
 
-const getStorageKey = (format: Format) => `${STORAGE_PREFIX}${format}`;
+const getStorageKey = (template: TemplateId, format: Format) => `${STORAGE_PREFIX}${template}:${format}`;
 
-const getImageKey = (format: Format, id: string) => `${format}:${id}`;
+const getImagePrefix = (template: TemplateId, format: Format) => `${template}:${format}:`;
+
+const getImageKey = (template: TemplateId, format: Format, id: string) => `${getImagePrefix(template, format)}${id}`;
 
 const requestToPromise = <T>(request: IDBRequest<T>) => {
   return new Promise<T>((resolve, reject) => {
@@ -62,32 +64,34 @@ const withStore = async <T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
   return result;
 };
 
-const getImageKeys = async (format: Format) => {
+const getImageKeys = async (template: TemplateId, format: Format) => {
   const keys = await withStore('readonly', (store) => store.getAllKeys());
-  return keys.map(String).filter((key) => key.startsWith(`${format}:`));
+  const prefix = getImagePrefix(template, format);
+  const legacyPrefix = template === 'cover' ? `${format}:` : null;
+  return keys.map(String).filter((key) => key.startsWith(prefix) || (legacyPrefix && key.startsWith(legacyPrefix)));
 };
 
 const saveImages = async (document: DesignDocument) => {
   const usedKeys = new Set<string>();
   for (const element of document.elements) {
     if (element.type !== 'image' || !element.src) continue;
-    const key = getImageKey(document.format, element.id);
+    const key = getImageKey(document.template, document.format, element.id);
     usedKeys.add(key);
     if (savedImageSources.get(key) === element.src) continue;
     const blob = await fetch(element.src).then((response) => response.blob());
     await withStore('readwrite', (store) => store.put(blob, key));
     savedImageSources.set(key, element.src);
   }
-  const staleKeys = (await getImageKeys(document.format)).filter((key) => !usedKeys.has(key));
+  const staleKeys = (await getImageKeys(document.template, document.format)).filter((key) => !usedKeys.has(key));
   for (const key of staleKeys) {
     await withStore('readwrite', (store) => store.delete(key));
     savedImageSources.delete(key);
   }
 };
 
-const toStoredElement = (format: Format, element: DesignElement): DesignElement => {
+const toStoredElement = (document: DesignDocument, element: DesignElement): DesignElement => {
   if (element.type !== 'image' || !element.src) return element;
-  return { ...element, src: `${IMAGE_PREFIX}${getImageKey(format, element.id)}` };
+  return { ...element, src: `${IMAGE_PREFIX}${getImageKey(document.template, document.format, element.id)}` };
 };
 
 const writeDocument = (document: DesignDocument) => {
@@ -96,10 +100,10 @@ const writeDocument = (document: DesignDocument) => {
     savedAt: Date.now(),
     document: {
       ...document,
-      elements: document.elements.map((element) => toStoredElement(document.format, element)),
+      elements: document.elements.map((element) => toStoredElement(document, element)),
     },
   };
-  localStorage.setItem(getStorageKey(document.format), JSON.stringify(stored));
+  localStorage.setItem(getStorageKey(document.template, document.format), JSON.stringify(stored));
 };
 
 const saveDocument = async (document: DesignDocument) => {
@@ -107,12 +111,13 @@ const saveDocument = async (document: DesignDocument) => {
   writeDocument(document);
 };
 
-const isStoredDesign = (value: unknown, format: Format): value is StoredDesign => {
+const isStoredDesign = (value: unknown, template: TemplateId, format: Format): value is StoredDesign => {
   if (!value || typeof value !== 'object') return false;
   const stored = value as Partial<StoredDesign>;
   return (
     stored.version === STORAGE_VERSION &&
     Boolean(stored.document) &&
+    (stored.document?.template ?? 'cover') === template &&
     stored.document?.format === format &&
     Array.isArray(stored.document?.elements)
   );
@@ -132,27 +137,27 @@ const restoreImage = async (element: DesignElement): Promise<DesignElement> => {
   }
 };
 
-const loadDocument = async (format: Format): Promise<DesignDocument | null> => {
+const loadDocument = async (template: TemplateId, format: Format): Promise<DesignDocument | null> => {
   try {
-    const raw = localStorage.getItem(getStorageKey(format));
+    const raw = localStorage.getItem(getStorageKey(template, format));
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    if (!isStoredDesign(parsed, format)) return null;
+    if (!isStoredDesign(parsed, template, format)) return null;
     const elements = await Promise.all(parsed.document.elements.map(restoreImage));
-    return { ...parsed.document, elements };
+    return { ...parsed.document, template, elements };
   } catch {
     return null;
   }
 };
 
-const clearDocument = async (format: Format) => {
+const clearDocument = async (template: TemplateId, format: Format) => {
   try {
-    localStorage.removeItem(getStorageKey(format));
+    localStorage.removeItem(getStorageKey(template, format));
   } catch {
     return;
   }
   try {
-    const keys = await getImageKeys(format);
+    const keys = await getImageKeys(template, format);
     for (const key of keys) {
       await withStore('readwrite', (store) => store.delete(key));
       savedImageSources.delete(key);

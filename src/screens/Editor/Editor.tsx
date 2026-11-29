@@ -23,7 +23,7 @@ const TEMPLATE_RENDERERS: Record<TemplateId, (props: TemplateViewProps) => React
   event: (props) => <Event {...props} />,
 };
 
-const FREE_MODE_TEMPLATES: TemplateId[] = ['cover'];
+const FREE_MODE_TEMPLATES: TemplateId[] = ['cover', 'quote', 'event'];
 
 const FreeEditor = lazy(() => {
   return import('../FreeEditor/FreeEditor').then((module) => ({ default: module.FreeEditor }));
@@ -92,12 +92,14 @@ const Editor = () => {
       {showFreeMode ? (
         <Suspense fallback={<section className={styles.stage} aria-label={ui.previewLabel} />}>
           <FreeEditor
-            values={values}
-            photo={template.hasPhoto ? photo : null}
+            templateId={template.id}
+            valuesById={valuesById}
+            photo={photo}
             format={format}
             theme={theme}
             panelHeader={modeSwitch}
             classNames={{ stage: styles.stage, panel: styles.panel, actions: styles.actions }}
+            onTemplateChange={setTemplateId}
             onFormatChange={setFormat}
             onThemeChange={setTheme}
           />

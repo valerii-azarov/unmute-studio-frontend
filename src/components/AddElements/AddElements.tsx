@@ -8,7 +8,7 @@ import styles from './AddElements.module.scss';
 
 const TEXT_PRESETS: TextPreset[] = ['heading', 'body', 'script'];
 const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'line'];
-const BRAND_KINDS: BrandKind[] = ['logo', 'mic', 'soundWave'];
+const BRAND_KINDS: Exclude<BrandKind, 'arrow'>[] = ['logo', 'mic', 'soundWave'];
 const BRAND_SHAPES: ShapePreset[] = ['muteLine', 'plate', 'disc'];
 
 const AddElements = () => {

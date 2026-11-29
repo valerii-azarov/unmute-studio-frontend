@@ -1,4 +1,4 @@
-import type { Format, Theme } from '../content/types';
+import type { Format, TemplateId, Theme } from '../content/types';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
 
@@ -38,6 +38,8 @@ type TextElement = ElementBase & {
   uppercase?: boolean;
   marker?: boolean;
   outline?: boolean;
+  balance?: boolean;
+  pretty?: boolean;
 };
 
 type ImageElement = ElementBase & {
@@ -60,7 +62,7 @@ type ShapeElement = ElementBase & {
 type BrandElement = ElementBase & {
   type: 'brand';
   color: ColorToken;
-} & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'soundWave'; bars: number });
+} & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'arrow' } | { brand: 'soundWave'; bars: number });
 
 type BrandKind = BrandElement['brand'];
 
@@ -73,6 +75,7 @@ type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
   };
 
 type DesignDocument = {
+  template: TemplateId;
   format: Format;
   theme: Theme;
   background: ColorToken;

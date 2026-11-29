@@ -123,6 +123,11 @@ const ui = {
       wave: 'Хвиля',
     },
     textMaxLength: 300,
+    templates: {
+      cover: 'Обкладинка',
+      quote: 'Цитата',
+      event: 'Анонс',
+    },
     history: {
       undo: 'Скасувати',
       redo: 'Повторити',
@@ -150,6 +155,7 @@ const ui = {
         logo: 'Лого',
         mic: 'Мікрофон',
         soundWave: 'Хвиля',
+        arrow: 'Стрілка',
         emptyText: 'Порожній текст',
       },
     },

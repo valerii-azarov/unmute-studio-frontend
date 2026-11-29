@@ -1,33 +1,14 @@
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { RichText } from '../../brand/RichText/RichText';
 import type { TemplateViewProps } from '../../content/types';
-import { ui } from '../../content/ui';
-import { fitUtils } from '../../utils/fitUtils';
 import { CanvasHeader } from '../CanvasHeader/CanvasHeader';
 import { eventUtils } from './utils/eventUtils';
 import styles from './Event.module.scss';
 
-const TITLE_STEPS: Record<TemplateViewProps['format'], [number, number][]> = {
-  post: [
-    [16, 120],
-    [30, 100],
-    [Infinity, 84],
-  ],
-  story: [
-    [16, 136],
-    [30, 116],
-    [Infinity, 96],
-  ],
-};
-
 const Event = ({ values, format }: TemplateViewProps) => {
-  const titleSize = fitUtils.fitFontSize(values.title, { steps: TITLE_STEPS[format], width: 920 });
+  const titleSize = eventUtils.getTitleSize(values.title, format);
   const day = eventUtils.getDay(values.date);
-  const rows = [
-    { label: ui.event.date, value: values.date },
-    { label: ui.event.time, value: values.time },
-    { label: ui.event.place, value: values.place },
-  ].filter((row) => row.value.trim());
+  const rows = eventUtils.getRows(values);
 
   return (
     <div className={styles.root}>
@@ -49,7 +30,7 @@ const Event = ({ values, format }: TemplateViewProps) => {
           <dl className={styles.info}>
             {rows.map((row) => {
               return (
-                <div key={row.label} className={styles.row}>
+                <div key={row.key} className={styles.row}>
                   <dt className={styles.label}>{row.label}</dt>
                   <dd className={styles.value}>{row.value}</dd>
                 </div>

@@ -5,10 +5,11 @@ import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../../components/FreeEditorPanel/FreeEditorPanel';
 import { FORMATS } from '../../content/formats';
-import type { Format, Photo, Theme, Values } from '../../content/types';
+import { TEMPLATES } from '../../content/templates';
+import type { Format, Photo, TemplateId, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { DesignProvider } from '../../context/DesignProvider';
-import { buildCoverDocument, rebuildCoverDocument } from '../../design/templates/coverDocument';
+import { buildTemplateDocument, rebuildTemplateDocument } from '../../design/templates/templateBuilders';
 import { useAutosave } from '../../hooks/useAutosave';
 import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
@@ -20,6 +21,11 @@ import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
 
 const MOBILE_QUERY = '(max-width: 899px)';
+const COMPACT_DELAY = 450;
+
+const getTemplatePhoto = (template: TemplateId, photo: Photo | null) => {
+  return TEMPLATES.find((item) => item.id === template)?.hasPhoto ? photo : null;
+};
 
 type FreeEditorClassNames = {
   stage: string;
@@ -28,20 +34,22 @@ type FreeEditorClassNames = {
 };
 
 type FreeEditorProps = {
-  values: Values;
+  templateId: TemplateId;
+  valuesById: Record<TemplateId, Values>;
   photo: Photo | null;
   format: Format;
   theme: Theme;
   panelHeader: ReactNode;
   classNames: FreeEditorClassNames;
+  onTemplateChange: (template: TemplateId) => void;
   onFormatChange: (format: Format) => void;
   onThemeChange: (theme: Theme) => void;
 };
 
 const FreeEditor = (props: FreeEditorProps) => {
-  const { values, photo, format, theme, panelHeader, classNames } = props;
+  const { templateId, valuesById, photo, format, theme, panelHeader, classNames } = props;
   const isFontsReady = useFontsReady();
-  const restored = useRestoredDocument(format);
+  const restored = useRestoredDocument(templateId, format);
 
   if (!isFontsReady || !restored.isReady) {
     return (
@@ -56,7 +64,15 @@ const FreeEditor = (props: FreeEditorProps) => {
 
   return (
     <DesignProvider
-      createInitialDocument={() => restored.document ?? buildCoverDocument({ values, format, theme, photo })}
+      createInitialDocument={() =>
+        restored.document ??
+        buildTemplateDocument(templateId, {
+          values: valuesById[templateId],
+          format,
+          theme,
+          photo: getTemplatePhoto(templateId, photo),
+        })
+      }
     >
       <FreeEditorContent {...props} />
     </DesignProvider>
@@ -64,16 +80,19 @@ const FreeEditor = (props: FreeEditorProps) => {
 };
 
 const FreeEditorContent = ({
-  values,
-  photo,
+  valuesById,
+  photo: classicPhoto,
   theme,
   panelHeader,
   classNames,
+  onTemplateChange,
   onFormatChange,
   onThemeChange,
 }: FreeEditorProps) => {
   const { document, selectedId, editingId, loadId, load, setTheme, select, removeElement, undo, redo } = useDesign();
   const autosave = useAutosave(document, loadId);
+  const values = valuesById[document.template];
+  const photo = getTemplatePhoto(document.template, classicPhoto);
   const [isRestartOpen, setIsRestartOpen] = useState(false);
   const closeRestart = useCallback(() => setIsRestartOpen(false), []);
   const stageRef = useRef<Konva.Stage>(null);
@@ -107,8 +126,18 @@ const FreeEditorContent = ({
     if (document.theme !== theme) onThemeChange(document.theme);
   }, [document.theme, theme, onThemeChange]);
 
+  const [isCompact, setIsCompact] = useState(false);
   useEffect(() => {
-    if (hasSelection && window.matchMedia(MOBILE_QUERY).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+    const timer = window.setTimeout(
+      () => {
+        setIsCompact(hasSelection);
+        if (hasSelection && window.matchMedia(MOBILE_QUERY).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      hasSelection ? COMPACT_DELAY : 0,
+    );
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [hasSelection]);
 
   const changeTheme = (next: Theme) => {
@@ -119,21 +148,36 @@ const FreeEditorContent = ({
   const changeFormat = async (next: Format) => {
     if (next === document.format) return;
     await autosave.flush();
-    const stored = await designStorageUtils.loadDocument(next);
-    load(stored ?? rebuildCoverDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
+    const stored = await designStorageUtils.loadDocument(document.template, next);
+    load(stored ?? rebuildTemplateDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
     onFormatChange(next);
     if (stored && stored.theme !== document.theme) onThemeChange(stored.theme);
   };
 
+  const changeTemplate = async (next: TemplateId) => {
+    if (next === document.template) return;
+    await autosave.flush();
+    const stored = await designStorageUtils.loadDocument(next, document.format);
+    const built = buildTemplateDocument(next, {
+      values: valuesById[next],
+      format: document.format,
+      theme: document.theme,
+      photo: getTemplatePhoto(next, classicPhoto),
+    });
+    load(stored ?? built);
+    onTemplateChange(next);
+    if (stored && stored.theme !== document.theme) onThemeChange(stored.theme);
+  };
+
   const reset = () => {
-    load(rebuildCoverDocument({ current: document, values, photo, format: document.format, mode: 'reset' }));
+    load(rebuildTemplateDocument({ current: document, values, photo, format: document.format, mode: 'reset' }));
   };
 
   const restart = async () => {
     setIsRestartOpen(false);
     await autosave.flush();
-    await designStorageUtils.clearDocument(document.format);
-    load(buildCoverDocument({ values, photo, format: document.format, theme: document.theme }));
+    await designStorageUtils.clearDocument(document.template, document.format);
+    load(buildTemplateDocument(document.template, { values, photo, format: document.format, theme: document.theme }));
   };
 
   const download = async () => {
@@ -146,7 +190,7 @@ const FreeEditorContent = ({
     try {
       const { width, height } = FORMATS[document.format];
       const date = new Date().toISOString().slice(0, 10);
-      const filename = `${ui.filePrefix}-cover-${document.format}-${date}.png`;
+      const filename = `${ui.filePrefix}-${document.template}-${document.format}-${date}.png`;
       await stageExportUtils.exportStagePng(stage, { width, height, filename });
     } catch (error) {
       console.error(error);
@@ -159,7 +203,7 @@ const FreeEditorContent = ({
   return (
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
-        <DesignStage stageRef={stageRef} isCompact={hasSelection} />
+        <DesignStage stageRef={stageRef} isCompact={hasSelection && isCompact} />
       </section>
 
       <aside className={classNames.panel} style={{ '--actions-height': `${actionsHeight}px` }}>
@@ -170,6 +214,7 @@ const FreeEditorContent = ({
           </p>
         )}
         <FreeEditorPanel
+          onTemplateChange={changeTemplate}
           onFormatChange={changeFormat}
           onThemeChange={changeTheme}
           onReset={reset}
