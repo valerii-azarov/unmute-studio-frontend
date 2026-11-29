@@ -1,0 +1,11 @@
+.wave {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  display: block;
+  flex: none;
+  border-radius: 999px;
+  background: var(--wave, var(--lime));
+}

@@ -1,0 +1,25 @@
+@use '../../styles/tokens' as *;
+
+.eyebrow {
+  font-family: $font-body;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.marked {
+  color: var(--fg);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 14px;
+    vertical-align: 1px;
+    background: var(--lime);
+  }
+}

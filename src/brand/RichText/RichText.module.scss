@@ -1,0 +1,25 @@
+.accent {
+  background: var(--lime);
+  color: var(--on-lime);
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mute {
+  position: relative;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: -0.08em;
+    right: -0.08em;
+    top: 52%;
+    height: 0.1em;
+    min-height: 3px;
+    background: var(--lime);
+    transform: translateY(-50%) rotate(-4deg);
+  }
+}

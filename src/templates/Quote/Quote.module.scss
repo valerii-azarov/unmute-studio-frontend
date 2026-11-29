@@ -1,0 +1,66 @@
+@use '../../styles/tokens' as *;
+@use '../layout' as *;
+
+.root {
+  @include frame;
+}
+
+.number {
+  @include outline-number(640px);
+  right: -50px;
+  bottom: 130px;
+
+  [data-format='story'] & {
+    bottom: 320px;
+    font-size: 820px;
+  }
+}
+
+.main {
+  @include content(center);
+  padding: 56px 0 0;
+}
+
+.eyebrow {
+  margin-bottom: 36px;
+}
+
+.title {
+  @include display-title;
+  line-height: 1.02;
+}
+
+.rule {
+  display: block;
+  width: 96px;
+  height: 8px;
+  margin: 52px 0 48px;
+  background: var(--lime);
+
+  [data-format='story'] & {
+    margin: 64px 0 56px;
+  }
+}
+
+.text {
+  max-width: 900px;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.author {
+  margin: 44px 0 0;
+  font-family: $font-script;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--fg-2);
+  transform: rotate(-3deg);
+  transform-origin: left center;
+
+  &::before {
+    content: '— ';
+  }
+}

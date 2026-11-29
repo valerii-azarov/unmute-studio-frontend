@@ -1,0 +1,54 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.label {
+  @include field-label;
+}
+
+.counter,
+.counterWarning {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: $grey-4;
+}
+
+.counterWarning {
+  color: $lime;
+}
+
+.input {
+  @include field-box;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+
+  &::placeholder {
+    color: $grey-4;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $lime;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: $grey-3;
+}

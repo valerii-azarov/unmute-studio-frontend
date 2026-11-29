@@ -1,0 +1,24 @@
+@use '../../styles/tokens' as *;
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  color: var(--fg);
+  line-height: 1;
+}
+
+.bar {
+  width: 0.045em;
+  min-width: 2px;
+  height: 0.9em;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.word {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 0.6em;
+  letter-spacing: 0.02em;
+}

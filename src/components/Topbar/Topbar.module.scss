@@ -1,0 +1,31 @@
+@use '../../styles/tokens' as *;
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar {
+  width: 1.5px;
+  height: 18px;
+  background: $grey-4;
+}
+
+.brand {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.badge {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: $lime;
+  color: $ink;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+}

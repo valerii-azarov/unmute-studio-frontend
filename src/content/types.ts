@@ -1,0 +1,46 @@
+type TemplateId = 'cover' | 'quote' | 'event';
+
+type Format = 'post' | 'story';
+
+type Theme = 'dark' | 'light';
+
+type Values = Record<string, string>;
+
+type Photo = {
+  url: string;
+  positionY: number;
+};
+
+type FormatData = {
+  id: Format;
+  label: string;
+  width: number;
+  height: number;
+};
+
+type FieldData = {
+  key: string;
+  label: string;
+  kind: 'text' | 'textarea';
+  maxLength: number;
+  placeholder?: string;
+  hint?: string;
+  rows?: number;
+};
+
+type TemplateContent = {
+  id: TemplateId;
+  name: string;
+  description: string;
+  hasPhoto: boolean;
+  fields: FieldData[];
+  defaults: Values;
+};
+
+type TemplateViewProps = {
+  values: Values;
+  format: Format;
+  photo: Photo | null;
+};
+
+export type { FieldData, Format, FormatData, Photo, TemplateContent, TemplateId, TemplateViewProps, Theme, Values };

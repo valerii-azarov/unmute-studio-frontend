@@ -31,8 +31,20 @@ lerna-debug.log*
 # Cloudflare
 .wrangler
 
-# Claude Code — personal local settings (shared CLAUDE.md stays in git)
-.claude/settings.local.json
+# AI agents — local only, never commit
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+AGENTS.md
+.cursor/
+.cursorrules
+.windsurf/
+.aider*
+.codex/
+.gemini/
+GEMINI.md
+.github/copilot-instructions.md
 
 # Editors
 .vscode/*

@@ -1,0 +1,39 @@
+$ink: #0a0a0b;
+$paper: #edebe6;
+$lime: #c8ff3d;
+$grey-1: #c9c8c3;
+$grey-2: #a3a3a8;
+$grey-3: #8a8a8f;
+$grey-4: #55555a;
+$line: #2a2a2e;
+$surface: #131315;
+$surface-raised: #18181b;
+$surface-hover: #232327;
+$error: #ff8a7a;
+
+$font-display: 'Unbounded', 'Arial Black', sans-serif;
+$font-body: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+$font-script: 'Marck Script', cursive;
+
+$eyebrow-tracking: 0.14em;
+
+$bp-desktop: 900px;
+
+@mixin field-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-2;
+}
+
+@mixin field-box {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 12px;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: $grey-4;
+  }
+}

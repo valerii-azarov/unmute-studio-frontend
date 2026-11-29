@@ -1,0 +1,51 @@
+@use '../styles/tokens' as *;
+
+@mixin frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 72px 80px;
+
+  [data-format='story'] & {
+    padding: 190px 80px 250px;
+  }
+}
+
+@mixin content($justify: flex-end) {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: $justify;
+  overflow: hidden;
+
+  > * {
+    flex: none;
+  }
+}
+
+@mixin outline-number($size) {
+  position: absolute;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: $size;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 3px var(--outline);
+  pointer-events: none;
+  user-select: none;
+}
+
+@mixin display-title {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}

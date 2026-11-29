@@ -1,0 +1,54 @@
+@use '../../styles/tokens' as *;
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+
+  @media (min-width: $bp-desktop) {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+.box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  max-height: 62dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @media (min-width: $bp-desktop) {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+}
+
+.frame {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px $line,
+    0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.scaler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.size {
+  margin: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: $grey-4;
+}
