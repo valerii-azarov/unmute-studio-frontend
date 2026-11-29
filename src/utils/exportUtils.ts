@@ -86,17 +86,21 @@ const downloadBlob = (blob: Blob, filename: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 
-const exportPng = async (node: HTMLElement, { width, height, filename }: ExportOptions) => {
-  const blob = await renderPng(node, { width, height });
+const saveBlob = async (blob: Blob, filename: string) => {
   const file = new File([blob], filename, { type: 'image/png' });
-
   const isShared = await shareFile(file);
   if (!isShared) downloadBlob(blob, filename);
+};
+
+const exportPng = async (node: HTMLElement, { width, height, filename }: ExportOptions) => {
+  const blob = await renderPng(node, { width, height });
+  await saveBlob(blob, filename);
 };
 
 const exportUtils = {
   renderPng,
   exportPng,
+  saveBlob,
 };
 
 export { exportUtils };
