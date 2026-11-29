@@ -1,0 +1,66 @@
+@use '../../styles/tokens' as *;
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar,
+.initials {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+  background: $surface;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  background: $lime;
+  color: $ink;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 110px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $grey-1;
+}
+
+.signOut {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12px;
+  color: $grey-2;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+
+  &:hover {
+    border-color: $grey-3;
+    color: $paper;
+  }
+}

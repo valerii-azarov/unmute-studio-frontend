@@ -7,8 +7,10 @@
 }
 
 html,
-body {
+body,
+#root {
   margin: 0;
+  background: $ink;
 }
 
 html {

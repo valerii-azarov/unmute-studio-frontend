@@ -9,9 +9,12 @@ import '@fontsource/manrope/700.css';
 import '@fontsource/marck-script/400.css';
 import './styles/global.scss';
 import App from './App';
+import { AuthProvider } from './context/AuthProvider';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </StrictMode>,
 );

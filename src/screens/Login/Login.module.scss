@@ -1,0 +1,136 @@
+@use '../../styles/tokens' as *;
+
+$grain: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E";
+
+.login {
+  --fg: #{$paper};
+  --lime: #{$lime};
+  --wave: #{$surface-hover};
+
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 32px;
+  padding: 20px 16px 0;
+  background: url($grain) $ink;
+  color: $paper;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 420px;
+    gap: 0;
+    padding: 0 40px;
+  }
+}
+
+.content {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+
+  @media (min-width: $bp-desktop) {
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-size: 12px;
+}
+
+.lead {
+  margin: 0;
+  max-width: 380px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: $grey-2;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $error;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: $lime;
+  color: $ink;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.googleBadge {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.googleIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: $grey-3;
+}
+
+.wave {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+
+  @media (min-width: $bp-desktop) {
+    grid-row: 3;
+    padding-top: 24px;
+  }
+
+  @media (max-height: 640px) {
+    display: none;
+  }
+}

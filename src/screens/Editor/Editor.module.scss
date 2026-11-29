@@ -1,6 +1,6 @@
-@use './styles/tokens' as *;
+@use '../../styles/tokens' as *;
 
-.app {
+.editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
@@ -23,6 +23,10 @@
 
 .topbar {
   grid-area: topbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: 16px 16px 12px;
 
   @media (min-width: $bp-desktop) {
