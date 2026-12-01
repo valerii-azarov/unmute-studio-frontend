@@ -4,3 +4,18 @@
   @include tool-button;
   width: 100%;
 }
+
+.missing {
+  margin: 0;
+  color: $grey-1;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.upload {
+  @include tool-button;
+  width: 100%;
+  border-color: $lime;
+  background: $lime;
+  color: $ink;
+}

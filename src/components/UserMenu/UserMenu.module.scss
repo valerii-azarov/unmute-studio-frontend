@@ -2,16 +2,15 @@
 
 .menu {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
-  min-width: 0;
 }
 
 .user {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
 }
 
 .avatar,
@@ -37,13 +36,12 @@
 }
 
 .name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  max-width: 110px;
-  font-size: 13px;
-  font-weight: 500;
+  clip-path: inset(50%);
   white-space: nowrap;
-  text-overflow: ellipsis;
-  color: $grey-1;
 }
 
 .signOut {

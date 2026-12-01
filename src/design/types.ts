@@ -84,12 +84,43 @@ type DesignDocument = {
 
 type Palette = Record<ColorToken, string>;
 
+type DesignSummary = {
+  id: string;
+  title: string;
+  template: TemplateId;
+  format: Format;
+  theme: Theme;
+  preview: string | null;
+  createdAt: number | null;
+  updatedAt: number | null;
+  isLocalOnly?: boolean;
+};
+
+type DesignRecord = DesignSummary & {
+  revision: string;
+  document: DesignDocument;
+};
+
+type DesignSession = {
+  uid: string;
+  designId: string;
+  title: string;
+  isPersisted: boolean;
+  remoteRevision: string | null;
+  pendingSync: boolean;
+};
+
+type SaveStatus = 'saved' | 'saving' | 'offline' | 'error';
+
 export type {
   BrandElement,
   BrandKind,
   ColorToken,
   DesignDocument,
   DesignElement,
+  DesignRecord,
+  DesignSession,
+  DesignSummary,
   ElementBase,
   ElementPatch,
   ElementType,
@@ -97,6 +128,7 @@ export type {
   FontWeight,
   ImageElement,
   Palette,
+  SaveStatus,
   ShapeElement,
   ShapeKind,
   TextAlign,

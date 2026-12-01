@@ -16,7 +16,7 @@ const UserMenu = () => {
 
   return (
     <div className={styles.menu}>
-      <div className={styles.user} title={user.email ?? undefined}>
+      <div className={styles.user} title={[firstName, user.email].filter(Boolean).join(' · ')}>
         {showPhoto ? (
           <img
             className={styles.avatar}

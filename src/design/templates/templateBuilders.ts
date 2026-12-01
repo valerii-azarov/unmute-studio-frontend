@@ -82,4 +82,10 @@ const rebuildTemplateDocument = ({ current, values, format, photo, mode }: Rebui
   return { ...built, background: current.background, elements };
 };
 
-export { buildTemplateDocument, rebuildTemplateDocument };
+const getDocumentPhoto = (document: DesignDocument): Photo | null => {
+  const photo = document.elements.find((element) => element.type === 'image' && element.fromTemplate);
+  if (!photo || photo.type !== 'image' || !photo.src) return null;
+  return { url: photo.src, positionY: photo.focusY };
+};
+
+export { buildTemplateDocument, getDocumentPhoto, getTemplateValues, rebuildTemplateDocument };

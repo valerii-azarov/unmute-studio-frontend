@@ -17,3 +17,34 @@
   line-height: 1.45;
   color: $error;
 }
+
+.missing {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 420px;
+  padding: 40px 0;
+}
+
+.missingTitle {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.missingText {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: $grey-2;
+}
+
+.missingButton {
+  @include tool-button;
+  padding: 10px 18px;
+}

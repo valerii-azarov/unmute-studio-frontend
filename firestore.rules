@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function hasValidPreview(data) {
+      return !('preview' in data)
+        || data.preview == null
+        || (data.preview is string
+          && data.preview.size() <= 60000
+          && data.preview.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'));
+    }
+
+    function isValidDesign(data) {
+      return data.keys().hasOnly(['title', 'template', 'format', 'theme', 'schemaVersion', 'content', 'preview', 'revision', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'template', 'format', 'theme', 'schemaVersion', 'content', 'revision', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.template in ['cover', 'quote', 'event']
+        && data.format in ['post', 'story']
+        && data.theme in ['dark', 'light']
+        && data.schemaVersion is int
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 300000
+        && data.revision is string && data.revision.size() > 0 && data.revision.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time
+        && hasValidPreview(data);
+    }
+
+    match /users/{uid}/designs/{designId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && isValidDesign(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidDesign(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+  }
+}

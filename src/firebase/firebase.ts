@@ -20,6 +20,7 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 const firebase = {
   isConfigured,
+  app,
   auth,
   googleProvider,
 };

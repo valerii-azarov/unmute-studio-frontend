@@ -1,9 +1,46 @@
 @use '../../styles/tokens' as *;
 
 .topbar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -8px -10px -8px -8px;
+  padding: 8px 10px 8px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s;
+
+  &:hover {
+    background: $surface-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 0;
+  }
+}
+
+.chevron {
+  width: 10px;
+  height: 16px;
+  margin-right: -2px;
+  fill: none;
+  stroke: $grey-2;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .bar {
@@ -28,4 +65,54 @@
   font-weight: 700;
   letter-spacing: $eyebrow-tracking;
   text-transform: uppercase;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 32px;
+
+  .home + & {
+    left: 50px;
+  }
+  gap: 6px;
+  line-height: 16px;
+  color: $grey-3;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $grey-4;
+
+  .status[data-status='saved'] & {
+    background: $lime;
+  }
+
+  .status[data-status='saving'] & {
+    background: $grey-2;
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+
+  .status[data-status='offline'] &,
+  .status[data-status='error'] & {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px $grey-2;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

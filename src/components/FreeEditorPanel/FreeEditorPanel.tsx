@@ -1,4 +1,4 @@
-import type { Format, TemplateId, Theme } from '../../content/types';
+import type { Format, Theme } from '../../content/types';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { AddElements } from '../AddElements/AddElements';
@@ -9,20 +9,13 @@ import { LayersPanel } from '../LayersPanel/LayersPanel';
 import styles from './FreeEditorPanel.module.scss';
 
 type FreeEditorPanelProps = {
-  onTemplateChange: (template: TemplateId) => void;
   onFormatChange: (format: Format) => void;
   onThemeChange: (theme: Theme) => void;
   onReset: () => void;
   onRestart: () => void;
 };
 
-const FreeEditorPanel = ({
-  onTemplateChange,
-  onFormatChange,
-  onThemeChange,
-  onReset,
-  onRestart,
-}: FreeEditorPanelProps) => {
+const FreeEditorPanel = ({ onFormatChange, onThemeChange, onReset, onRestart }: FreeEditorPanelProps) => {
   const { document, selected, select, updateElement, duplicateElement, removeElement } = useDesign();
   const palette = designTokens.PALETTES[document.theme];
 
@@ -43,10 +36,8 @@ const FreeEditorPanel = ({
         <>
           <HistoryButtons />
           <DocumentProperties
-            template={document.template}
             format={document.format}
             theme={document.theme}
-            onTemplateChange={onTemplateChange}
             onFormatChange={onFormatChange}
             onThemeChange={onThemeChange}
             onReset={onReset}

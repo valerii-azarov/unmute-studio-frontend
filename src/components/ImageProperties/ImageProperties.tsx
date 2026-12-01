@@ -2,6 +2,7 @@ import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
 import type { ElementPatch, ImageElement } from '../../design/types';
+import { designStorageUtils } from '../../utils/designStorageUtils';
 import { imageFileUtils } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import { RangeField } from '../RangeField/RangeField';
@@ -20,6 +21,7 @@ type ImagePropertiesProps = {
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const { endCoalesce } = useDesign();
+  const isMissing = designStorageUtils.isPhotoRef(element.src);
   const replace = async (file: File) => {
     try {
       const image = await imageFileUtils.readImage(file);
@@ -31,8 +33,9 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
 
   return (
     <>
-      <FileButton className={styles.replace} onFile={replace}>
-        {ui.freeMode.props.replacePhoto}
+      {isMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
+      <FileButton className={isMissing ? styles.upload : styles.replace} onFile={replace}>
+        {isMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
       </FileButton>
       <Segmented
         label={ui.freeMode.props.fit}

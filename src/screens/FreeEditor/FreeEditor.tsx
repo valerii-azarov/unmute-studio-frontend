@@ -1,30 +1,36 @@
 import type Konva from 'konva';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DesignStage } from '../../components/DesignStage/DesignStage';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../../components/FreeEditorPanel/FreeEditorPanel';
 import { FORMATS } from '../../content/formats';
 import { TEMPLATES } from '../../content/templates';
-import type { Format, Photo, TemplateId, Theme, Values } from '../../content/types';
+import type { Format, TemplateId, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { DesignProvider } from '../../context/DesignProvider';
-import { buildTemplateDocument, rebuildTemplateDocument } from '../../design/templates/templateBuilders';
+import {
+  buildTemplateDocument,
+  getDocumentPhoto,
+  getTemplateValues,
+  rebuildTemplateDocument,
+} from '../../design/templates/templateBuilders';
+import type { DesignDocument, DesignSession, SaveStatus } from '../../design/types';
+import { useAuth } from '../../hooks/useAuth';
 import { useAutosave } from '../../hooks/useAutosave';
 import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
 import { useFontsReady } from '../../hooks/useFontsReady';
 import { useHistoryShortcuts } from '../../hooks/useHistoryShortcuts';
-import { useRestoredDocument } from '../../hooks/useRestoredDocument';
-import { designStorageUtils } from '../../utils/designStorageUtils';
+import { useOpenedDesign } from '../../hooks/useOpenedDesign';
 import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
 
 const MOBILE_QUERY = '(max-width: 899px)';
 const COMPACT_DELAY = 450;
 
-const getTemplatePhoto = (template: TemplateId, photo: Photo | null) => {
-  return TEMPLATES.find((item) => item.id === template)?.hasPhoto ? photo : null;
+const getDefaultValues = (template: TemplateId): Values => {
+  return { ...(TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0]).defaults };
 };
 
 type FreeEditorClassNames = {
@@ -34,73 +40,86 @@ type FreeEditorClassNames = {
 };
 
 type FreeEditorProps = {
-  templateId: TemplateId;
-  valuesById: Record<TemplateId, Values>;
-  photo: Photo | null;
-  format: Format;
-  theme: Theme;
-  panelHeader: ReactNode;
+  designId: string;
   classNames: FreeEditorClassNames;
-  onTemplateChange: (template: TemplateId) => void;
-  onFormatChange: (format: Format) => void;
-  onThemeChange: (theme: Theme) => void;
+  onSaveStatusChange: (status: SaveStatus | null) => void;
+  onLeaveReady: (leave: (() => Promise<void>) | null) => void;
+  onHome: () => void;
 };
 
-const FreeEditor = (props: FreeEditorProps) => {
-  const { templateId, valuesById, photo, format, theme, panelHeader, classNames } = props;
+type FreeEditorContentProps = Omit<FreeEditorProps, 'designId'> & {
+  initialSession: DesignSession;
+};
+
+const FreeEditor = ({ designId, ...props }: FreeEditorProps) => {
+  const { classNames, onHome } = props;
+  const { user } = useAuth();
   const isFontsReady = useFontsReady();
-  const restored = useRestoredDocument(templateId, format);
+  const restored = useOpenedDesign(user?.uid ?? null, designId);
+  const opened = restored.opened;
 
   if (!isFontsReady || !restored.isReady) {
     return (
-      <>
-        <section className={classNames.stage} aria-label={ui.previewLabel}>
-          <p className={styles.loading}>{ui.freeMode.loading}</p>
-        </section>
-        <aside className={classNames.panel}>{panelHeader}</aside>
-      </>
+      <section className={classNames.stage} aria-label={ui.previewLabel}>
+        <p className={styles.loading}>{ui.freeMode.loading}</p>
+      </section>
+    );
+  }
+
+  if (!opened) {
+    return (
+      <section className={classNames.stage}>
+        <div className={styles.missing}>
+          <h1 className={styles.missingTitle}>{ui.home.notFound.title}</h1>
+          <p className={styles.missingText}>{ui.home.notFound.text}</p>
+          <button type="button" className={styles.missingButton} onClick={onHome}>
+            {ui.home.notFound.back}
+          </button>
+        </div>
+      </section>
     );
   }
 
   return (
-    <DesignProvider
-      createInitialDocument={() =>
-        restored.document ??
-        buildTemplateDocument(templateId, {
-          values: valuesById[templateId],
-          format,
-          theme,
-          photo: getTemplatePhoto(templateId, photo),
-        })
-      }
-    >
-      <FreeEditorContent {...props} />
+    <DesignProvider createInitialDocument={() => opened.document}>
+      <FreeEditorContent {...props} initialSession={opened.session} />
     </DesignProvider>
   );
 };
 
 const FreeEditorContent = ({
-  valuesById,
-  photo: classicPhoto,
-  theme,
-  panelHeader,
+  initialSession,
   classNames,
-  onTemplateChange,
-  onFormatChange,
-  onThemeChange,
-}: FreeEditorProps) => {
+  onSaveStatusChange,
+  onLeaveReady,
+}: FreeEditorContentProps) => {
   const { document, selectedId, editingId, loadId, load, setTheme, select, removeElement, undo, redo } = useDesign();
-  const autosave = useAutosave(document, loadId);
-  const values = valuesById[document.template];
-  const photo = getTemplatePhoto(document.template, classicPhoto);
+  const sessionRef = useRef(initialSession);
+  const stageRef = useRef<Konva.Stage>(null);
+  const getPreview = () => {
+    const stage = stageRef.current;
+    return stage ? stageExportUtils.renderPreview(stage, FORMATS[document.format]) : null;
+  };
+  const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
   const [isRestartOpen, setIsRestartOpen] = useState(false);
   const closeRestart = useCallback(() => setIsRestartOpen(false), []);
-  const stageRef = useRef<Konva.Stage>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [hasError, setHasError] = useState(false);
   const hasSelection = selectedId !== null;
   const actionsRef = useRef<HTMLDivElement>(null);
   const [actionsHeight, setActionsHeight] = useState(0);
+  const leaveRef = useRef(autosave.flushBeforeLeave);
+
+  useEffect(() => {
+    leaveRef.current = autosave.flushBeforeLeave;
+  });
+
+  useEffect(() => {
+    onLeaveReady(() => leaveRef.current());
+    return () => {
+      onLeaveReady(null);
+    };
+  }, [onLeaveReady]);
 
   useEffect(() => {
     const actions = actionsRef.current;
@@ -112,19 +131,22 @@ const FreeEditorContent = ({
     };
   }, []);
 
+  useEffect(() => {
+    onSaveStatusChange(autosave.status);
+  }, [autosave.status, onSaveStatusChange]);
+
+  useEffect(() => {
+    return () => {
+      onSaveStatusChange(null);
+    };
+  }, [onSaveStatusChange]);
+
   const removeSelected = useCallback(() => {
     if (selectedId) removeElement(selectedId);
   }, [selectedId, removeElement]);
 
   useDeleteShortcut(hasSelection && !editingId, removeSelected);
   useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
-
-  const hasSyncedThemeRef = useRef(false);
-  useEffect(() => {
-    if (hasSyncedThemeRef.current) return;
-    hasSyncedThemeRef.current = true;
-    if (document.theme !== theme) onThemeChange(document.theme);
-  }, [document.theme, theme, onThemeChange]);
 
   const [isCompact, setIsCompact] = useState(false);
   useEffect(() => {
@@ -140,44 +162,51 @@ const FreeEditorContent = ({
     };
   }, [hasSelection]);
 
+  const loadAndSave = (next: DesignDocument) => {
+    sessionRef.current.pendingSync = true;
+    load(next);
+  };
+
   const changeTheme = (next: Theme) => {
     setTheme(next);
-    onThemeChange(next);
   };
 
-  const changeFormat = async (next: Format) => {
+  const changeFormat = (next: Format) => {
     if (next === document.format) return;
-    await autosave.flush();
-    const stored = await designStorageUtils.loadDocument(document.template, next);
-    load(stored ?? rebuildTemplateDocument({ current: document, values, photo, format: next, mode: 'reformat' }));
-    onFormatChange(next);
-    if (stored && stored.theme !== document.theme) onThemeChange(stored.theme);
-  };
-
-  const changeTemplate = async (next: TemplateId) => {
-    if (next === document.template) return;
-    await autosave.flush();
-    const stored = await designStorageUtils.loadDocument(next, document.format);
-    const built = buildTemplateDocument(next, {
-      values: valuesById[next],
-      format: document.format,
-      theme: document.theme,
-      photo: getTemplatePhoto(next, classicPhoto),
-    });
-    load(stored ?? built);
-    onTemplateChange(next);
-    if (stored && stored.theme !== document.theme) onThemeChange(stored.theme);
+    loadAndSave(
+      rebuildTemplateDocument({
+        current: document,
+        values: getDefaultValues(document.template),
+        photo: getDocumentPhoto(document),
+        format: next,
+        mode: 'reformat',
+      }),
+    );
   };
 
   const reset = () => {
-    load(rebuildTemplateDocument({ current: document, values, photo, format: document.format, mode: 'reset' }));
+    loadAndSave(
+      rebuildTemplateDocument({
+        current: document,
+        values: getTemplateValues(document, getDefaultValues(document.template)),
+        photo: getDocumentPhoto(document),
+        format: document.format,
+        mode: 'reset',
+      }),
+    );
   };
 
   const restart = async () => {
     setIsRestartOpen(false);
     await autosave.flush();
-    await designStorageUtils.clearDocument(document.template, document.format);
-    load(buildTemplateDocument(document.template, { values, photo, format: document.format, theme: document.theme }));
+    loadAndSave(
+      buildTemplateDocument(document.template, {
+        values: getDefaultValues(document.template),
+        photo: null,
+        format: document.format,
+        theme: document.theme,
+      }),
+    );
   };
 
   const download = async () => {
@@ -207,14 +236,17 @@ const FreeEditorContent = ({
       </section>
 
       <aside className={classNames.panel} style={{ '--actions-height': `${actionsHeight}px` }}>
-        {panelHeader}
-        {autosave.hasError && (
+        {autosave.hasLocalError && (
           <p className={styles.saveError} role="status">
             {ui.freeMode.storage.saveError}
           </p>
         )}
+        {autosave.status === 'error' && (
+          <p className={styles.saveError} role="status">
+            {ui.freeMode.storage.cloudError}
+          </p>
+        )}
         <FreeEditorPanel
-          onTemplateChange={changeTemplate}
           onFormatChange={changeFormat}
           onThemeChange={changeTheme}
           onReset={reset}

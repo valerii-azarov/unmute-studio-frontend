@@ -1,0 +1,205 @@
+import { useCallback, useState } from 'react';
+import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
+import { DesignCard } from '../../components/DesignCard/DesignCard';
+import { NewDesignDialog } from '../../components/NewDesignDialog/NewDesignDialog';
+import { RenameDialog } from '../../components/RenameDialog/RenameDialog';
+import { Topbar } from '../../components/Topbar/Topbar';
+import { UserMenu } from '../../components/UserMenu/UserMenu';
+import type { Format, TemplateId } from '../../content/types';
+import { ui } from '../../content/ui';
+import type { DesignSummary } from '../../design/types';
+import { useDesigns } from '../../hooks/useDesigns';
+import { designCloudUtils } from '../../utils/designCloudUtils';
+import { routeUtils } from '../../utils/routeUtils';
+import styles from './Home.module.scss';
+
+const SKELETON_COUNT = 4;
+
+const getErrorText = (error: unknown) => {
+  return designCloudUtils.isNetworkError(error) ? ui.home.errors.network : ui.home.errors.generic;
+};
+
+const Home = () => {
+  const { status, designs, refresh, create, rename, duplicate, remove } = useDesigns();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [renaming, setRenaming] = useState<DesignSummary | null>(null);
+  const [removing, setRemoving] = useState<DesignSummary | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [isWorking, setIsWorking] = useState(false);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const openDesign = (design: DesignSummary) => routeUtils.openFromHome({ name: 'design', id: design.id });
+
+  const closeCreate = useCallback(() => {
+    setIsCreateOpen(false);
+    setDialogError(null);
+  }, []);
+
+  const closeRename = useCallback(() => {
+    setRenaming(null);
+    setDialogError(null);
+  }, []);
+
+  const closeRemove = useCallback(() => setRemoving(null), []);
+
+  const createDesign = async (options: { template: TemplateId; format: Format }) => {
+    setIsWorking(true);
+    setDialogError(null);
+    try {
+      const created = await create(options);
+      setIsCreateOpen(false);
+      routeUtils.openFromHome({ name: 'design', id: created.id });
+    } catch (error) {
+      console.error(error);
+      setDialogError(getErrorText(error));
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const saveTitle = async (title: string) => {
+    if (!renaming) return;
+    setIsWorking(true);
+    setDialogError(null);
+    try {
+      await rename(renaming.id, title);
+      setRenaming(null);
+    } catch (error) {
+      console.error(error);
+      setDialogError(getErrorText(error));
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const runOnCard = async (design: DesignSummary, action: (id: string) => Promise<unknown>) => {
+    setBusyId(design.id);
+    setActionError(null);
+    try {
+      await action(design.id);
+    } catch (error) {
+      console.error(error);
+      setActionError(getErrorText(error));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const confirmRemove = () => {
+    if (!removing) return;
+    const design = removing;
+    setRemoving(null);
+    runOnCard(design, remove);
+  };
+
+  const createButton = (
+    <button type="button" className={styles.create} onClick={() => setIsCreateOpen(true)}>
+      <span className={styles.createPlus} aria-hidden="true" />
+      {ui.home.create}
+    </button>
+  );
+
+  return (
+    <div className={styles.home}>
+      <header className={styles.topbar}>
+        <Topbar />
+        <UserMenu />
+      </header>
+
+      <main className={styles.main}>
+        <section className={styles.intro}>
+          <div className={styles.heading}>
+            <Eyebrow marked className={styles.eyebrow}>
+              {ui.home.eyebrow}
+            </Eyebrow>
+            <h1 className={styles.title}>
+              {ui.home.title}
+              {status !== 'loading' && designs.length > 0 && <span className={styles.count}>{designs.length}</span>}
+            </h1>
+          </div>
+          {createButton}
+        </section>
+
+        {status === 'offline' && (
+          <div className={styles.notice} role="status">
+            <span className={styles.noticeText}>{ui.home.offline}</span>
+            <button type="button" className={styles.noticeButton} onClick={refresh}>
+              {ui.home.retry}
+            </button>
+          </div>
+        )}
+
+        {actionError && (
+          <p className={styles.error} role="alert">
+            {actionError}
+          </p>
+        )}
+
+        {status === 'loading' ? (
+          <div className={styles.grid} aria-busy="true">
+            {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+              <div key={index} className={styles.skeleton} />
+            ))}
+          </div>
+        ) : designs.length === 0 ? (
+          <section className={styles.empty}>
+            <span className={styles.emptyNumber} aria-hidden="true">
+              00
+            </span>
+            <h2 className={styles.emptyTitle}>{ui.home.emptyTitle}</h2>
+            <p className={styles.emptyText}>{ui.home.emptyText}</p>
+          </section>
+        ) : (
+          <div className={styles.grid}>
+            {designs.map((design) => (
+              <DesignCard
+                key={design.id}
+                design={design}
+                isBusy={busyId === design.id}
+                onOpen={openDesign}
+                onRename={setRenaming}
+                onDuplicate={(item) => runOnCard(item, duplicate)}
+                onRemove={setRemoving}
+              />
+            ))}
+          </div>
+        )}
+
+        <footer className={styles.footer}>
+          <button type="button" className={styles.classic} onClick={() => routeUtils.openFromHome({ name: 'classic' })}>
+            {ui.home.classic}
+          </button>
+        </footer>
+      </main>
+
+      {isCreateOpen && (
+        <NewDesignDialog error={dialogError} isCreating={isWorking} onCreate={createDesign} onClose={closeCreate} />
+      )}
+
+      {renaming && (
+        <RenameDialog
+          title={renaming.title}
+          error={dialogError}
+          isSaving={isWorking}
+          onSave={saveTitle}
+          onClose={closeRename}
+        />
+      )}
+
+      {removing && (
+        <ConfirmDialog
+          title={ui.home.removeDialog.title}
+          text={ui.home.removeDialog.text}
+          confirmLabel={ui.home.removeDialog.confirm}
+          cancelLabel={ui.home.cancel}
+          onConfirm={confirmRemove}
+          onCancel={closeRemove}
+        />
+      )}
+    </div>
+  );
+};
+
+export { Home };

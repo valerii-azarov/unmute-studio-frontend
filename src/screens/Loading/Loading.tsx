@@ -4,7 +4,11 @@ import styles from './Loading.module.scss';
 
 const BARS = 5;
 
-const Loading = () => {
+type LoadingProps = {
+  text?: string;
+};
+
+const Loading = ({ text = ui.auth.loading }: LoadingProps) => {
   return (
     <main className={styles.loading} aria-busy="true">
       <div className={styles.content}>
@@ -14,7 +18,7 @@ const Loading = () => {
             return <span key={index} className={styles.bar} style={{ '--index': index }} />;
           })}
         </div>
-        <p className={styles.text}>{ui.auth.loading}</p>
+        <p className={styles.text}>{text}</p>
       </div>
     </main>
   );

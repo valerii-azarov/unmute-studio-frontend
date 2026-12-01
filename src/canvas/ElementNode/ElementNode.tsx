@@ -129,6 +129,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
             width={width}
             height={height}
             placeholder={palette.line}
+            textColor={palette['fg-2']}
           />
         );
       case 'shape':
