@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
-import { routeUtils } from '../../utils/routeUtils';
+import { routeUtils } from '../../routes/utils/routeUtils';
 import styles from './DesignEditor.module.scss';
 
 const FreeEditor = lazy(() => {

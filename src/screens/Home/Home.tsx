@@ -11,7 +11,7 @@ import { ui } from '../../content/ui';
 import type { DesignSummary } from '../../design/types';
 import { useDesigns } from '../../hooks/useDesigns';
 import { designCloudUtils } from '../../utils/designCloudUtils';
-import { routeUtils } from '../../utils/routeUtils';
+import { routeUtils } from '../../routes/utils/routeUtils';
 import styles from './Home.module.scss';
 
 const SKELETON_COUNT = 4;
@@ -30,7 +30,7 @@ const Home = () => {
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const openDesign = (design: DesignSummary) => routeUtils.openFromHome({ name: 'design', id: design.id });
+  const openDesign = (design: DesignSummary) => routeUtils.openFromHome({ name: 'design', params: { id: design.id } });
 
   const closeCreate = useCallback(() => {
     setIsCreateOpen(false);
@@ -50,7 +50,7 @@ const Home = () => {
     try {
       const created = await create(options);
       setIsCreateOpen(false);
-      routeUtils.openFromHome({ name: 'design', id: created.id });
+      routeUtils.openFromHome({ name: 'design', params: { id: created.id } });
     } catch (error) {
       console.error(error);
       setDialogError(getErrorText(error));
@@ -168,7 +168,11 @@ const Home = () => {
         )}
 
         <footer className={styles.footer}>
-          <button type="button" className={styles.classic} onClick={() => routeUtils.openFromHome({ name: 'classic' })}>
+          <button
+            type="button"
+            className={styles.classic}
+            onClick={() => routeUtils.openFromHome({ name: 'classic', params: {} })}
+          >
             {ui.home.classic}
           </button>
         </footer>

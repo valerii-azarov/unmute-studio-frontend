@@ -13,7 +13,7 @@ import { Cover } from '../../templates/Cover/Cover';
 import { Event } from '../../templates/Event/Event';
 import { Quote } from '../../templates/Quote/Quote';
 import { exportUtils } from '../../utils/exportUtils';
-import { routeUtils } from '../../utils/routeUtils';
+import { routeUtils } from '../../routes/utils/routeUtils';
 import styles from './Editor.module.scss';
 
 const TEMPLATE_RENDERERS: Record<TemplateId, (props: TemplateViewProps) => ReactNode> = {

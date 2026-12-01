@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { routeUtils } from '../utils/routeUtils';
+import { routeUtils } from '../routes/utils/routeUtils';
 
 const useRoute = () => {
   const [route, setRoute] = useState(routeUtils.getRoute);
