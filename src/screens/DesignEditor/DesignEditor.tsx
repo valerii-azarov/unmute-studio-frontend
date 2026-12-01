@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
-import { Topbar } from '../../components/Topbar/Topbar';
-import { UserMenu } from '../../components/UserMenu/UserMenu';
+import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
 import { routeUtils } from '../../utils/routeUtils';
@@ -16,6 +15,7 @@ type DesignEditorProps = {
 
 const DesignEditor = ({ designId }: DesignEditorProps) => {
   const [saveStatus, setSaveStatus] = useState<SaveStatus | null>(null);
+  const [title, setTitle] = useState('');
   const [isLeaving, setIsLeaving] = useState(false);
   const leaveRef = useRef<(() => Promise<void>) | null>(null);
 
@@ -37,8 +37,7 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
   return (
     <div className={styles.editor} aria-busy={isLeaving}>
       <header className={styles.topbar}>
-        <Topbar saveStatus={saveStatus} onHome={goHome} />
-        <UserMenu />
+        <EditorHeader title={title || ui.home.untitled} isBeta saveStatus={saveStatus} onBack={goHome} />
       </header>
 
       <Suspense
@@ -52,6 +51,7 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
           designId={designId}
           classNames={{ stage: styles.stage, panel: styles.panel, actions: styles.actions }}
           onSaveStatusChange={setSaveStatus}
+          onTitleChange={setTitle}
           onLeaveReady={setLeave}
           onHome={goHome}
         />

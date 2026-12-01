@@ -28,10 +28,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 16px 28px;
+  padding: 12px 16px;
 
   @media (min-width: $bp-desktop) {
-    padding: 24px 28px 32px;
+    padding: 24px 28px 20px;
     border-right: 1px solid $line;
   }
 }

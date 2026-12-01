@@ -3,8 +3,7 @@ import { Canvas } from '../../components/Canvas/Canvas';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { EditorPanel } from '../../components/EditorPanel/EditorPanel';
 import { Preview } from '../../components/Preview/Preview';
-import { Topbar } from '../../components/Topbar/Topbar';
-import { UserMenu } from '../../components/UserMenu/UserMenu';
+import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { FORMATS } from '../../content/formats';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateId, TemplateViewProps, Theme, Values } from '../../content/types';
@@ -71,8 +70,7 @@ const Editor = () => {
   return (
     <div className={styles.editor}>
       <header className={styles.topbar}>
-        <Topbar onHome={routeUtils.goHome} />
-        <UserMenu />
+        <EditorHeader title={ui.classic.title} note={ui.classic.subtitle} onBack={routeUtils.goHome} />
       </header>
 
       <section className={styles.stage} aria-label={ui.previewLabel}>

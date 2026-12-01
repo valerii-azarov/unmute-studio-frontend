@@ -43,6 +43,7 @@ type FreeEditorProps = {
   designId: string;
   classNames: FreeEditorClassNames;
   onSaveStatusChange: (status: SaveStatus | null) => void;
+  onTitleChange: (title: string) => void;
   onLeaveReady: (leave: (() => Promise<void>) | null) => void;
   onHome: () => void;
 };
@@ -52,11 +53,16 @@ type FreeEditorContentProps = Omit<FreeEditorProps, 'designId'> & {
 };
 
 const FreeEditor = ({ designId, ...props }: FreeEditorProps) => {
-  const { classNames, onHome } = props;
+  const { classNames, onHome, onTitleChange } = props;
   const { user } = useAuth();
   const isFontsReady = useFontsReady();
   const restored = useOpenedDesign(user?.uid ?? null, designId);
   const opened = restored.opened;
+  const title = opened?.session.title ?? '';
+
+  useEffect(() => {
+    onTitleChange(title);
+  }, [title, onTitleChange]);
 
   if (!isFontsReady || !restored.isReady) {
     return (
