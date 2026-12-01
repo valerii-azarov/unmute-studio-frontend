@@ -152,7 +152,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
         className={isCompact ? styles.boxCompact : styles.box}
         style={{ '--ratio': `${width} / ${height}` }}
       >
-        <div className={styles.frame} style={{ width: width * scale, height: height * scale }}>
+        <div className={styles.frame} style={{ width: width * scale, height: height * scale }} data-vt-stage>
           {scale > 0 && (
             <Stage
               ref={stageRef}

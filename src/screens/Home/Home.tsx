@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { DesignCard } from '../../components/DesignCard/DesignCard';
@@ -9,19 +9,38 @@ import { UserMenu } from '../../components/UserMenu/UserMenu';
 import type { Format, TemplateId } from '../../content/types';
 import { ui } from '../../content/ui';
 import type { DesignSummary } from '../../design/types';
+import { useColumnCount, type ColumnBreakpoint } from '../../hooks/useColumnCount';
 import { useDesigns } from '../../hooks/useDesigns';
 import { designCloudUtils } from '../../utils/designCloudUtils';
 import { routeUtils } from '../../routes/utils/routeUtils';
+import { homeUtils } from './utils/homeUtils';
 import styles from './Home.module.scss';
 
 const SKELETON_COUNT = 4;
+const MOBILE_COLUMNS = 2;
+const COLUMN_BREAKPOINTS: ColumnBreakpoint[] = [
+  { minWidth: 900, columns: 4 },
+  { minWidth: 640, columns: 3 },
+];
 
 const getErrorText = (error: unknown) => {
   return designCloudUtils.isNetworkError(error) ? ui.home.errors.network : ui.home.errors.generic;
 };
 
+const preloadEditor = () => {
+  import('../DesignEditor/DesignEditor')
+    .then(() => import('../FreeEditor/FreeEditor'))
+    .catch((error: unknown) => console.error(error));
+};
+
 const Home = () => {
   const { status, designs, refresh, create, rename, duplicate, remove } = useDesigns();
+  const columnCount = useColumnCount(COLUMN_BREAKPOINTS, MOBILE_COLUMNS);
+  const columns = homeUtils.distributeColumns(designs, columnCount);
+
+  useEffect(() => {
+    preloadEditor();
+  }, []);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [renaming, setRenaming] = useState<DesignSummary | null>(null);
   const [removing, setRemoving] = useState<DesignSummary | null>(null);
@@ -102,7 +121,7 @@ const Home = () => {
   );
 
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-screen="home">
       <header className={styles.topbar}>
         <Topbar />
         <UserMenu />
@@ -152,17 +171,21 @@ const Home = () => {
             <p className={styles.emptyText}>{ui.home.emptyText}</p>
           </section>
         ) : (
-          <div className={styles.grid}>
-            {designs.map((design) => (
-              <DesignCard
-                key={design.id}
-                design={design}
-                isBusy={busyId === design.id}
-                onOpen={openDesign}
-                onRename={setRenaming}
-                onDuplicate={(item) => runOnCard(item, duplicate)}
-                onRemove={setRemoving}
-              />
+          <div className={styles.masonry} style={{ '--columns': columnCount }}>
+            {columns.map((column, columnIndex) => (
+              <div key={columnIndex} className={styles.column}>
+                {column.map((design) => (
+                  <DesignCard
+                    key={design.id}
+                    design={design}
+                    isBusy={busyId === design.id}
+                    onOpen={openDesign}
+                    onRename={setRenaming}
+                    onDuplicate={(item) => runOnCard(item, duplicate)}
+                    onRemove={setRemoving}
+                  />
+                ))}
+              </div>
             ))}
           </div>
         )}

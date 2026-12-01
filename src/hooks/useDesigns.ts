@@ -17,6 +17,7 @@ type CreateOptions = {
 };
 
 const migrations = new Map<string, Promise<void>>();
+const listCache = new Map<string, DesignSummary[]>();
 
 const sortByUpdated = (designs: DesignSummary[]) => {
   return [...designs].sort((first, second) => (second.updatedAt ?? 0) - (first.updatedAt ?? 0));
@@ -37,8 +38,12 @@ const loadDesigns = async (uid: string) => {
 const useDesigns = () => {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
-  const [designs, setDesigns] = useState<DesignSummary[]>([]);
-  const [status, setStatus] = useState<DesignsStatus>('loading');
+  const [designs, setDesigns] = useState<DesignSummary[]>(() => (uid ? (listCache.get(uid) ?? []) : []));
+  const [status, setStatus] = useState<DesignsStatus>(() => (uid && listCache.has(uid) ? 'ready' : 'loading'));
+
+  useEffect(() => {
+    if (uid && status !== 'loading') listCache.set(uid, designs);
+  }, [uid, designs, status]);
 
   const requireUid = useCallback(() => {
     if (!uid) throw new Error('User is not signed in');

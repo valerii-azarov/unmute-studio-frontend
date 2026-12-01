@@ -2,6 +2,7 @@ import { HOME_ROUTE, LOGIN_ROUTE, ROUTES, type Route, type RouteName } from '../
 
 type RouteState = {
   fromHome?: boolean;
+  scrollY?: number;
 };
 
 const ROUTE_EVENT = 'unmute-route-change';
@@ -53,19 +54,28 @@ const normalizeUrl = () => {
 
 const getRoute = () => parsePath(window.location.pathname);
 
-const notify = () => window.dispatchEvent(new Event(ROUTE_EVENT));
+const notify = (isAnimated: boolean) => window.dispatchEvent(new CustomEvent(ROUTE_EVENT, { detail: { isAnimated } }));
 
 const navigate = (route: Route, state: RouteState = {}) => {
   window.history.pushState(state, '', toPath(route));
-  notify();
+  notify(true);
 };
 
 const replace = (route: Route) => {
   window.history.replaceState({}, '', toPath(route));
-  notify();
+  notify(false);
 };
 
-const openFromHome = (route: Route) => navigate(route, { fromHome: true });
+const openFromHome = (route: Route) => {
+  const state = (window.history.state as RouteState | null) ?? {};
+  window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
+  navigate(route, { fromHome: true });
+};
+
+const restoreScroll = () => {
+  const state = window.history.state as RouteState | null;
+  window.scrollTo(0, state?.scrollY ?? 0);
+};
 
 const goHome = () => {
   const state = window.history.state as RouteState | null;
@@ -99,12 +109,14 @@ const leaveLogin = () => {
   replace(ROUTES[target.name].access === 'guest' ? HOME_ROUTE : target);
 };
 
-const subscribe = (listener: () => void) => {
-  window.addEventListener('popstate', listener);
-  window.addEventListener(ROUTE_EVENT, listener);
+const subscribe = (listener: (isAnimated: boolean) => void) => {
+  const handlePopState = () => listener(true);
+  const handleRoute = (event: Event) => listener(event instanceof CustomEvent && event.detail?.isAnimated === true);
+  window.addEventListener('popstate', handlePopState);
+  window.addEventListener(ROUTE_EVENT, handleRoute);
   return () => {
-    window.removeEventListener('popstate', listener);
-    window.removeEventListener(ROUTE_EVENT, listener);
+    window.removeEventListener('popstate', handlePopState);
+    window.removeEventListener(ROUTE_EVENT, handleRoute);
   };
 };
 
@@ -113,6 +125,7 @@ const routeUtils = {
   getRoute,
   toPath,
   openFromHome,
+  restoreScroll,
   goHome,
   sendToLogin,
   leaveLogin,

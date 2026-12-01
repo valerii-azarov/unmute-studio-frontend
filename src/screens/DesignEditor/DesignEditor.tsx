@@ -35,7 +35,7 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
   };
 
   return (
-    <div className={styles.editor} aria-busy={isLeaving}>
+    <div className={styles.editor} aria-busy={isLeaving} data-screen="design">
       <header className={styles.topbar}>
         <EditorHeader title={title || ui.home.untitled} isBeta saveStatus={saveStatus} onBack={goHome} />
       </header>

@@ -47,7 +47,7 @@ const DesignCard = ({ design, isBusy, onOpen, onRename, onDuplicate, onRemove }:
         aria-label={`${ui.home.open}: ${design.title}`}
         disabled={isBusy}
       >
-        <span className={styles.frame} data-format={design.format} data-theme={design.theme}>
+        <span className={styles.frame} data-format={design.format} data-theme={design.theme} data-vt-card={design.id}>
           {design.preview ? (
             <img className={styles.preview} src={design.preview} alt="" />
           ) : (

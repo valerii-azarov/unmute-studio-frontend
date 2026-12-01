@@ -11,6 +11,7 @@ import { ui } from '../content/ui';
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext';
 import { firebase } from '../firebase/firebase';
 import { authUtils } from '../utils/authUtils';
+import { transitionUtils } from '../utils/transitionUtils';
 
 const RETURN_RESET_DELAY = 1000;
 
@@ -43,9 +44,18 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       if (!authUtils.isUserCancel(redirectError)) setError(authUtils.getErrorMessage(redirectError));
     });
 
+    let isFirstAnswer = true;
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setStatus(nextUser ? 'signedIn' : 'signedOut');
+      const apply = () => {
+        setUser(nextUser);
+        setStatus(nextUser ? 'signedIn' : 'signedOut');
+      };
+      if (isFirstAnswer) {
+        isFirstAnswer = false;
+        apply();
+        return;
+      }
+      transitionUtils.runAuthTransition(Boolean(nextUser), apply);
     });
 
     return () => {

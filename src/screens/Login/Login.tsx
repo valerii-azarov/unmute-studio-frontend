@@ -9,7 +9,7 @@ const Login = () => {
   const { error, isConfigured, isSigningIn, signIn } = useAuth();
 
   return (
-    <main className={styles.login}>
+    <main className={styles.login} data-screen="login">
       <div className={styles.content}>
         <Topbar />
 

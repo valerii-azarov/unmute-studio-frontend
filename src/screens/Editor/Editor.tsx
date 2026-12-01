@@ -68,7 +68,7 @@ const Editor = () => {
   };
 
   return (
-    <div className={styles.editor}>
+    <div className={styles.editor} data-screen="classic">
       <header className={styles.topbar}>
         <EditorHeader title={ui.classic.title} note={ui.classic.subtitle} onBack={routeUtils.goHome} />
       </header>

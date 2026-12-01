@@ -10,7 +10,10 @@ html,
 body,
 #root {
   margin: 0;
-  background: $ink;
+}
+
+html {
+  background: url($grain) $ink;
 }
 
 html {
@@ -19,7 +22,6 @@ html {
 }
 
 body {
-  background: $ink;
   color: $paper;
   font-family: $font-body;
   font-size: 15px;
@@ -46,4 +48,126 @@ select {
 :focus-visible {
   outline: 2px solid $lime;
   outline-offset: 2px;
+}
+
+$vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$vt-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+::view-transition-old(root) {
+  animation: vt-fade-out var(--vt-page, 280ms) $vt-ease-in-out both;
+}
+
+::view-transition-new(root) {
+  animation: vt-rise-in var(--vt-page, 280ms) $vt-ease both;
+}
+
+::view-transition-group(design-canvas) {
+  animation-duration: var(--vt-shared, 420ms);
+  animation-timing-function: $vt-ease;
+}
+
+::view-transition-old(design-canvas),
+::view-transition-new(design-canvas) {
+  height: 100%;
+  animation-duration: var(--vt-shared, 420ms);
+}
+
+html[data-transition='design-open']::view-transition-new(root),
+html[data-transition='design-close']::view-transition-new(root) {
+  animation: vt-fade-in var(--vt-shared, 420ms) $vt-ease both;
+}
+
+html[data-transition='design-open']::view-transition-old(root),
+html[data-transition='design-close']::view-transition-old(root) {
+  animation: vt-fade-out calc(var(--vt-shared, 420ms) * 0.6) $vt-ease-in-out both;
+}
+
+html[data-transition^='auth']::view-transition-old(root) {
+  animation: vt-fade-out calc(var(--vt-auth, 760ms) * 0.5) $vt-ease-in-out both;
+}
+
+html[data-transition^='auth']::view-transition-new(root) {
+  animation: vt-rise-in calc(var(--vt-auth, 760ms) * 0.55) calc(var(--vt-auth, 760ms) * 0.4) $vt-ease both;
+}
+
+html[data-transition='auth-in']::view-transition-new(auth-line) {
+  animation: vt-line-unmute var(--vt-auth, 760ms) $vt-ease-in-out both;
+}
+
+html[data-transition='auth-out']::view-transition-new(auth-line) {
+  animation: vt-line-mute var(--vt-auth, 760ms) $vt-ease-in-out both;
+}
+
+.vt-auth-line {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  width: 100vw;
+  height: 4px;
+  margin-top: -2px;
+  background: $lime;
+  pointer-events: none;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes vt-line-unmute {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  45%,
+  55% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes vt-line-mute {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 0 100%);
+  }
+
+  45%,
+  55% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  100% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
