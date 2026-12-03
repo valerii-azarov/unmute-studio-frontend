@@ -2,13 +2,10 @@ import { flushSync } from 'react-dom';
 import { transitionConfig } from '../config/transitionConfig';
 import type { Route } from '../routes/routes';
 import { routeUtils } from '../routes/utils/routeUtils';
+import { designZoomUtils } from './designZoomUtils';
 
 type TransitionKind = 'page' | 'design-open' | 'design-close' | 'auth-in' | 'auth-out';
 
-const SHARED_NAME = 'design-canvas';
-const SHARED_GROUP = '::view-transition-group(design-canvas)';
-const SHARED_PAIR = '::view-transition-image-pair(design-canvas)';
-const CARD_RADIUS = 12;
 const LOW_END_CORES = 2;
 const LOW_END_MEMORY_GB = 4;
 const SLOW_DEVICE_KEY = 'unmute-studio:slow-device';
@@ -20,12 +17,17 @@ const SPRING_EASING =
 const SMOOTH_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const POLL_MS = 30;
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const isWebKitBrowser = () => {
+  const agent = navigator.userAgent;
+  return /CriOS|FxiOS|EdgiOS/.test(agent) || (/AppleWebKit/.test(agent) && !/Chrome|Chromium|Android/.test(agent));
+};
+
 const canAnimate = () => {
-  return (
-    typeof document !== 'undefined' &&
-    typeof document.startViewTransition === 'function' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return false;
+  if (prefersReducedMotion()) return false;
+  return !(isWebKitBrowser() && window.scrollY > 0);
 };
 
 const isMarkedSlow = () => {
@@ -89,31 +91,6 @@ const readDuration = (name: string, fallback: number) => {
 
 const canUseSpring = () => typeof CSS !== 'undefined' && CSS.supports('animation-timing-function', 'linear(0, 1)');
 
-const animateSharedZoom = (kind: TransitionKind, from: DOMRect, to: DOMRect) => {
-  const root = document.documentElement;
-  const isLowEnd = root.dataset.lowEnd === 'true';
-  const duration = readDuration('--vt-shared', transitionConfig.sharedMs);
-  const easing = !isLowEnd && canUseSpring() ? SPRING_EASING : SMOOTH_EASING;
-  const scaleX = from.width / to.width;
-  const scaleY = from.height / to.height;
-  root
-    .getAnimations({ subtree: true })
-    .filter((animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement === SHARED_GROUP)
-    .forEach((animation) => animation.cancel());
-  root.animate(
-    {
-      transform: [
-        `translate(${from.left}px, ${from.top}px) scale(${scaleX}, ${scaleY})`,
-        `translate(${to.left}px, ${to.top}px)`,
-      ],
-    },
-    { duration, easing, fill: 'both', pseudoElement: SHARED_GROUP },
-  );
-  if (isLowEnd) return;
-  const radius = kind === 'design-open' ? [`${CARD_RADIUS / scaleX}px`, '0px'] : ['0px', `${CARD_RADIUS}px`];
-  root.animate({ borderRadius: radius }, { duration, easing: SMOOTH_EASING, fill: 'both', pseudoElement: SHARED_PAIR });
-};
-
 const waitFor = <T>(find: () => T | null, timeout: number) => {
   return new Promise<T | null>((resolve) => {
     const startedAt = performance.now();
@@ -138,11 +115,6 @@ const findStageFrame = () => document.querySelector<HTMLElement>('[data-vt-stage
 const findScreen = (isSignedIn: boolean) => {
   const selector = isSignedIn ? '[data-screen]:not([data-screen="login"])' : '[data-screen="login"]';
   return document.querySelector<HTMLElement>(selector);
-};
-
-const setSharedName = (element: HTMLElement | null) => {
-  if (element) element.style.viewTransitionName = SHARED_NAME;
-  return element;
 };
 
 let lastPointer: { x: number; y: number } | null = null;
@@ -204,44 +176,43 @@ const getRouteKind = (from: Route, to: Route): TransitionKind => {
   return 'page';
 };
 
+const runDesignZoom = (kind: 'design-open' | 'design-close', from: Route, to: Route, apply: () => void) => {
+  const isLowEnd = document.documentElement.dataset.lowEnd === 'true';
+  const cardId = kind === 'design-open' ? to.params.id : from.params.id;
+  const options = {
+    duration: readDuration('--vt-shared', transitionConfig.sharedMs),
+    easing: !isLowEnd && canUseSpring() ? SPRING_EASING : SMOOTH_EASING,
+    isLowEnd,
+    waitForScreenMs: transitionConfig.waitForScreenMs,
+    onMeasure: measureFrames,
+  };
+  const targets = {
+    findCard: () => findCardFrame(cardId),
+    findStage: findStageFrame,
+    findScreen: (name: string) => document.querySelector<HTMLElement>(`[data-screen="${name}"]`),
+  };
+  const zoom = kind === 'design-open' ? designZoomUtils.open : designZoomUtils.close;
+  zoom(() => flushSync(apply), routeUtils.restoreScroll, targets, options).catch((error: unknown) => {
+    console.error(error);
+  });
+};
+
 const runRouteTransition = (from: Route, to: Route, apply: () => void) => {
+  const kind = getRouteKind(from, to);
+  if ((kind === 'design-open' || kind === 'design-close') && !prefersReducedMotion()) {
+    runDesignZoom(kind, from, to, apply);
+    return;
+  }
   if (!canAnimate()) {
     flushSync(apply);
     routeUtils.restoreScroll();
     return;
   }
-  const kind = getRouteKind(from, to);
-  const card = kind === 'design-open' ? setSharedName(findCardFrame(to.params.id)) : null;
-  const fromRect =
-    kind === 'design-open'
-      ? card?.getBoundingClientRect()
-      : kind === 'design-close'
-        ? findStageFrame()?.getBoundingClientRect()
-        : undefined;
-  let toRect: DOMRect | undefined;
-  run(
-    kind,
-    async () => {
-      if (card) card.style.viewTransitionName = '';
-      flushSync(apply);
-      if (kind === 'design-open') {
-        routeUtils.restoreScroll();
-        toRect = (await waitFor(findStageFrame, transitionConfig.waitForScreenMs))?.getBoundingClientRect();
-        return [];
-      }
-      if (kind === 'design-close') {
-        const target = await waitFor(() => findCardFrame(from.params.id), transitionConfig.waitForScreenMs);
-        routeUtils.restoreScroll();
-        toRect = target?.getBoundingClientRect();
-        return target ? [setSharedName(target) as HTMLElement] : [];
-      }
-      routeUtils.restoreScroll();
-      return [];
-    },
-    () => {
-      if (fromRect && toRect && fromRect.width > 0 && toRect.width > 0) animateSharedZoom(kind, fromRect, toRect);
-    },
-  );
+  run(kind, async () => {
+    flushSync(apply);
+    routeUtils.restoreScroll();
+    return [];
+  });
 };
 
 const runAuthTransition = (isSignedIn: boolean, apply: () => void) => {
