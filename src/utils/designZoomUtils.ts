@@ -65,7 +65,7 @@ const createGhost = (content: HTMLElement, rect: DOMRect, radius: number) => {
 const cloneCard = (card: HTMLElement) => {
   const clone = card.cloneNode(true) as HTMLElement;
   clone.removeAttribute('data-vt-card');
-  clone.style.visibility = 'visible';
+  Object.assign(clone.style, { visibility: 'visible', border: '0', borderRadius: '0', boxShadow: 'none' });
   return clone;
 };
 
@@ -149,10 +149,11 @@ const surface = (screen: HTMLElement | null, options: ZoomOptions, delay = 0) =>
 };
 
 const fly = (ghost: HTMLElement, base: DOMRect, target: DOMRect, radius: number, options: ZoomOptions) => {
-  const scale = target.width / base.width;
-  const frame: Keyframe = { transform: toTransform(base, target) };
-  if (!options.isLowEnd) frame.borderRadius = `${radius / scale}px`;
-  const frames = [frame];
+  const scaleX = target.width / base.width;
+  const scaleY = target.height / base.height;
+  const frames: Keyframe[] = [
+    { transform: toTransform(base, target), borderRadius: `${radius / scaleX}px / ${radius / scaleY}px` },
+  ];
   const animation = ghost.animate(frames, { duration: options.duration, easing: options.easing, fill: 'forwards' });
   options.onMeasure(animation.finished);
   return animation.finished;
