@@ -9,7 +9,7 @@ import type { useDesigns } from './useDesigns';
 type DesignLibrary = ReturnType<typeof useDesigns>;
 
 type HomeDialog =
-  | { kind: 'create'; template?: TemplateId }
+  | { kind: 'create'; template?: TemplateId; origin?: HTMLElement | null }
   | { kind: 'rename'; design: DesignSummary }
   | { kind: 'remove'; design: DesignSummary };
 
@@ -89,7 +89,7 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
     busyId,
     actionError,
     openDesign,
-    openCreate: (template?: TemplateId) => setDialog({ kind: 'create', template }),
+    openCreate: (template?: TemplateId, origin?: HTMLElement | null) => setDialog({ kind: 'create', template, origin }),
     startRename: (design: DesignSummary) => setDialog({ kind: 'rename', design }),
     startRemove: (design: DesignSummary) => setDialog({ kind: 'remove', design }),
     duplicateDesign: (design: DesignSummary) => runOnCard(design, duplicate),

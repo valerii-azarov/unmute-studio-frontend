@@ -8,6 +8,7 @@ type TransitionConfig = {
   pageMs: number;
   sharedMs: number;
   authMs: number;
+  dialogMs: number;
   authStyle: AuthTransitionStyle;
   designStyleDesktop: DesignTransitionStyle;
   designStyleTouch: DesignTransitionStyle;
@@ -21,6 +22,7 @@ const transitionConfig: TransitionConfig = {
   pageMs: 280,
   sharedMs: 560,
   authMs: 700,
+  dialogMs: 520,
   authStyle: 'blur',
   designStyleDesktop: 'zoom',
   designStyleTouch: 'blur',

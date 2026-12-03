@@ -40,7 +40,7 @@ const Home = () => {
   }, []);
 
   const createButton = (className: string) => (
-    <button type="button" className={className} onClick={() => actions.openCreate()}>
+    <button type="button" className={className} onClick={(event) => actions.openCreate(undefined, event.currentTarget)}>
       <span className={styles.createPlus} aria-hidden="true" />
       {ui.home.create}
     </button>

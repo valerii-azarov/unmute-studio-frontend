@@ -20,6 +20,7 @@ const HomeDialogs = ({ dialog, error, isWorking, onCreate, onRename, onRemove, o
     return (
       <NewDesignDialog
         initialTemplate={dialog.template}
+        origin={dialog.origin}
         error={error}
         isCreating={isWorking}
         onCreate={onCreate}

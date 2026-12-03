@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ui } from '../../content/ui';
 import { Dialog } from '../Dialog/Dialog';
+import { DialogCloseButton } from '../DialogCloseButton/DialogCloseButton';
 import styles from './RenameDialog.module.scss';
 
 const TITLE_MAX_LENGTH = 80;
@@ -50,9 +51,7 @@ const RenameDialog = ({ title, error, isSaving, onSave, onClose }: RenameDialogP
           </p>
         )}
         <div className={styles.buttons}>
-          <button type="button" className={styles.cancel} onClick={onClose}>
-            {ui.home.cancel}
-          </button>
+          <DialogCloseButton className={styles.cancel}>{ui.home.cancel}</DialogCloseButton>
           <button type="submit" className={styles.submit} disabled={isEmpty || isSaving}>
             {ui.home.renameDialog.submit}
           </button>

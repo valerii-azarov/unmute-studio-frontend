@@ -4,6 +4,7 @@ import { TEMPLATES } from '../../content/templates';
 import type { Format, TemplateId } from '../../content/types';
 import { ui } from '../../content/ui';
 import { Dialog } from '../Dialog/Dialog';
+import { DialogCloseButton } from '../DialogCloseButton/DialogCloseButton';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './NewDesignDialog.module.scss';
 
@@ -11,18 +12,19 @@ const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.i
 
 type NewDesignDialogProps = {
   initialTemplate?: TemplateId;
+  origin?: HTMLElement | null;
   error: string | null;
   isCreating: boolean;
   onCreate: (options: { template: TemplateId; format: Format }) => void;
   onClose: () => void;
 };
 
-const NewDesignDialog = ({ initialTemplate, error, isCreating, onCreate, onClose }: NewDesignDialogProps) => {
+const NewDesignDialog = ({ initialTemplate, origin, error, isCreating, onCreate, onClose }: NewDesignDialogProps) => {
   const [template, setTemplate] = useState<TemplateId>(initialTemplate ?? TEMPLATES[0].id);
   const [format, setFormat] = useState<Format>('post');
 
   return (
-    <Dialog title={ui.home.createDialog.title} onClose={onClose}>
+    <Dialog title={ui.home.createDialog.title} origin={origin} onClose={onClose}>
       <div className={styles.body}>
         <div className={styles.field}>
           <span className={styles.label}>{ui.home.createDialog.template}</span>
@@ -58,9 +60,7 @@ const NewDesignDialog = ({ initialTemplate, error, isCreating, onCreate, onClose
         )}
 
         <div className={styles.buttons}>
-          <button type="button" className={styles.cancel} onClick={onClose}>
-            {ui.home.cancel}
-          </button>
+          <DialogCloseButton className={styles.cancel}>{ui.home.cancel}</DialogCloseButton>
           <button
             type="button"
             className={styles.submit}

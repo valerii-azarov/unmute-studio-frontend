@@ -10,12 +10,13 @@ const PAUSED_FRAME_MS = 250;
 const SLOW_FRAME_SHARE = 0.34;
 const MIN_MEASURED_FRAMES = 8;
 
-type DurationName = 'page' | 'shared' | 'auth';
+type DurationName = 'page' | 'shared' | 'auth' | 'dialog';
 
 const DURATIONS: Record<DurationName, number> = {
   page: transitionConfig.pageMs,
   shared: transitionConfig.sharedMs,
   auth: transitionConfig.authMs,
+  dialog: transitionConfig.dialogMs,
 };
 
 const readStorage = (key: string) => {

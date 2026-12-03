@@ -6,7 +6,7 @@ import { designCardUtils } from '../DesignCard/utils/designCardUtils';
 import styles from './TemplateRail.module.scss';
 
 type TemplateRailProps = {
-  onSelect: (template: TemplateId) => void;
+  onSelect: (template: TemplateId, origin: HTMLElement | null) => void;
 };
 
 const COVER_ART = (
@@ -56,7 +56,9 @@ const TemplateRail = ({ onSelect }: TemplateRailProps) => {
               type="button"
               className={styles.tile}
               aria-label={`${ui.home.createFrom}: ${name}`}
-              onClick={() => onSelect(template.id)}
+              onClick={(event) =>
+                onSelect(template.id, event.currentTarget.querySelector<HTMLElement>('[data-template]'))
+              }
             >
               <span className={styles.art} data-theme={art.theme} data-template={template.id} aria-hidden="true">
                 {art.content}
