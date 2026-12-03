@@ -61,7 +61,7 @@ const fromRemote = (uid: string, record: DesignRecord): OpenedDesign => {
       title: record.title,
       isPersisted: true,
       remoteRevision: record.revision,
-      pendingSync: false,
+      pendingSync: record.preview === null,
     },
     document: record.document,
   };
