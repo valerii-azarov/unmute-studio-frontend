@@ -61,25 +61,110 @@ $vt-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   animation: vt-rise-in var(--vt-page, 280ms) $vt-ease both;
 }
 
+$vt-spring: linear(
+  0,
+  0.0244,
+  0.0862,
+  0.1711,
+  0.2681,
+  0.369,
+  0.468,
+  0.5611,
+  0.6458,
+  0.7208,
+  0.7857,
+  0.8405,
+  0.8858,
+  0.9225,
+  0.9514,
+  0.9738,
+  0.9904,
+  1.0024,
+  1.0107,
+  1.0158,
+  1.0187,
+  1.0198,
+  1.0197,
+  1.0187,
+  1.0172,
+  1.0153,
+  1.0133,
+  1.0113,
+  1.0094,
+  1.0076,
+  1.0061,
+  1.0047,
+  1.0036,
+  1.0026,
+  1.0018,
+  1.0012,
+  1.0007,
+  1.0003,
+  1,
+  0.9998,
+  1
+);
+
 ::view-transition-group(design-canvas) {
-  animation-duration: var(--vt-shared, 420ms);
+  transform-origin: 0 0;
+  animation-duration: var(--vt-shared, 560ms);
   animation-timing-function: $vt-ease;
+}
+
+::view-transition-image-pair(design-canvas) {
+  overflow: hidden;
 }
 
 ::view-transition-old(design-canvas),
 ::view-transition-new(design-canvas) {
+  width: 100%;
   height: 100%;
-  animation-duration: var(--vt-shared, 420ms);
 }
 
-html[data-transition='design-open']::view-transition-new(root),
-html[data-transition='design-close']::view-transition-new(root) {
-  animation: vt-fade-in var(--vt-shared, 420ms) $vt-ease both;
+html[data-transition='design-open']::view-transition-old(design-canvas) {
+  animation: vt-fade-out calc(var(--vt-shared, 560ms) * 0.3) linear both;
 }
 
-html[data-transition='design-open']::view-transition-old(root),
+html[data-transition='design-open']::view-transition-new(design-canvas) {
+  animation: vt-fade-in calc(var(--vt-shared, 560ms) * 0.3) linear both;
+}
+
+html[data-transition='design-close']::view-transition-old(design-canvas) {
+  animation: vt-fade-out calc(var(--vt-shared, 560ms) * 0.3) calc(var(--vt-shared, 560ms) * 0.45) linear both;
+}
+
+html[data-transition='design-close']::view-transition-new(design-canvas) {
+  animation: vt-fade-in calc(var(--vt-shared, 560ms) * 0.3) calc(var(--vt-shared, 560ms) * 0.45) linear both;
+}
+
+html[data-transition='design-open']::view-transition-old(root) {
+  animation: vt-sink calc(var(--vt-shared, 560ms) * 0.7) $vt-ease both;
+}
+
+html[data-transition='design-open']::view-transition-new(root) {
+  animation: vt-fade-in calc(var(--vt-shared, 560ms) * 0.45) calc(var(--vt-shared, 560ms) * 0.35) $vt-ease both;
+}
+
 html[data-transition='design-close']::view-transition-old(root) {
-  animation: vt-fade-out calc(var(--vt-shared, 420ms) * 0.6) $vt-ease-in-out both;
+  animation: vt-fade-out calc(var(--vt-shared, 560ms) * 0.25) $vt-ease-in-out both;
+}
+
+html[data-transition='design-close']::view-transition-new(root) {
+  animation: vt-surface var(--vt-shared, 560ms) $vt-ease both;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  html[data-transition='design-close']::view-transition-new(root) {
+    animation-timing-function: $vt-spring;
+  }
+}
+
+html[data-low-end='true'][data-transition='design-open']::view-transition-old(root) {
+  animation: vt-fade-out calc(var(--vt-shared, 560ms) * 0.6) linear both;
+}
+
+html[data-low-end='true'][data-transition='design-close']::view-transition-new(root) {
+  animation: vt-fade-in var(--vt-shared, 560ms) linear both;
 }
 
 $vt-ease-reveal: cubic-bezier(0.7, 0, 0.2, 1);
@@ -118,6 +203,16 @@ html[data-transition='auth-out'][data-auth-style='blur']::view-transition-new(ro
   animation: vt-blur-in-back calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $vt-ease both;
 }
 
+html[data-low-end='true'][data-transition^='auth']::view-transition-old(root) {
+  z-index: auto;
+  animation: vt-fade-out calc(var(--vt-auth, 700ms) * 0.5) linear both;
+}
+
+html[data-low-end='true'][data-transition^='auth']::view-transition-new(root) {
+  z-index: auto;
+  animation: vt-fade-in calc(var(--vt-auth, 700ms) * 0.6) calc(var(--vt-auth, 700ms) * 0.3) linear both;
+}
+
 @keyframes vt-fade-out {
   to {
     opacity: 0;
@@ -127,6 +222,20 @@ html[data-transition='auth-out'][data-auth-style='blur']::view-transition-new(ro
 @keyframes vt-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes vt-sink {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes vt-surface {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
   }
 }
 
