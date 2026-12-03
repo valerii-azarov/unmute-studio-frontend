@@ -10,6 +10,7 @@ type TransitionConfig = {
   lowEndMode: LowEndMode;
   lowEndSpeed: number;
   waitForScreenMs: number;
+  waitForDataMs: number;
 };
 
 const transitionConfig: TransitionConfig = {
@@ -20,6 +21,7 @@ const transitionConfig: TransitionConfig = {
   lowEndMode: 'auto',
   lowEndSpeed: 0.7,
   waitForScreenMs: 900,
+  waitForDataMs: 2000,
 };
 
 export { transitionConfig, type AuthTransitionStyle, type LowEndMode };

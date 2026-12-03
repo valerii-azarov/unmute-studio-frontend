@@ -12,7 +12,9 @@ import type { DesignSummary } from '../../design/types';
 import { useColumnCount, type ColumnBreakpoint } from '../../hooks/useColumnCount';
 import { useDesigns } from '../../hooks/useDesigns';
 import { designCloudUtils } from '../../utils/designCloudUtils';
+import { screens } from '../../routes/screens';
 import { routeUtils } from '../../routes/utils/routeUtils';
+import { prefetchUtils } from '../../utils/prefetchUtils';
 import { homeUtils } from './utils/homeUtils';
 import styles from './Home.module.scss';
 
@@ -28,13 +30,12 @@ const getErrorText = (error: unknown) => {
 };
 
 const preloadEditor = () => {
-  import('../DesignEditor/DesignEditor')
-    .then(() => import('../FreeEditor/FreeEditor'))
-    .catch((error: unknown) => console.error(error));
+  const promise = screens.DesignEditor.preload().catch((error: unknown) => console.error(error));
+  prefetchUtils.remember(prefetchUtils.editorKey(), promise);
 };
 
 const Home = () => {
-  const { status, designs, refresh, create, rename, duplicate, remove } = useDesigns();
+  const { status, designs, refresh, prefetch, create, rename, duplicate, remove } = useDesigns();
   const columnCount = useColumnCount(COLUMN_BREAKPOINTS, MOBILE_COLUMNS);
   const columns = homeUtils.distributeColumns(designs, columnCount);
 
@@ -49,7 +50,10 @@ const Home = () => {
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const openDesign = (design: DesignSummary) => routeUtils.openFromHome({ name: 'design', params: { id: design.id } });
+  const openDesign = (design: DesignSummary) => {
+    prefetch(design.id);
+    routeUtils.openFromHome({ name: 'design', params: { id: design.id } });
+  };
 
   const closeCreate = useCallback(() => {
     setIsCreateOpen(false);
@@ -69,6 +73,7 @@ const Home = () => {
     try {
       const created = await create(options);
       setIsCreateOpen(false);
+      prefetch(created.id);
       routeUtils.openFromHome({ name: 'design', params: { id: created.id } });
     } catch (error) {
       console.error(error);

@@ -1,13 +1,14 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
+import { lazyScreenUtils } from '../../routes/utils/lazyScreenUtils';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import styles from './DesignEditor.module.scss';
 
-const FreeEditor = lazy(() => {
-  return import('../FreeEditor/FreeEditor').then((module) => ({ default: module.FreeEditor }));
-});
+const FreeEditor = lazyScreenUtils.lazyScreen(() => import('../FreeEditor/FreeEditor'), 'FreeEditor');
+
+FreeEditor.preload().catch((error: unknown) => console.error(error));
 
 type DesignEditorProps = {
   designId: string;

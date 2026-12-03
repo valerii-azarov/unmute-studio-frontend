@@ -3,6 +3,8 @@ type ZoomOptions = {
   easing: string;
   isLowEnd: boolean;
   waitForScreenMs: number;
+  waitForDataMs: number;
+  prepare: () => Promise<unknown>;
   onMeasure: (finished: Promise<unknown>) => void;
 };
 
@@ -17,6 +19,8 @@ const GHOST_Z_INDEX = '1000';
 const SINK_SCALE = 0.94;
 const FADE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const GHOST_FADE_MS = 140;
+const LIFT_MS = 240;
+const LIFT_SCALE = 1.03;
 const POLL_MS = 30;
 
 const waitFor = <T>(find: () => T | null, timeout: number) => {
@@ -95,6 +99,19 @@ const clearScreen = (screen: HTMLElement | null) => {
   screen.style.transformOrigin = '';
 };
 
+const withTimeout = (promise: Promise<unknown>, timeout: number) => {
+  return Promise.race([promise.catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, timeout))]);
+};
+
+const lift = (ghost: HTMLElement, options: ZoomOptions) => {
+  if (options.isLowEnd) return null;
+  return ghost.animate([{ transform: 'scale(1)' }, { transform: `scale(${LIFT_SCALE})` }], {
+    duration: LIFT_MS,
+    easing: FADE_EASING,
+    fill: 'forwards',
+  });
+};
+
 const fadeOutGhost = async (ghost: HTMLElement) => {
   await ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GHOST_FADE_MS, fill: 'forwards' }).finished;
   ghost.remove();
@@ -127,13 +144,11 @@ const surface = (screen: HTMLElement | null, options: ZoomOptions, delay = 0) =>
     .catch(() => undefined);
 };
 
-const fly = (ghost: HTMLElement, base: DOMRect, target: DOMRect, radius: [number, number], options: ZoomOptions) => {
+const fly = (ghost: HTMLElement, base: DOMRect, target: DOMRect, radius: number, options: ZoomOptions) => {
   const scale = target.width / base.width;
-  const frames: Keyframe[] = [
-    { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: `${radius[0]}px` },
-    { transform: toTransform(base, target), borderRadius: `${radius[1] / scale}px` },
-  ];
-  if (options.isLowEnd) frames.forEach((frame) => delete frame.borderRadius);
+  const frame: Keyframe = { transform: toTransform(base, target) };
+  if (!options.isLowEnd) frame.borderRadius = `${radius / scale}px`;
+  const frames = [frame];
   const animation = ghost.animate(frames, { duration: options.duration, easing: options.easing, fill: 'forwards' });
   options.onMeasure(animation.finished);
   return animation.finished;
@@ -150,7 +165,11 @@ const open = async (apply: () => void, restoreScroll: () => void, targets: ZoomT
   const base = card.getBoundingClientRect();
   const ghost = createGhost(cloneCard(card), base, CARD_RADIUS);
   card.style.visibility = 'hidden';
-  await sink(home, options, options.duration * 0.4).catch(() => undefined);
+  const lifting = lift(ghost, options);
+  await Promise.all([
+    sink(home, options, options.duration * 0.4).catch(() => undefined),
+    withTimeout(options.prepare(), options.waitForDataMs),
+  ]);
   apply();
   restoreScroll();
   const editor = targets.findScreen('design');
@@ -158,7 +177,8 @@ const open = async (apply: () => void, restoreScroll: () => void, targets: ZoomT
   const stage = await waitFor(targets.findStage, options.waitForScreenMs);
   if (editor) editor.style.opacity = '';
   surface(editor, { ...options, isLowEnd: true, duration: options.duration * 0.45 }, options.duration * 0.3);
-  if (stage) await fly(ghost, base, stage.getBoundingClientRect(), [CARD_RADIUS, 0], options).catch(() => undefined);
+  if (stage) await fly(ghost, base, stage.getBoundingClientRect(), 0, options).catch(() => undefined);
+  lifting?.cancel();
   await fadeOutGhost(ghost);
 };
 
@@ -185,7 +205,7 @@ const close = async (apply: () => void, restoreScroll: () => void, targets: Zoom
     return;
   }
   card.style.visibility = 'hidden';
-  await fly(ghost, base, card.getBoundingClientRect(), [0, CARD_RADIUS], options).catch(() => undefined);
+  await fly(ghost, base, card.getBoundingClientRect(), CARD_RADIUS, options).catch(() => undefined);
   card.style.visibility = '';
   await fadeOutGhost(ghost);
 };

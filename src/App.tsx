@@ -49,7 +49,7 @@ const App = () => {
 
   return (
     <>
-      {isRouteAllowed && <AppRoutes route={route} isFallbackVisible={splash === 'hidden'} />}
+      {isRouteAllowed && <AppRoutes route={route} />}
       {splash !== 'hidden' && (
         <Loading text={isChecking ? ui.auth.loading : ui.home.loading} isOverlay isLeaving={splash === 'leaving'} />
       )}

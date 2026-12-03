@@ -3,13 +3,17 @@ import { transitionConfig } from '../config/transitionConfig';
 import type { Route } from '../routes/routes';
 import { routeUtils } from '../routes/utils/routeUtils';
 import { designZoomUtils } from './designZoomUtils';
+import { prefetchUtils } from './prefetchUtils';
 
 type TransitionKind = 'page' | 'design-open' | 'design-close' | 'auth-in' | 'auth-out';
 
 const LOW_END_CORES = 2;
 const LOW_END_MEMORY_GB = 4;
 const SLOW_DEVICE_KEY = 'unmute-studio:slow-device';
-const SLOW_FRAME_MS = 34;
+const SLOW_FRAME_MS = 50;
+const PAUSED_FRAME_MS = 250;
+const SLOW_STRIKE_KEY = 'unmute-studio:slow-strikes';
+const SLOW_STRIKES_TO_MARK = 2;
 const SLOW_FRAME_SHARE = 0.34;
 const MIN_MEASURED_FRAMES = 8;
 const SPRING_EASING =
@@ -45,8 +49,11 @@ const isLowEndDevice = () => {
   return isMarkedSlow() || cores <= LOW_END_CORES || (memory !== undefined && memory <= LOW_END_MEMORY_GB);
 };
 
-const markSlowDevice = () => {
+const recordSlowTransition = (isSlow: boolean) => {
   try {
+    const strikes = isSlow ? Number(localStorage.getItem(SLOW_STRIKE_KEY) ?? 0) + 1 : 0;
+    localStorage.setItem(SLOW_STRIKE_KEY, String(strikes));
+    if (strikes < SLOW_STRIKES_TO_MARK) return;
     localStorage.setItem(SLOW_DEVICE_KEY, 'true');
   } catch {
     return;
@@ -59,8 +66,11 @@ const measureFrames = (finished: Promise<unknown>) => {
   const intervals: number[] = [];
   let last = performance.now();
   let isRunning = true;
+  let wasInterrupted = document.hidden;
   const tick = (now: number) => {
-    intervals.push(now - last);
+    const interval = now - last;
+    if (interval > PAUSED_FRAME_MS || document.hidden) wasInterrupted = true;
+    intervals.push(interval);
     last = now;
     if (isRunning) requestAnimationFrame(tick);
   };
@@ -68,9 +78,9 @@ const measureFrames = (finished: Promise<unknown>) => {
   finished.finally(() => {
     isRunning = false;
     const measured = intervals.slice(1);
-    if (measured.length < MIN_MEASURED_FRAMES || document.visibilityState !== 'visible') return;
+    if (wasInterrupted || document.hidden || measured.length < MIN_MEASURED_FRAMES) return;
     const slowShare = measured.filter((interval) => interval > SLOW_FRAME_MS).length / measured.length;
-    if (slowShare > SLOW_FRAME_SHARE) markSlowDevice();
+    recordSlowTransition(slowShare > SLOW_FRAME_SHARE);
   });
 };
 
@@ -184,6 +194,14 @@ const runDesignZoom = (kind: 'design-open' | 'design-close', from: Route, to: Ro
     easing: !isLowEnd && canUseSpring() ? SPRING_EASING : SMOOTH_EASING,
     isLowEnd,
     waitForScreenMs: transitionConfig.waitForScreenMs,
+    waitForDataMs: transitionConfig.waitForDataMs,
+    prepare: () =>
+      kind === 'design-open'
+        ? Promise.all([
+            prefetchUtils.get(prefetchUtils.editorKey()),
+            prefetchUtils.get(prefetchUtils.designKey(cardId)),
+          ])
+        : Promise.resolve(),
     onMeasure: measureFrames,
   };
   const targets = {

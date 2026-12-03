@@ -15,10 +15,12 @@ const useOpenedDesign = (uid: string | null, designId: string) => {
     let isActive = true;
     const key = `${uid}:${designId}`;
     if (requestRef.current?.key !== key) {
-      const promise = designLibraryUtils.openDesign(uid, designId).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      });
+      const promise =
+        designLibraryUtils.takePrefetched(designId) ??
+        designLibraryUtils.openDesign(uid, designId).catch((error: unknown) => {
+          console.error(error);
+          return null;
+        });
       requestRef.current = { key, promise };
     }
     requestRef.current.promise.then((opened) => {

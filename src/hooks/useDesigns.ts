@@ -115,7 +115,14 @@ const useDesigns = () => {
     [requireUid],
   );
 
-  return { status, designs, refresh, open, create, rename, duplicate, remove };
+  const prefetch = useCallback(
+    (id: string) => {
+      if (uid) designLibraryUtils.prefetchDesign(uid, id);
+    },
+    [uid],
+  );
+
+  return { status, designs, refresh, open, prefetch, create, rename, duplicate, remove };
 };
 
 export { useDesigns };

@@ -3,6 +3,7 @@ import { ui } from '../content/ui';
 import type { DesignDocument, DesignRecord, DesignSession, DesignSummary } from '../design/types';
 import { designCloudUtils } from './designCloudUtils';
 import { designStorageUtils, type CachedDesign } from './designStorageUtils';
+import { prefetchUtils } from './prefetchUtils';
 
 const REMOTE_TIMEOUT = 5000;
 const TITLE_MAX_LENGTH = 80;
@@ -237,8 +238,20 @@ const deleteDesign = async (uid: string, id: string) => {
   await designStorageUtils.deletePhotos(id);
 };
 
+const prefetchDesign = (uid: string, id: string) => {
+  const promise = openDesign(uid, id).catch((error: unknown) => {
+    console.error(error);
+    return null;
+  });
+  return prefetchUtils.remember(prefetchUtils.designKey(id), promise);
+};
+
+const takePrefetched = (id: string) => prefetchUtils.take<OpenedDesign | null>(prefetchUtils.designKey(id));
+
 const designLibraryUtils = {
   openDesign,
+  prefetchDesign,
+  takePrefetched,
   listDesigns,
   migrateLegacyDesigns,
   createDesign,
