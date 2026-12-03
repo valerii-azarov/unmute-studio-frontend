@@ -41,6 +41,11 @@ const MOBILE_STAGE_TOP = 4;
 const MOBILE_SIDE_PADDING = 16;
 const MOBILE_MAX_HEIGHT_SHARE = 0.62;
 const POLL_MS = 30;
+const BLUR = 'blur(6px)';
+const SHARP = 'blur(0px)';
+const BLUR_HOLD_OPACITY = 0.25;
+const BLUR_BACK_SCALE = 0.94;
+const BLUR_FRONT_SCALE = 1.04;
 
 const waitFor = <T>(find: () => T | null, timeout: number) => {
   return new Promise<T | null>((resolve) => {
@@ -293,9 +298,84 @@ const close = async (apply: () => void, restoreScroll: () => void, targets: Zoom
   ghost.remove();
 };
 
+const blurFrames = (options: ZoomOptions, from: Keyframe, to: Keyframe) => {
+  if (!options.isLowEnd) return [from, to];
+  return [{ opacity: from.opacity }, { opacity: to.opacity }];
+};
+
+const animateScreen = (screen: HTMLElement | null, frames: Keyframe[], timing: KeyframeAnimationOptions) => {
+  if (!screen) return Promise.resolve();
+  setScreenOrigin(screen);
+  return screen
+    .animate(frames, { easing: FADE_EASING, ...timing })
+    .finished.then(() => undefined)
+    .catch(() => undefined);
+};
+
+const clearScreen = (screen: HTMLElement | null) => {
+  if (!screen) return;
+  screen.getAnimations().forEach((animation) => animation.cancel());
+  screen.style.transformOrigin = '';
+};
+
+const openBlur = async (apply: () => void, restoreScroll: () => void, targets: ZoomTargets, options: ZoomOptions) => {
+  const home = targets.findScreen('home');
+  const hold = blurFrames(
+    options,
+    { opacity: 1, transform: 'scale(1)', filter: SHARP },
+    { opacity: BLUR_HOLD_OPACITY, transform: `scale(${BLUR_BACK_SCALE})`, filter: BLUR },
+  );
+  await Promise.all([
+    animateScreen(home, hold, { duration: options.duration * 0.5, fill: 'forwards' }),
+    withTimeout(options.prepare(), options.waitForDataMs),
+  ]);
+  await animateScreen(home, [{ opacity: BLUR_HOLD_OPACITY }, { opacity: 0 }], {
+    duration: options.duration * 0.15,
+    fill: 'forwards',
+    composite: 'replace',
+  });
+  apply();
+  restoreScroll();
+  const editor = targets.findScreen('design');
+  if (editor) editor.style.opacity = '0';
+  await waitFor(targets.findStage, options.waitForScreenMs);
+  if (editor) editor.style.opacity = '';
+  const enter = blurFrames(
+    options,
+    { opacity: 0, transform: `scale(${BLUR_FRONT_SCALE})`, filter: BLUR },
+    { opacity: 1, transform: 'scale(1)', filter: SHARP },
+  );
+  await animateScreen(editor, enter, { duration: options.duration * 0.6, fill: 'backwards' });
+  clearScreen(editor);
+};
+
+const closeBlur = async (apply: () => void, restoreScroll: () => void, targets: ZoomTargets, options: ZoomOptions) => {
+  const leave = blurFrames(
+    options,
+    { opacity: 1, transform: 'scale(1)', filter: SHARP },
+    { opacity: 0, transform: `scale(${BLUR_FRONT_SCALE})`, filter: BLUR },
+  );
+  await animateScreen(targets.findScreen('design'), leave, { duration: options.duration * 0.4, fill: 'forwards' });
+  apply();
+  const home = targets.findScreen('home');
+  if (home) home.style.opacity = '0';
+  await waitFor(targets.findCard, options.waitForScreenMs);
+  restoreScroll();
+  if (home) home.style.opacity = '';
+  const enter = blurFrames(
+    options,
+    { opacity: 0, transform: `scale(${BLUR_BACK_SCALE})`, filter: BLUR },
+    { opacity: 1, transform: 'scale(1)', filter: SHARP },
+  );
+  await animateScreen(home, enter, { duration: options.duration * 0.6, fill: 'backwards' });
+  clearScreen(home);
+};
+
 const designZoomUtils = {
   open,
   close,
+  openBlur,
+  closeBlur,
 };
 
 export { designZoomUtils, type ZoomOptions, type ZoomTargets };

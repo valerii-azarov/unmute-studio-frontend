@@ -23,6 +23,11 @@ const SETTLE_EASING =
   'linear(0, 0.0333, 0.1111, 0.2093, 0.3132, 0.4139, 0.5068, 0.5895, 0.6614, 0.7228, 0.7745, 0.8176, 0.8532, 0.8823, 0.9059, 0.9251, 0.9405, 0.9529, 0.9628, 0.9707, 0.9769, 0.9819, 0.9858, 0.9889, 0.9913, 0.9932, 0.9947, 0.9959, 0.9968, 0.9975, 1)';
 const POLL_MS = 30;
 
+const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
+const DESKTOP_MIN_WIDTH = 900;
+
+const isTouchLayout = () => window.matchMedia(TOUCH_QUERY).matches || window.innerWidth < DESKTOP_MIN_WIDTH;
+
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const isWebKitBrowser = () => {
@@ -212,7 +217,16 @@ const runDesignZoom = (kind: 'design-open' | 'design-close', from: Route, to: Ro
     findStage: findStageFrame,
     findScreen: (name: string) => document.querySelector<HTMLElement>(`[data-screen="${name}"]`),
   };
-  const zoom = kind === 'design-open' ? designZoomUtils.open : designZoomUtils.close;
+  const style = isTouchLayout() ? transitionConfig.designStyleTouch : transitionConfig.designStyleDesktop;
+  const isBlur = style === 'blur';
+  const zoom =
+    kind === 'design-open'
+      ? isBlur
+        ? designZoomUtils.openBlur
+        : designZoomUtils.open
+      : isBlur
+        ? designZoomUtils.closeBlur
+        : designZoomUtils.close;
   zoom(() => flushSync(apply), routeUtils.restoreScroll, targets, options).catch((error: unknown) => {
     console.error(error);
   });

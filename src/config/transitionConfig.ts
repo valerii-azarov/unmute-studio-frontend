@@ -2,11 +2,15 @@ type AuthTransitionStyle = 'blur' | 'circle';
 
 type LowEndMode = 'auto' | 'on' | 'off';
 
+type DesignTransitionStyle = 'zoom' | 'blur';
+
 type TransitionConfig = {
   pageMs: number;
   sharedMs: number;
   authMs: number;
   authStyle: AuthTransitionStyle;
+  designStyleDesktop: DesignTransitionStyle;
+  designStyleTouch: DesignTransitionStyle;
   lowEndMode: LowEndMode;
   lowEndSpeed: number;
   waitForScreenMs: number;
@@ -18,10 +22,12 @@ const transitionConfig: TransitionConfig = {
   sharedMs: 560,
   authMs: 700,
   authStyle: 'blur',
+  designStyleDesktop: 'zoom',
+  designStyleTouch: 'blur',
   lowEndMode: 'auto',
   lowEndSpeed: 0.7,
   waitForScreenMs: 900,
   waitForDataMs: 2000,
 };
 
-export { transitionConfig, type AuthTransitionStyle, type LowEndMode };
+export { transitionConfig, type AuthTransitionStyle, type DesignTransitionStyle, type LowEndMode };
