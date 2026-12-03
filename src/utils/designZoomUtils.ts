@@ -44,8 +44,7 @@ const POLL_MS = 30;
 const BLUR = 'blur(6px)';
 const SHARP = 'blur(0px)';
 const BLUR_HOLD_OPACITY = 0.25;
-const BLUR_BACK_SCALE = 0.94;
-const BLUR_FRONT_SCALE = 1.04;
+const BLUR_SCALE = 1.04;
 
 const waitFor = <T>(find: () => T | null, timeout: number) => {
   return new Promise<T | null>((resolve) => {
@@ -323,7 +322,7 @@ const openBlur = async (apply: () => void, restoreScroll: () => void, targets: Z
   const hold = blurFrames(
     options,
     { opacity: 1, transform: 'scale(1)', filter: SHARP },
-    { opacity: BLUR_HOLD_OPACITY, transform: `scale(${BLUR_BACK_SCALE})`, filter: BLUR },
+    { opacity: BLUR_HOLD_OPACITY, transform: `scale(${BLUR_SCALE})`, filter: BLUR },
   );
   await Promise.all([
     animateScreen(home, hold, { duration: options.duration * 0.5, fill: 'forwards' }),
@@ -342,7 +341,7 @@ const openBlur = async (apply: () => void, restoreScroll: () => void, targets: Z
   if (editor) editor.style.opacity = '';
   const enter = blurFrames(
     options,
-    { opacity: 0, transform: `scale(${BLUR_FRONT_SCALE})`, filter: BLUR },
+    { opacity: 0, transform: `scale(${BLUR_SCALE})`, filter: BLUR },
     { opacity: 1, transform: 'scale(1)', filter: SHARP },
   );
   await animateScreen(editor, enter, { duration: options.duration * 0.6, fill: 'backwards' });
@@ -353,7 +352,7 @@ const closeBlur = async (apply: () => void, restoreScroll: () => void, targets: 
   const leave = blurFrames(
     options,
     { opacity: 1, transform: 'scale(1)', filter: SHARP },
-    { opacity: 0, transform: `scale(${BLUR_FRONT_SCALE})`, filter: BLUR },
+    { opacity: 0, transform: `scale(${BLUR_SCALE})`, filter: BLUR },
   );
   await animateScreen(targets.findScreen('design'), leave, { duration: options.duration * 0.4, fill: 'forwards' });
   apply();
@@ -364,7 +363,7 @@ const closeBlur = async (apply: () => void, restoreScroll: () => void, targets: 
   if (home) home.style.opacity = '';
   const enter = blurFrames(
     options,
-    { opacity: 0, transform: `scale(${BLUR_BACK_SCALE})`, filter: BLUR },
+    { opacity: 0, transform: `scale(${BLUR_SCALE})`, filter: BLUR },
     { opacity: 1, transform: 'scale(1)', filter: SHARP },
   );
   await animateScreen(home, enter, { duration: options.duration * 0.6, fill: 'backwards' });
