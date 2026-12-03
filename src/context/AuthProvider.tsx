@@ -11,7 +11,7 @@ import { ui } from '../content/ui';
 import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext';
 import { firebase } from '../firebase/firebase';
 import { authUtils } from '../utils/authUtils';
-import { transitionUtils } from '../utils/transitionUtils';
+import { transitionUtils } from '../transitions/transitionUtils';
 
 const RETURN_RESET_DELAY = 1000;
 
@@ -25,16 +25,12 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(isConfigured ? null : ui.auth.errors.notConfigured);
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const stopWaitingRef = useRef<() => void>(() => {});
-  const resetTimerRef = useRef<number | undefined>(undefined);
+  const [returnWatcher] = useState(() =>
+    authUtils.createReturnWatcher(() => setIsSigningIn(false), RETURN_RESET_DELAY),
+  );
   const attemptRef = useRef(0);
 
-  useEffect(() => {
-    return () => {
-      stopWaitingRef.current();
-      window.clearTimeout(resetTimerRef.current);
-    };
-  }, []);
+  useEffect(() => returnWatcher.stop, [returnWatcher]);
 
   useEffect(() => {
     if (!auth) return;
@@ -64,36 +60,31 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   }, [auth]);
 
   const value = useMemo<AuthContextValue>(() => {
+    const showError = (signInError: unknown) => {
+      console.error(signInError);
+      setError(authUtils.getErrorMessage(signInError));
+    };
+
     const signIn = () => {
       if (!auth) return;
       const attempt = attemptRef.current + 1;
       attemptRef.current = attempt;
       setError(null);
       setIsSigningIn(true);
+      returnWatcher.start();
 
-      stopWaitingRef.current();
-      window.clearTimeout(resetTimerRef.current);
-      stopWaitingRef.current = authUtils.onReturnToPage(() => {
-        resetTimerRef.current = window.setTimeout(() => setIsSigningIn(false), RETURN_RESET_DELAY);
-      });
+      const handlePopupError = (popupError: unknown) => {
+        if (authUtils.shouldFallbackToRedirect(popupError)) return signInWithRedirect(auth, googleProvider);
+        if (!authUtils.isUserCancel(popupError)) showError(popupError);
+      };
 
-      signInWithPopup(auth, googleProvider)
-        .catch((popupError: unknown) => {
-          if (authUtils.shouldFallbackToRedirect(popupError)) return signInWithRedirect(auth, googleProvider);
-          if (authUtils.isUserCancel(popupError)) return;
-          console.error(popupError);
-          setError(authUtils.getErrorMessage(popupError));
-        })
-        .catch((redirectError: unknown) => {
-          console.error(redirectError);
-          setError(authUtils.getErrorMessage(redirectError));
-        })
-        .finally(() => {
-          if (attempt !== attemptRef.current) return;
-          stopWaitingRef.current();
-          window.clearTimeout(resetTimerRef.current);
-          setIsSigningIn(false);
-        });
+      const finish = () => {
+        if (attempt !== attemptRef.current) return;
+        returnWatcher.stop();
+        setIsSigningIn(false);
+      };
+
+      signInWithPopup(auth, googleProvider).catch(handlePopupError).catch(showError).finally(finish);
     };
 
     const signOut = () => {
@@ -104,7 +95,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     };
 
     return { status, user, error, isConfigured, isSigningIn, signIn, signOut };
-  }, [auth, googleProvider, isConfigured, status, user, error, isSigningIn]);
+  }, [auth, googleProvider, isConfigured, status, user, error, isSigningIn, returnWatcher]);
 
   return <AuthContext value={value}>{children}</AuthContext>;
 };

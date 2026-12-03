@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { routeUtils } from '../routes/utils/routeUtils';
-import { transitionUtils } from '../utils/transitionUtils';
+import { transitionUtils } from '../transitions/transitionUtils';
 
 const useRoute = () => {
   const [route, setRoute] = useState(routeUtils.getRoute);

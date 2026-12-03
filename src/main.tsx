@@ -11,12 +11,11 @@ import './styles/global.scss';
 import App from './App';
 import { AuthProvider } from './context/AuthProvider';
 import { routeUtils } from './routes/utils/routeUtils';
-import { transitionUtils } from './utils/transitionUtils';
+import { transitionUtils } from './transitions/transitionUtils';
 
 routeUtils.normalizeUrl();
 window.history.scrollRestoration = 'manual';
-transitionUtils.applyDurations();
-transitionUtils.trackPointer();
+transitionUtils.init();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

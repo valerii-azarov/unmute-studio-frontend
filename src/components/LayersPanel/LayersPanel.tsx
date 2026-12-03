@@ -1,22 +1,15 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ui } from '../../content/ui';
 import type { DesignElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
+import { classNameUtils } from '../../utils/classNameUtils';
 import { layerUtils } from '../../utils/layerUtils';
+import { layersPanelUtils, type LayerDrag } from './utils/layersPanelUtils';
 import styles from './LayersPanel.module.scss';
-
-type DragState = {
-  id: string;
-  startY: number;
-  startIndex: number;
-  step: number;
-  offset: number;
-  targetIndex: number;
-};
 
 const LayersPanel = () => {
   const { document, selectedId, select, updateElement, moveElement } = useDesign();
-  const [drag, setDrag] = useState<DragState | null>(null);
+  const [drag, setDrag] = useState<LayerDrag | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const rows = [...document.elements].reverse();
   const labels = ui.freeMode.layers;
@@ -41,8 +34,7 @@ const LayersPanel = () => {
   const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
     if (!drag) return;
     const offset = event.clientY - drag.startY;
-    const targetIndex = Math.max(0, Math.min(rows.length - 1, Math.round(drag.startIndex + offset / drag.step)));
-    setDrag({ ...drag, offset, targetIndex });
+    setDrag({ ...drag, offset, targetIndex: layersPanelUtils.getTargetIndex(drag, offset, rows.length) });
   };
 
   const endDrag = () => {
@@ -51,31 +43,38 @@ const LayersPanel = () => {
     setDrag(null);
   };
 
-  const getShift = (index: number) => {
-    if (!drag || index === drag.startIndex) return 0;
-    if (drag.startIndex < drag.targetIndex && index > drag.startIndex && index <= drag.targetIndex) return -drag.step;
-    if (drag.startIndex > drag.targetIndex && index < drag.startIndex && index >= drag.targetIndex) return drag.step;
-    return 0;
-  };
+  const renderToggle = (isActive: boolean, label: string, onToggle: () => void, icon: ReactNode) => (
+    <button
+      type="button"
+      className={isActive ? styles.toggleActive : styles.toggle}
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+    >
+      <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+        {icon}
+      </svg>
+    </button>
+  );
 
   const renderRow = (element: DesignElement, index: number) => {
     const isSelected = element.id === selectedId;
     const isDragged = drag?.id === element.id;
     const name = layerUtils.getLayerName(element);
-    const className = [
+    const className = classNameUtils.join(
       styles.row,
       isSelected && styles.rowSelected,
       isDragged && styles.rowDragged,
       element.hidden && styles.rowHidden,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    );
+    const toggleHidden = () => updateElement(element.id, { hidden: !element.hidden });
+    const toggleLocked = () => updateElement(element.id, { locked: !element.locked });
 
     return (
       <li
         key={element.id}
         className={className}
-        style={{ transform: `translateY(${isDragged ? drag.offset : getShift(index)}px)` }}
+        style={{ transform: `translateY(${isDragged ? drag.offset : layersPanelUtils.getRowShift(drag, index)}px)` }}
       >
         <button
           type="button"
@@ -91,31 +90,25 @@ const LayersPanel = () => {
         <button type="button" className={styles.name} aria-pressed={isSelected} onClick={() => select(element.id)}>
           {name}
         </button>
-        <button
-          type="button"
-          className={element.hidden ? styles.toggleActive : styles.toggle}
-          aria-label={element.hidden ? labels.show : labels.hide}
-          title={element.hidden ? labels.show : labels.hide}
-          onClick={() => updateElement(element.id, { hidden: !element.hidden })}
-        >
-          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+        {renderToggle(
+          Boolean(element.hidden),
+          element.hidden ? labels.show : labels.hide,
+          toggleHidden,
+          <>
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
             <circle cx="12" cy="12" r="3" />
             {element.hidden && <path d="M4 20 20 4" />}
-          </svg>
-        </button>
-        <button
-          type="button"
-          className={element.locked ? styles.toggleActive : styles.toggle}
-          aria-label={element.locked ? labels.unlock : labels.lock}
-          title={element.locked ? labels.unlock : labels.lock}
-          onClick={() => updateElement(element.id, { locked: !element.locked })}
-        >
-          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+          </>,
+        )}
+        {renderToggle(
+          Boolean(element.locked),
+          element.locked ? labels.unlock : labels.lock,
+          toggleLocked,
+          <>
             <rect x="5" y="11" width="14" height="10" rx="2" />
             <path d={element.locked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.5-2'} />
-          </svg>
-        </button>
+          </>,
+        )}
       </li>
     );
   };

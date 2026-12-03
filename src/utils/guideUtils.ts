@@ -7,6 +7,7 @@ const FRAME_SIDE = 80;
 const POST_FRAME_Y = 72;
 const STORY_SAFE_TOP = 190;
 const STORY_SAFE_BOTTOM = 250;
+const ROTATION_TOLERANCE = 0.5;
 
 type Box = {
   x: number;
@@ -56,17 +57,24 @@ const collectTargets = (stage: Konva.Stage, format: Format, excludeId: string): 
   return targets;
 };
 
-const findSnap = (values: number[], targets: number[], threshold: number): Snap | null => {
-  let best: Snap | null = null;
-  values.forEach((value) => {
-    targets.forEach((target) => {
-      const delta = target - value;
-      if (Math.abs(delta) <= threshold && (!best || Math.abs(delta) < Math.abs(best.delta)))
-        best = { delta, line: target };
-    });
-  });
-  return best;
+const findSnap = (values: number[], targets: number[], threshold: number) => {
+  const snaps = values.flatMap((value) => targets.map((target): Snap => ({ delta: target - value, line: target })));
+  const inReach = snaps.filter((snap) => Math.abs(snap.delta) <= threshold);
+  return inReach.reduce<Snap | null>((best, snap) => {
+    return !best || Math.abs(snap.delta) < Math.abs(best.delta) ? snap : best;
+  }, null);
 };
+
+const snapValue = (value: number, targets: number[], threshold: number) => {
+  const snap = findSnap([value], targets, threshold);
+  return snap ? { value: value + snap.delta, lines: [snap.line] } : { value, lines: [] };
+};
+
+const isRotated = (rotation: number) => ((rotation % 360) + 360) % 360 > ROTATION_TOLERANCE;
+
+const movesX = (anchor: string) => anchor.includes('left') || anchor.includes('right');
+
+const movesY = (anchor: string) => anchor.includes('top') || anchor.includes('bottom');
 
 const getThreshold = (scale: number) => {
   return SNAP_SCREEN_PX / Math.max(scale, 0.01);
@@ -77,6 +85,10 @@ const guideUtils = {
   getEdgesY,
   collectTargets,
   findSnap,
+  snapValue,
+  isRotated,
+  movesX,
+  movesY,
   getThreshold,
 };
 

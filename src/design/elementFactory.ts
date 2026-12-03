@@ -5,6 +5,7 @@ import { textLayoutUtils } from '../utils/textLayoutUtils';
 import type {
   BrandElement,
   BrandKind,
+  ColorToken,
   DesignDocument,
   DesignElement,
   ImageElement,
@@ -16,6 +17,7 @@ const STORY_SAFE_TOP = 190;
 const STORY_SAFE_BOTTOM = 250;
 const CASCADE_STEP = 24;
 const CASCADE_LIMIT = 12;
+const SAME_CENTER_TOLERANCE = 2;
 const IMAGE_MAX_SIDE = 600;
 const MIC_HEIGHT = 200;
 const LOGO_HEIGHT = 80;
@@ -68,6 +70,21 @@ const TEXT_WIDTHS: Record<TextPreset, number> = {
   script: 600,
 };
 
+type Point = {
+  x: number;
+  y: number;
+};
+
+type AddableBrand = Exclude<BrandKind, 'arrow'>;
+
+type BrandStyle = { color: ColorToken } & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'soundWave'; bars: number });
+
+type BrandPreset = {
+  height: number;
+  getWidth: () => number;
+  style: BrandStyle;
+};
+
 type ElementGeometry = Pick<TextElement, 'x' | 'y' | 'width' | 'height' | 'rotation' | 'opacity'>;
 
 const createId = () => {
@@ -83,24 +100,28 @@ const getSafeCenter = (document: DesignDocument) => {
   return { x: width / 2, y: height / 2 };
 };
 
+const isCenteredAt = (element: DesignElement, point: Point) => {
+  const centerX = element.x + element.width / 2;
+  const centerY = element.y + element.height / 2;
+  return Math.abs(centerX - point.x) < SAME_CENTER_TOLERANCE && Math.abs(centerY - point.y) < SAME_CENTER_TOLERANCE;
+};
+
+const findFreeStep = (document: DesignDocument, center: Point) => {
+  const isTaken = (step: number) => {
+    const shifted = { x: center.x + step * CASCADE_STEP, y: center.y + step * CASCADE_STEP };
+    return document.elements.some((element) => isCenteredAt(element, shifted));
+  };
+  let step = 0;
+  while (step < CASCADE_LIMIT && isTaken(step)) step += 1;
+  return step;
+};
+
 const place = (document: DesignDocument, width: number, height: number): ElementGeometry => {
   const center = getSafeCenter(document);
-  const baseX = Math.round(center.x - width / 2);
-  const baseY = Math.round(center.y - height / 2);
-  let step = 0;
-  const isTaken = (offset: number) => {
-    const centerX = center.x + offset;
-    const centerY = center.y + offset;
-    return document.elements.some((element) => {
-      return (
-        Math.abs(element.x + element.width / 2 - centerX) < 2 && Math.abs(element.y + element.height / 2 - centerY) < 2
-      );
-    });
-  };
-  while (step < CASCADE_LIMIT && isTaken(step * CASCADE_STEP)) step += 1;
+  const shift = findFreeStep(document, center) * CASCADE_STEP;
   return {
-    x: baseX + step * CASCADE_STEP,
-    y: baseY + step * CASCADE_STEP,
+    x: Math.round(center.x - width / 2) + shift,
+    y: Math.round(center.y - height / 2) + shift,
     width,
     height,
     rotation: 0,
@@ -132,73 +153,39 @@ const createImage = (src: string, naturalWidth: number, naturalHeight: number, d
   return { element };
 };
 
-const SHAPE_PRESETS: Record<
-  ShapePreset,
-  Pick<ShapeElement, 'shape' | 'fill' | 'stroke' | 'strokeWidth' | 'cornerRadius' | 'width' | 'height' | 'rotation'> & {
-    isBackdrop?: boolean;
-  }
-> = {
-  rect: {
-    shape: 'rect',
-    fill: 'line',
-    stroke: null,
-    strokeWidth: 4,
-    cornerRadius: 32,
-    width: 480,
-    height: 320,
-    rotation: 0,
+type ShapePresetValues = Pick<
+  ShapeElement,
+  'shape' | 'fill' | 'stroke' | 'strokeWidth' | 'cornerRadius' | 'width' | 'height' | 'rotation'
+> & {
+  isBackdrop?: boolean;
+};
+
+const SHAPE_DEFAULTS = { stroke: null, strokeWidth: 4, cornerRadius: 0, rotation: 0 } as const;
+
+const SHAPE_PRESETS: Record<ShapePreset, ShapePresetValues> = {
+  rect: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'line', cornerRadius: 32, width: 480, height: 320 },
+  ellipse: { ...SHAPE_DEFAULTS, shape: 'ellipse', fill: 'line', width: 360, height: 360 },
+  line: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'fg', width: 600, height: 4 },
+  muteLine: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'lime', width: 420, height: 12, rotation: -4 },
+  plate: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'lime', width: 440, height: 130, isBackdrop: true },
+  disc: { ...SHAPE_DEFAULTS, shape: 'ellipse', fill: 'lime', width: 560, height: 560, isBackdrop: true },
+};
+
+const BRAND_PRESETS: Record<AddableBrand, BrandPreset> = {
+  logo: {
+    height: LOGO_HEIGHT,
+    getWidth: () => brandDrawUtils.getLogoWidth(LOGO_HEIGHT),
+    style: { brand: 'logo', color: 'fg' },
   },
-  ellipse: {
-    shape: 'ellipse',
-    fill: 'line',
-    stroke: null,
-    strokeWidth: 4,
-    cornerRadius: 0,
-    width: 360,
-    height: 360,
-    rotation: 0,
+  mic: {
+    height: MIC_HEIGHT,
+    getWidth: () => brandDrawUtils.getMicWidth(MIC_HEIGHT),
+    style: { brand: 'mic', color: 'fg' },
   },
-  line: {
-    shape: 'line',
-    fill: null,
-    stroke: 'fg',
-    strokeWidth: 4,
-    cornerRadius: 0,
-    width: 600,
-    height: 4,
-    rotation: 0,
-  },
-  muteLine: {
-    shape: 'rect',
-    fill: 'lime',
-    stroke: null,
-    strokeWidth: 4,
-    cornerRadius: 0,
-    width: 420,
-    height: 12,
-    rotation: -4,
-  },
-  plate: {
-    shape: 'rect',
-    fill: 'lime',
-    stroke: null,
-    strokeWidth: 4,
-    cornerRadius: 0,
-    width: 440,
-    height: 130,
-    rotation: 0,
-    isBackdrop: true,
-  },
-  disc: {
-    shape: 'ellipse',
-    fill: 'lime',
-    stroke: null,
-    strokeWidth: 4,
-    cornerRadius: 0,
-    width: 560,
-    height: 560,
-    rotation: 0,
-    isBackdrop: true,
+  soundWave: {
+    height: WAVE_HEIGHT,
+    getWidth: () => brandDrawUtils.getSoundWaveWidth(WAVE_BARS, WAVE_HEIGHT / WAVE_BASE_HEIGHT),
+    style: { brand: 'soundWave', bars: WAVE_BARS, color: 'wave' },
   },
 };
 
@@ -214,26 +201,9 @@ const createShape = (preset: ShapePreset, document: DesignDocument): CreatedElem
   return { element, index: isBackdrop ? 0 : undefined };
 };
 
-const createBrand = (kind: Exclude<BrandKind, 'arrow'>, document: DesignDocument): CreatedElement => {
-  const base = { type: 'brand', id: createId() } as const;
-  if (kind === 'logo') {
-    const width = brandDrawUtils.getLogoWidth(LOGO_HEIGHT);
-    const element: BrandElement = { ...base, ...place(document, width, LOGO_HEIGHT), brand: 'logo', color: 'fg' };
-    return { element };
-  }
-  if (kind === 'mic') {
-    const width = brandDrawUtils.getMicWidth(MIC_HEIGHT);
-    const element: BrandElement = { ...base, ...place(document, width, MIC_HEIGHT), brand: 'mic', color: 'fg' };
-    return { element };
-  }
-  const width = brandDrawUtils.getSoundWaveWidth(WAVE_BARS, WAVE_HEIGHT / WAVE_BASE_HEIGHT);
-  const element: BrandElement = {
-    ...base,
-    ...place(document, width, WAVE_HEIGHT),
-    brand: 'soundWave',
-    bars: WAVE_BARS,
-    color: 'wave',
-  };
+const createBrand = (kind: AddableBrand, document: DesignDocument): CreatedElement => {
+  const { height, getWidth, style } = BRAND_PRESETS[kind];
+  const element: BrandElement = { ...style, ...place(document, getWidth(), height), type: 'brand', id: createId() };
   return { element };
 };
 

@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 
-const useMinimumDelay = (duration: number) => {
+const useDelayedFlag = (duration: number, isStarted = true) => {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
+    if (!isStarted || isDone) return;
     const timer = window.setTimeout(() => setIsDone(true), duration);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [duration]);
+  }, [duration, isStarted, isDone]);
 
   return isDone;
 };
 
-export { useMinimumDelay };
+export { useDelayedFlag };

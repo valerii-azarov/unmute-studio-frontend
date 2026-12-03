@@ -1,5 +1,6 @@
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
+import type { Box } from 'konva/lib/shapes/Transformer';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
@@ -18,6 +19,21 @@ const MIN_BOX = 12;
 const ROTATION_SNAPS = [0, 90, 180, 270];
 const TRANSFORMER_PADDING = IS_TOUCH ? 4 : 2;
 const GUIDE_STROKE = 1;
+const GUIDE_DASH = [6, 4];
+
+const createGuideLine = (points: number[], scale: number) => {
+  return new Konva.Line({
+    points,
+    stroke: designTokens.PALETTES.dark.lime,
+    strokeWidth: GUIDE_STROKE / scale,
+    dash: GUIDE_DASH.map((length) => length / scale),
+    listening: false,
+  });
+};
+
+const keepMinimumBox = (oldBox: Box, newBox: Box) => {
+  return Math.abs(newBox.width) < MIN_BOX || Math.abs(newBox.height) < MIN_BOX ? oldBox : newBox;
+};
 
 type DesignStageProps = {
   stageRef: RefObject<Konva.Stage | null>;
@@ -56,17 +72,8 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
     const group = guidesRef.current;
     if (!group) return;
     group.destroyChildren();
-    if (guides) {
-      const stroke = designTokens.PALETTES.dark.lime;
-      const strokeWidth = GUIDE_STROKE / scale;
-      const dash = [6 / scale, 4 / scale];
-      guides.vertical.forEach((x) => {
-        group.add(new Konva.Line({ points: [x, 0, x, height], stroke, strokeWidth, dash, listening: false }));
-      });
-      guides.horizontal.forEach((y) => {
-        group.add(new Konva.Line({ points: [0, y, width, y], stroke, strokeWidth, dash, listening: false }));
-      });
-    }
+    guides?.vertical.forEach((x) => group.add(createGuideLine([x, 0, x, height], scale)));
+    guides?.horizontal.forEach((y) => group.add(createGuideLine([0, y, width, y], scale)));
     group.getLayer()?.batchDraw();
   };
 
@@ -104,35 +111,20 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
   };
 
   const snapAnchor = (_previous: Konva.Vector2d, position: Konva.Vector2d, event?: MouseEvent) => {
-    const transformer = transformerRef.current;
     const targets = targetsRef.current;
-    const anchor = transformer?.getActiveAnchor() ?? '';
-    const rotation = selected ? ((selected.rotation % 360) + 360) % 360 : 0;
-    if (!targets || anchor === 'rotater' || rotation > 0.5 || event?.altKey) {
+    const anchor = transformerRef.current?.getActiveAnchor() ?? '';
+    const hasRotation = anchor === 'rotater' || guideUtils.isRotated(selected?.rotation ?? 0);
+    if (!targets || hasRotation || event?.altKey) {
       drawGuides(null);
       return position;
     }
     const threshold = guideUtils.getThreshold(scale);
-    let x = position.x / scale;
-    let y = position.y / scale;
-    const guides: ActiveGuides = { vertical: [], horizontal: [] };
-
-    if (anchor.includes('left') || anchor.includes('right')) {
-      const snap = guideUtils.findSnap([x], targets.vertical, threshold);
-      if (snap) {
-        x += snap.delta;
-        guides.vertical.push(snap.line);
-      }
-    }
-    if (anchor.includes('top') || anchor.includes('bottom')) {
-      const snap = guideUtils.findSnap([y], targets.horizontal, threshold);
-      if (snap) {
-        y += snap.delta;
-        guides.horizontal.push(snap.line);
-      }
-    }
-    drawGuides(guides);
-    return { x: x * scale, y: y * scale };
+    const verticalTargets = guideUtils.movesX(anchor) ? targets.vertical : [];
+    const horizontalTargets = guideUtils.movesY(anchor) ? targets.horizontal : [];
+    const x = guideUtils.snapValue(position.x / scale, verticalTargets, threshold);
+    const y = guideUtils.snapValue(position.y / scale, horizontalTargets, threshold);
+    drawGuides({ vertical: x.lines, horizontal: y.lines });
+    return { x: x.value * scale, y: y.value * scale };
   };
 
   const startEditing = (id: string) => {
@@ -204,9 +196,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
                   onTransformStart={() => selectedId && prepareTargets(selectedId)}
                   onTransformEnd={clearGuides}
                   ignoreStroke
-                  boundBoxFunc={(oldBox, newBox) => {
-                    return Math.abs(newBox.width) < MIN_BOX || Math.abs(newBox.height) < MIN_BOX ? oldBox : newBox;
-                  }}
+                  boundBoxFunc={keepMinimumBox}
                 />
               </Layer>
             </Stage>

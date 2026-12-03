@@ -2,7 +2,7 @@ import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
 import type { ElementPatch, ImageElement } from '../../design/types';
-import { designStorageUtils } from '../../utils/designStorageUtils';
+import { photoRefUtils } from '../../designs/photoRefUtils';
 import { imageFileUtils } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import { RangeField } from '../RangeField/RangeField';
@@ -21,7 +21,7 @@ type ImagePropertiesProps = {
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const { endCoalesce } = useDesign();
-  const isMissing = designStorageUtils.isPhotoRef(element.src);
+  const isMissing = photoRefUtils.isPhotoRef(element.src);
   const replace = async (file: File) => {
     try {
       const image = await imageFileUtils.readImage(file);

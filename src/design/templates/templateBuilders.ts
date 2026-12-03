@@ -1,4 +1,5 @@
 import { FORMATS } from '../../content/formats';
+import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateId, Values } from '../../content/types';
 import type { DesignDocument, DesignElement } from '../types';
 import { buildCoverDocument, COVER_TEXT_KEYS } from './coverDocument';
@@ -18,6 +19,10 @@ type RebuildInput = {
   format: Format;
   photo: Photo | null;
   mode: 'reset' | 'reformat';
+};
+
+const getDefaultValues = (template: TemplateId): Values => {
+  return { ...(TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0]).defaults };
 };
 
 const buildTemplateDocument = (template: TemplateId, input: TemplateInput) => {
@@ -88,4 +93,4 @@ const getDocumentPhoto = (document: DesignDocument): Photo | null => {
   return { url: photo.src, positionY: photo.focusY };
 };
 
-export { buildTemplateDocument, getDocumentPhoto, getTemplateValues, rebuildTemplateDocument };
+export { buildTemplateDocument, getDefaultValues, getDocumentPhoto, getTemplateValues, rebuildTemplateDocument };

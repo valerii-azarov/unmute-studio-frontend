@@ -1,6 +1,7 @@
 import { splashConfig } from '../../config/splashConfig';
 import { ui } from '../../content/ui';
 import { loadingUtils } from './utils/loadingUtils';
+import { classNameUtils } from '../../utils/classNameUtils';
 import styles from './Loading.module.scss';
 
 const RINGS = 3;
@@ -21,13 +22,11 @@ const Loading = ({
   isOverlay = false,
   isLeaving = false,
 }: LoadingProps) => {
-  const className = [
+  const className = classNameUtils.join(
     isIntroSkipped ? styles.loadingStatic : styles.loading,
     isOverlay && styles.overlay,
     isLeaving && styles.leaving,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  );
 
   return (
     <main

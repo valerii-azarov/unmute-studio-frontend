@@ -14,8 +14,8 @@ const distributeColumns = (designs: DesignSummary[], columnCount: number) => {
   return columns;
 };
 
-const homeUtils = {
+const designGridUtils = {
   distributeColumns,
 };
 
-export { homeUtils };
+export { designGridUtils };

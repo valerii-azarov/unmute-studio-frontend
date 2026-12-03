@@ -1,37 +1,26 @@
 import type Konva from 'konva';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DesignStage } from '../../components/DesignStage/DesignStage';
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
+import { DesignStage } from '../../components/DesignStage/DesignStage';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../../components/FreeEditorPanel/FreeEditorPanel';
 import { FORMATS } from '../../content/formats';
-import { TEMPLATES } from '../../content/templates';
-import type { Format, TemplateId, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { DesignProvider } from '../../context/DesignProvider';
-import {
-  buildTemplateDocument,
-  getDocumentPhoto,
-  getTemplateValues,
-  rebuildTemplateDocument,
-} from '../../design/templates/templateBuilders';
-import type { DesignDocument, DesignSession, SaveStatus } from '../../design/types';
+import type { DesignSession, SaveStatus } from '../../design/types';
 import { useAuth } from '../../hooks/useAuth';
 import { useAutosave } from '../../hooks/useAutosave';
 import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
+import { useEditorHost } from '../../hooks/useEditorHost';
 import { useFontsReady } from '../../hooks/useFontsReady';
 import { useHistoryShortcuts } from '../../hooks/useHistoryShortcuts';
+import { useMobileSheet } from '../../hooks/useMobileSheet';
 import { useOpenedDesign } from '../../hooks/useOpenedDesign';
+import { useStageDownload } from '../../hooks/useStageDownload';
+import { useTemplateActions } from '../../hooks/useTemplateActions';
 import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
-
-const MOBILE_QUERY = '(max-width: 899px)';
-const COMPACT_DELAY = 450;
-
-const getDefaultValues = (template: TemplateId): Values => {
-  return { ...(TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0]).defaults };
-};
 
 type FreeEditorClassNames = {
   stage: string;
@@ -102,50 +91,19 @@ const FreeEditorContent = ({
   const { document, selectedId, editingId, loadId, load, setTheme, select, removeElement, undo, redo } = useDesign();
   const sessionRef = useRef(initialSession);
   const stageRef = useRef<Konva.Stage>(null);
+  const [isRestartOpen, setIsRestartOpen] = useState(false);
+  const closeRestart = useCallback(() => setIsRestartOpen(false), []);
+  const hasSelection = selectedId !== null;
+
   const getPreview = () => {
     const stage = stageRef.current;
     return stage ? stageExportUtils.renderPreview(stage, FORMATS[document.format]) : null;
   };
   const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
-  const [isRestartOpen, setIsRestartOpen] = useState(false);
-  const closeRestart = useCallback(() => setIsRestartOpen(false), []);
-  const [isExporting, setIsExporting] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const hasSelection = selectedId !== null;
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const [actionsHeight, setActionsHeight] = useState(0);
-  const leaveRef = useRef(autosave.flushBeforeLeave);
-
-  useEffect(() => {
-    leaveRef.current = autosave.flushBeforeLeave;
-  });
-
-  useEffect(() => {
-    onLeaveReady(() => leaveRef.current());
-    return () => {
-      onLeaveReady(null);
-    };
-  }, [onLeaveReady]);
-
-  useEffect(() => {
-    const actions = actionsRef.current;
-    if (!actions) return;
-    const observer = new ResizeObserver(() => setActionsHeight(actions.offsetHeight));
-    observer.observe(actions);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    onSaveStatusChange(autosave.status);
-  }, [autosave.status, onSaveStatusChange]);
-
-  useEffect(() => {
-    return () => {
-      onSaveStatusChange(null);
-    };
-  }, [onSaveStatusChange]);
+  const actions = useTemplateActions({ document, sessionRef, load, flush: autosave.flush });
+  const sheet = useMobileSheet(hasSelection);
+  const exporter = useStageDownload(stageRef, document, () => select(null));
+  useEditorHost({ status: autosave.status, leave: autosave.flushBeforeLeave, onSaveStatusChange, onLeaveReady });
 
   const removeSelected = useCallback(() => {
     if (selectedId) removeElement(selectedId);
@@ -154,94 +112,18 @@ const FreeEditorContent = ({
   useDeleteShortcut(hasSelection && !editingId, removeSelected);
   useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
 
-  const [isCompact, setIsCompact] = useState(false);
-  useEffect(() => {
-    const timer = window.setTimeout(
-      () => {
-        setIsCompact(hasSelection);
-        if (hasSelection && window.matchMedia(MOBILE_QUERY).matches) window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-      hasSelection ? COMPACT_DELAY : 0,
-    );
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [hasSelection]);
-
-  const loadAndSave = (next: DesignDocument) => {
-    sessionRef.current.pendingSync = true;
-    load(next);
-  };
-
-  const changeTheme = (next: Theme) => {
-    setTheme(next);
-  };
-
-  const changeFormat = (next: Format) => {
-    if (next === document.format) return;
-    loadAndSave(
-      rebuildTemplateDocument({
-        current: document,
-        values: getDefaultValues(document.template),
-        photo: getDocumentPhoto(document),
-        format: next,
-        mode: 'reformat',
-      }),
-    );
-  };
-
-  const reset = () => {
-    loadAndSave(
-      rebuildTemplateDocument({
-        current: document,
-        values: getTemplateValues(document, getDefaultValues(document.template)),
-        photo: getDocumentPhoto(document),
-        format: document.format,
-        mode: 'reset',
-      }),
-    );
-  };
-
-  const restart = async () => {
+  const restart = () => {
     setIsRestartOpen(false);
-    await autosave.flush();
-    loadAndSave(
-      buildTemplateDocument(document.template, {
-        values: getDefaultValues(document.template),
-        photo: null,
-        format: document.format,
-        theme: document.theme,
-      }),
-    );
-  };
-
-  const download = async () => {
-    const stage = stageRef.current;
-    if (!stage || isExporting) return;
-
-    setIsExporting(true);
-    setHasError(false);
-    select(null);
-    try {
-      const { width, height } = FORMATS[document.format];
-      const date = new Date().toISOString().slice(0, 10);
-      const filename = `${ui.filePrefix}-${document.template}-${document.format}-${date}.png`;
-      await stageExportUtils.exportStagePng(stage, { width, height, filename });
-    } catch (error) {
-      console.error(error);
-      setHasError(true);
-    } finally {
-      setIsExporting(false);
-    }
+    return actions.restart();
   };
 
   return (
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
-        <DesignStage stageRef={stageRef} isCompact={hasSelection && isCompact} />
+        <DesignStage stageRef={stageRef} isCompact={sheet.isCompact} />
       </section>
 
-      <aside className={classNames.panel} style={{ '--actions-height': `${actionsHeight}px` }}>
+      <aside className={classNames.panel} style={{ '--actions-height': `${sheet.actionsHeight}px` }}>
         {autosave.hasLocalError && (
           <p className={styles.saveError} role="status">
             {ui.freeMode.storage.saveError}
@@ -253,15 +135,20 @@ const FreeEditorContent = ({
           </p>
         )}
         <FreeEditorPanel
-          onFormatChange={changeFormat}
-          onThemeChange={changeTheme}
-          onReset={reset}
+          onFormatChange={actions.changeFormat}
+          onThemeChange={setTheme}
+          onReset={actions.reset}
           onRestart={() => setIsRestartOpen(true)}
         />
       </aside>
 
-      <div ref={actionsRef} className={classNames.actions}>
-        <DownloadBar hasOverflow={false} hasError={hasError} isExporting={isExporting} onDownload={download} />
+      <div ref={sheet.actionsRef} className={classNames.actions}>
+        <DownloadBar
+          hasOverflow={false}
+          hasError={exporter.hasError}
+          isExporting={exporter.isExporting}
+          onDownload={exporter.download}
+        />
       </div>
 
       {isRestartOpen && (

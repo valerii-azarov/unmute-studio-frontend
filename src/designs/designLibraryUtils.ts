@@ -1,0 +1,165 @@
+import { FORMAT_IDS, TEMPLATE_IDS } from '../content/ids';
+import type { TemplateId } from '../content/types';
+import { ui } from '../content/ui';
+import type { DesignDocument, DesignSummary } from '../design/types';
+import { asyncUtils } from '../utils/asyncUtils';
+import { designCacheUtils, type CachedDesign, type CachedEntry } from './designCacheUtils';
+import { designCloudUtils } from './designCloudUtils';
+import { designPhotoUtils } from './designPhotoUtils';
+import { legacyDesignUtils } from './legacyDesignUtils';
+import { photoRefUtils } from './photoRefUtils';
+
+const REMOTE_TIMEOUT = 5000;
+const TITLE_MAX_LENGTH = 80;
+
+type DesignList = {
+  designs: DesignSummary[];
+  isOffline: boolean;
+};
+
+const normalizeTitle = (title: string) => title.trim().slice(0, TITLE_MAX_LENGTH);
+
+const createTitle = (template: TemplateId) => {
+  const date = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+  return [ui.freeMode.templates[template], date].join(ui.designs.titleSeparator);
+};
+
+const createCopyTitle = (title: string) => {
+  const { copySuffix } = ui.designs;
+  return normalizeTitle(`${title.slice(0, TITLE_MAX_LENGTH - copySuffix.length)}${copySuffix}`);
+};
+
+const toSummary = (id: string, title: string, document: DesignDocument, preview: string | null): DesignSummary => ({
+  id,
+  title,
+  template: document.template,
+  format: document.format,
+  theme: document.theme,
+  preview,
+  createdAt: Date.now(),
+  updatedAt: Date.now(),
+});
+
+const cachedToSummary = ({ id, cached }: CachedEntry): DesignSummary => ({
+  ...toSummary(id, cached.title, cached.document, null),
+  createdAt: null,
+  updatedAt: cached.savedAt,
+  isLocalOnly: cached.remoteRevision === null,
+});
+
+const isLocalOnly = (entry: CachedEntry) => entry.cached.remoteRevision === null;
+
+const applyCachedEdits = (design: DesignSummary, cached: CachedDesign | undefined): DesignSummary => {
+  if (!cached || !designCacheUtils.hasNewerEdits(cached, design.updatedAt)) return design;
+  const { theme, format } = cached.document;
+  return { ...design, theme, format, updatedAt: cached.savedAt };
+};
+
+const sortByUpdated = (designs: DesignSummary[]) => {
+  return [...designs].sort((first, second) => (second.updatedAt ?? 0) - (first.updatedAt ?? 0));
+};
+
+const mergeWithCache = (uid: string, remote: DesignSummary[], cachedList: CachedEntry[]) => {
+  const remoteIds = new Set(remote.map((design) => design.id));
+  const cachedById = new Map(cachedList.map((entry) => [entry.id, entry.cached]));
+  const missing = cachedList.filter((entry) => !remoteIds.has(entry.id));
+  missing.filter((entry) => !isLocalOnly(entry)).forEach((entry) => designCacheUtils.remove(uid, entry.id));
+  const synced = remote.map((design) => applyCachedEdits(design, cachedById.get(design.id)));
+  const localOnly = missing.filter(isLocalOnly).map(cachedToSummary);
+  return sortByUpdated([...synced, ...localOnly]);
+};
+
+const list = async (uid: string): Promise<DesignList> => {
+  const cachedList = designCacheUtils.list(uid);
+  try {
+    const remote = await asyncUtils.withTimeout(designCloudUtils.listDesigns(uid), REMOTE_TIMEOUT);
+    return { designs: mergeWithCache(uid, remote, cachedList), isOffline: false };
+  } catch (error) {
+    console.error(error);
+    return { designs: sortByUpdated(cachedList.map(cachedToSummary)), isOffline: true };
+  }
+};
+
+const create = async (uid: string, document: DesignDocument, title?: string) => {
+  const id = designCloudUtils.createDesignId(uid);
+  const name = normalizeTitle(title ?? '') || createTitle(document.template);
+  const revision = designCloudUtils.createRevision();
+  await designPhotoUtils.savePhotos(id, document);
+  const stored = photoRefUtils.toStoredDocument(id, document);
+  designCacheUtils.write(uid, id, { title: name, isDirty: true, remoteRevision: null, document: stored });
+  const summary = toSummary(id, name, document, null);
+  try {
+    await asyncUtils.withTimeout(
+      designCloudUtils.createDesign(uid, id, { title: name, document: stored, preview: null, revision }),
+      REMOTE_TIMEOUT,
+    );
+    designCacheUtils.markSynced(uid, id, revision);
+    return summary;
+  } catch (error) {
+    if (!designCloudUtils.isNetworkError(error) && !asyncUtils.isTimeout(error)) {
+      designCacheUtils.remove(uid, id);
+      await designPhotoUtils.deletePhotos(id);
+      throw error;
+    }
+    return { ...summary, isLocalOnly: true };
+  }
+};
+
+const migrateLegacy = async (uid: string) => {
+  for (const template of TEMPLATE_IDS) {
+    for (const format of FORMAT_IDS) {
+      const legacy = await legacyDesignUtils.load(template, format);
+      if (!legacy) continue;
+      try {
+        await create(uid, legacy);
+        await legacyDesignUtils.clear(template, format);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+};
+
+const rename = async (uid: string, id: string, title: string) => {
+  const name = normalizeTitle(title);
+  if (!name) throw new Error('Title is empty');
+  await designCloudUtils.renameDesign(uid, id, name);
+  const cached = designCacheUtils.read(uid, id);
+  if (cached) designCacheUtils.write(uid, id, { ...cached, title: name });
+  return name;
+};
+
+const duplicate = async (uid: string, id: string) => {
+  const cached = designCacheUtils.read(uid, id);
+  const record = cached?.remoteRevision === null ? null : await designCloudUtils.getDesign(uid, id);
+  const isCacheNewer = Boolean(cached && designCacheUtils.hasNewerEdits(cached, record?.updatedAt));
+  const source = isCacheNewer ? cached?.document : record?.document;
+  if (!source) throw new Error('Design not found');
+  const title = createCopyTitle(record?.title ?? cached?.title ?? '');
+  const preview = record?.preview ?? null;
+  const newId = designCloudUtils.createDesignId(uid);
+  const document = await designPhotoUtils.copyPhotos(id, newId, source);
+  const revision = designCloudUtils.createRevision();
+  await designCloudUtils.createDesign(uid, newId, { title, document, preview, revision });
+  designCacheUtils.write(uid, newId, { title, isDirty: false, remoteRevision: revision, document });
+  return toSummary(newId, title, document, preview);
+};
+
+const remove = async (uid: string, id: string) => {
+  const cached = designCacheUtils.read(uid, id);
+  if (!cached || cached.remoteRevision !== null) await designCloudUtils.deleteDesign(uid, id);
+  designCacheUtils.remove(uid, id);
+  await designPhotoUtils.deletePhotos(id);
+};
+
+const designLibraryUtils = {
+  sortByUpdated,
+  list,
+  create,
+  migrateLegacy,
+  rename,
+  duplicate,
+  remove,
+};
+
+export { designLibraryUtils };

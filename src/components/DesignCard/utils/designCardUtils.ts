@@ -1,11 +1,11 @@
 import { FORMATS } from '../../../content/formats';
 import type { TemplateId } from '../../../content/types';
 import { ui } from '../../../content/ui';
+import { TEMPLATE_IDS } from '../../../content/ids';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const TEMPLATE_ORDER: TemplateId[] = ['cover', 'quote', 'event'];
 
 const relativeFormat = new Intl.RelativeTimeFormat('uk', { numeric: 'auto' });
 
@@ -26,7 +26,7 @@ const getMeta = (format: keyof typeof FORMATS, updatedAt: number | null) => {
 };
 
 const getTemplateNumber = (template: TemplateId) => {
-  return String(TEMPLATE_ORDER.indexOf(template) + 1).padStart(2, '0');
+  return String(TEMPLATE_IDS.indexOf(template) + 1).padStart(2, '0');
 };
 
 const designCardUtils = {

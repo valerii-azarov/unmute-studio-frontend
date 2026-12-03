@@ -54,6 +54,25 @@ const onReturnToPage = (callback: () => void) => {
   return stop;
 };
 
+const createReturnWatcher = (onReturn: () => void, delay: number) => {
+  let stopListening = () => {};
+  let timer: number | undefined;
+
+  const stop = () => {
+    stopListening();
+    window.clearTimeout(timer);
+  };
+
+  const start = () => {
+    stop();
+    stopListening = onReturnToPage(() => {
+      timer = window.setTimeout(onReturn, delay);
+    });
+  };
+
+  return { start, stop };
+};
+
 const authUtils = {
   shouldFallbackToRedirect,
   isUserCancel,
@@ -61,6 +80,7 @@ const authUtils = {
   getFirstName,
   getInitials,
   onReturnToPage,
+  createReturnWatcher,
 };
 
 export { authUtils };

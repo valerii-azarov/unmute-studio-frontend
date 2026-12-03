@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { TEMPLATES } from '../content/templates';
 import type { Format, TemplateId, Theme } from '../content/types';
-import { buildTemplateDocument } from '../design/templates/templateBuilders';
+import { buildTemplateDocument, getDefaultValues } from '../design/templates/templateBuilders';
 import type { DesignSummary } from '../design/types';
-import { designLibraryUtils } from '../utils/designLibraryUtils';
+import { designLibraryUtils } from '../designs/designLibraryUtils';
+import { openDesignUtils } from '../designs/openDesignUtils';
 import { fontUtils } from '../utils/fontUtils';
 import { useAuth } from './useAuth';
 
@@ -19,20 +19,16 @@ type CreateOptions = {
 const migrations = new Map<string, Promise<void>>();
 const listCache = new Map<string, DesignSummary[]>();
 
-const sortByUpdated = (designs: DesignSummary[]) => {
-  return [...designs].sort((first, second) => (second.updatedAt ?? 0) - (first.updatedAt ?? 0));
-};
-
 const loadDesigns = async (uid: string) => {
   if (!migrations.has(uid)) {
     const migration = fontUtils
       .loadFonts()
-      .then(() => designLibraryUtils.migrateLegacyDesigns(uid))
+      .then(() => designLibraryUtils.migrateLegacy(uid))
       .catch((error: unknown) => console.error(error));
     migrations.set(uid, migration);
   }
   await migrations.get(uid);
-  return designLibraryUtils.listDesigns(uid);
+  return designLibraryUtils.list(uid);
 };
 
 const useDesigns = () => {
@@ -75,22 +71,22 @@ const useDesigns = () => {
     async ({ template, format, theme = 'dark', title }: CreateOptions) => {
       const owner = requireUid();
       await fontUtils.loadFonts();
-      const values = { ...(TEMPLATES.find((item) => item.id === template) ?? TEMPLATES[0]).defaults };
+      const values = getDefaultValues(template);
       const document = buildTemplateDocument(template, { values, format, theme, photo: null });
-      const created = await designLibraryUtils.createDesign(owner, document, title);
-      setDesigns((current) => sortByUpdated([created, ...current]));
+      const created = await designLibraryUtils.create(owner, document, title);
+      setDesigns((current) => designLibraryUtils.sortByUpdated([created, ...current]));
       return created;
     },
     [requireUid],
   );
 
-  const open = useCallback((id: string) => designLibraryUtils.openDesign(requireUid(), id), [requireUid]);
+  const open = useCallback((id: string) => openDesignUtils.open(requireUid(), id), [requireUid]);
 
   const rename = useCallback(
     async (id: string, title: string) => {
-      const name = await designLibraryUtils.renameDesign(requireUid(), id, title);
+      const name = await designLibraryUtils.rename(requireUid(), id, title);
       setDesigns((current) =>
-        sortByUpdated(
+        designLibraryUtils.sortByUpdated(
           current.map((design) => (design.id === id ? { ...design, title: name, updatedAt: Date.now() } : design)),
         ),
       );
@@ -100,8 +96,8 @@ const useDesigns = () => {
 
   const duplicate = useCallback(
     async (id: string) => {
-      const copy = await designLibraryUtils.duplicateDesign(requireUid(), id);
-      setDesigns((current) => sortByUpdated([copy, ...current]));
+      const copy = await designLibraryUtils.duplicate(requireUid(), id);
+      setDesigns((current) => designLibraryUtils.sortByUpdated([copy, ...current]));
       return copy;
     },
     [requireUid],
@@ -109,7 +105,7 @@ const useDesigns = () => {
 
   const remove = useCallback(
     async (id: string) => {
-      await designLibraryUtils.deleteDesign(requireUid(), id);
+      await designLibraryUtils.remove(requireUid(), id);
       setDesigns((current) => current.filter((design) => design.id !== id));
     },
     [requireUid],
@@ -117,7 +113,7 @@ const useDesigns = () => {
 
   const prefetch = useCallback(
     (id: string) => {
-      if (uid) designLibraryUtils.prefetchDesign(uid, id);
+      if (uid) openDesignUtils.prefetch(uid, id);
     },
     [uid],
   );

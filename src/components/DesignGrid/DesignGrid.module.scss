@@ -1,0 +1,108 @@
+@use '../../styles/tokens' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px 12px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+}
+
+.masonry {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+
+  @media (min-width: $bp-desktop) {
+    gap: 20px;
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+
+  @media (min-width: $bp-desktop) {
+    gap: 32px;
+  }
+}
+
+.skeleton {
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  background: $surface;
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.5;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.empty {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 120px 20px 28px;
+  border: 1px solid $line;
+  border-radius: 20px;
+
+  @media (min-width: $bp-desktop) {
+    padding: 160px 40px 40px;
+  }
+}
+
+.emptyNumber {
+  position: absolute;
+  top: -0.12em;
+  right: -0.04em;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 200px;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 2px $line;
+  pointer-events: none;
+  user-select: none;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 320px;
+  }
+}
+
+.emptyTitle {
+  position: relative;
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+
+.emptyText {
+  position: relative;
+  margin: 0;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: $grey-2;
+}

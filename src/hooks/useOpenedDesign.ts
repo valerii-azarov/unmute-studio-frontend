@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { designLibraryUtils, type OpenedDesign } from '../utils/designLibraryUtils';
+import { openDesignUtils, type OpenedDesign } from '../designs/openDesignUtils';
 
 type OpenedState = {
   isReady: boolean;
@@ -16,8 +16,8 @@ const useOpenedDesign = (uid: string | null, designId: string) => {
     const key = `${uid}:${designId}`;
     if (requestRef.current?.key !== key) {
       const promise =
-        designLibraryUtils.takePrefetched(designId) ??
-        designLibraryUtils.openDesign(uid, designId).catch((error: unknown) => {
+        openDesignUtils.takePrefetched(designId) ??
+        openDesignUtils.open(uid, designId).catch((error: unknown) => {
           console.error(error);
           return null;
         });

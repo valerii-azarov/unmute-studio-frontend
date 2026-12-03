@@ -12,14 +12,12 @@ import {
   updateDoc,
   type DocumentData,
 } from 'firebase/firestore/lite';
-import type { Format, TemplateId, Theme } from '../content/types';
+import type { Format, TemplateId } from '../content/types';
 import type { DesignDocument, DesignRecord, DesignSummary } from '../design/types';
 import { firestore } from '../firebase/firestore';
+import { FORMAT_IDS, TEMPLATE_IDS, THEME_IDS } from '../content/ids';
 
 const SCHEMA_VERSION = 1;
-const TEMPLATE_IDS: TemplateId[] = ['cover', 'quote', 'event'];
-const FORMAT_IDS: Format[] = ['post', 'story'];
-const THEME_IDS: Theme[] = ['dark', 'light'];
 const NETWORK_CODES = ['unavailable', 'deadline-exceeded'];
 const FETCH_FAILURE_PATTERN = /failed to fetch|load failed|networkerror|network request failed/i;
 

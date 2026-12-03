@@ -10,10 +10,6 @@ import { RichTextNode } from '../RichTextNode/RichTextNode';
 import { ShapeNode } from '../ShapeNode/ShapeNode';
 import { elementNodeUtils } from './utils/elementNodeUtils';
 
-const MIN_SIZE = 8;
-const MIN_TEXT_WIDTH = 40;
-const SCALE_EPSILON = 0.001;
-
 type ElementNodeProps = {
   element: DesignElement;
   palette: Palette;
@@ -51,63 +47,30 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
   };
 
   const handleTransform = (event: KonvaEventObject<Event>) => {
-    if (element.type !== 'text' || !liveRef.current) return;
     const node = event.currentTarget as Konva.Group;
-    const scaleX = node.scaleX();
-    if (Math.abs(node.scaleY() - 1) > SCALE_EPSILON || Math.abs(scaleX - 1) < SCALE_EPSILON) return;
-
-    const nextWidth = Math.max(MIN_TEXT_WIDTH, liveRef.current.width * scaleX);
-    const nextHeight = textLayoutUtils.layoutText({ ...element, width: nextWidth }).height;
-    const shift = (nextHeight - liveRef.current.height) / 2;
-    const angle = (node.rotation() * Math.PI) / 180;
-
-    node.scaleX(1);
-    node.offsetX(nextWidth / 2);
-    node.offsetY(nextHeight / 2);
-    node.x(node.x() - Math.sin(angle) * shift);
-    node.y(node.y() + Math.cos(angle) * shift);
-    const content = node.findOne<Konva.Shape>('.content');
-    content?.width(nextWidth);
-    content?.height(nextHeight);
-
-    liveRef.current = { width: nextWidth, height: nextHeight };
-    setLiveWidth(nextWidth);
+    const start = liveRef.current;
+    if (element.type !== 'text' || !start || !elementNodeUtils.isSideResize(node)) return;
+    const size = elementNodeUtils.fitTextWidth(element, start.width * node.scaleX());
+    elementNodeUtils.applyLiveTextSize(node, size, start.height);
+    liveRef.current = size;
+    setLiveWidth(size.width);
   };
 
   const handleTransformEnd = (event: KonvaEventObject<Event>) => {
     const node = event.currentTarget as Konva.Group;
-    const scaleX = node.scaleX();
-    const scaleY = node.scaleY();
-    const live = liveRef.current ?? { width: element.width, height: committedHeight };
-    node.scaleX(1);
-    node.scaleY(1);
+    const scale = elementNodeUtils.takeScale(node);
+    const start = liveRef.current ?? { width: element.width, height: committedHeight };
     liveRef.current = null;
     setLiveWidth(null);
-
-    const rotation = node.rotation();
-
-    if (element.type === 'text') {
-      const fontSize = Math.round(element.fontSize * scaleY * 10) / 10;
-      const nextWidth = Math.max(MIN_TEXT_WIDTH, live.width * scaleX);
-      const nextHeight = textLayoutUtils.layoutText({ ...element, fontSize, width: nextWidth }).height;
-      onChange(element.id, {
-        x: node.x() - nextWidth / 2,
-        y: node.y() - nextHeight / 2,
-        width: nextWidth,
-        fontSize,
-        rotation,
-      });
-      return;
-    }
-
-    const nextWidth = Math.max(MIN_SIZE, element.width * scaleX);
-    const nextHeight = Math.max(MIN_SIZE, element.height * scaleY);
+    const { size, patch } =
+      element.type === 'text'
+        ? elementNodeUtils.resizeText(element, start.width, scale)
+        : elementNodeUtils.resizeBox(element, scale);
     onChange(element.id, {
-      x: node.x() - nextWidth / 2,
-      y: node.y() - nextHeight / 2,
-      width: nextWidth,
-      height: nextHeight,
-      rotation,
+      ...patch,
+      x: node.x() - size.width / 2,
+      y: node.y() - size.height / 2,
+      rotation: node.rotation(),
     });
   };
 

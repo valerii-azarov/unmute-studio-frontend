@@ -1,57 +1,38 @@
-import { useEffect, useState } from 'react';
-import { splashConfig } from './config/splashConfig';
+import { useEffect } from 'react';
 import { ui } from './content/ui';
+import type { AuthStatus } from './context/authContext';
 import { useAuth } from './hooks/useAuth';
-import { useMinimumDelay } from './hooks/useMinimumDelay';
 import { useRoute } from './hooks/useRoute';
+import { useSplash } from './hooks/useSplash';
 import { AppRoutes } from './routes/AppRoutes';
-import { ROUTES } from './routes/routes';
+import { ROUTES, type RouteAccess } from './routes/routes';
 import { routeUtils } from './routes/utils/routeUtils';
 import { Loading } from './screens/Loading/Loading';
 
-type SplashState = 'visible' | 'leaving' | 'hidden';
+const getAllowedAccess = (status: AuthStatus): RouteAccess | null => {
+  if (status === 'loading') return null;
+  return status === 'signedIn' ? 'private' : 'guest';
+};
 
 const App = () => {
   const { status } = useAuth();
   const route = useRoute();
-  const isCheckMinDone = useMinimumDelay(splashConfig.checkMinMs);
-  const isChecking = status === 'loading' || !isCheckMinDone;
-  const [isOpeningDone, setIsOpeningDone] = useState(false);
-  const isOpening = !isChecking && !isOpeningDone;
-  const isBooting = isChecking || isOpening;
-  const [isSplashHidden, setIsSplashHidden] = useState(false);
-  const splash: SplashState = isSplashHidden ? 'hidden' : isBooting ? 'visible' : 'leaving';
-
+  const splash = useSplash(status === 'loading');
   const access = ROUTES[route.name].access;
-  const isRouteAllowed =
-    (status === 'signedIn' && access === 'private') || (status === 'signedOut' && access === 'guest');
+  const allowedAccess = getAllowedAccess(status);
+  const isRouteAllowed = access === allowedAccess;
 
   useEffect(() => {
-    if (status === 'signedOut' && access === 'private') routeUtils.sendToLogin();
-    if (status === 'signedIn' && access === 'guest') routeUtils.leaveLogin();
-  }, [status, access]);
-
-  useEffect(() => {
-    if (!isOpening) return;
-    const timer = window.setTimeout(() => setIsOpeningDone(true), splashConfig.openingMs);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [isOpening]);
-
-  useEffect(() => {
-    if (isBooting) return;
-    const timer = window.setTimeout(() => setIsSplashHidden(true), splashConfig.exitMs);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [isBooting]);
+    if (!allowedAccess || access === allowedAccess) return;
+    if (allowedAccess === 'private') routeUtils.leaveLogin();
+    else routeUtils.sendToLogin();
+  }, [access, allowedAccess]);
 
   return (
     <>
       {isRouteAllowed && <AppRoutes route={route} />}
-      {splash !== 'hidden' && (
-        <Loading text={isChecking ? ui.auth.loading : ui.home.loading} isOverlay isLeaving={splash === 'leaving'} />
+      {splash.isVisible && (
+        <Loading text={splash.isChecking ? ui.auth.loading : ui.home.loading} isOverlay isLeaving={splash.isLeaving} />
       )}
     </>
   );

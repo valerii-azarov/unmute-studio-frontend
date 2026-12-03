@@ -1,4 +1,5 @@
 import { useId, useRef, type ReactNode } from 'react';
+import { classNameUtils } from '../../utils/classNameUtils';
 import styles from './FileButton.module.scss';
 
 type FileButtonProps = {
@@ -12,7 +13,7 @@ const FileButton = ({ className, children, onFile }: FileButtonProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <label htmlFor={id} className={[styles.button, className].filter(Boolean).join(' ')}>
+    <label htmlFor={id} className={classNameUtils.join(styles.button, className)}>
       {children}
       <input
         ref={inputRef}

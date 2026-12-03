@@ -3,7 +3,7 @@ import { ui } from '../../content/ui';
 import { designTokens } from '../../design/designTokens';
 import type { ImageElement } from '../../design/types';
 import { useImageElement } from '../../hooks/useImageElement';
-import { designStorageUtils } from '../../utils/designStorageUtils';
+import { photoRefUtils } from '../../designs/photoRefUtils';
 import { imageNodeUtils } from './utils/imageNodeUtils';
 
 const HIT_FILL = 'rgba(0, 0, 0, 0)';
@@ -23,7 +23,7 @@ type ImageNodeProps = {
 };
 
 const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder, textColor }: ImageNodeProps) => {
-  const isMissing = designStorageUtils.isPhotoRef(src);
+  const isMissing = photoRefUtils.isPhotoRef(src);
   const image = useImageElement(isMissing ? '' : src);
   const radius = imageNodeUtils.clampRadius(cornerRadius, width, height);
 
