@@ -7,13 +7,14 @@ import styles from './DesignCard.module.scss';
 type DesignCardProps = {
   design: DesignSummary;
   isBusy: boolean;
+  enterIndex?: number;
   onOpen: (design: DesignSummary) => void;
   onRename: (design: DesignSummary) => void;
   onDuplicate: (design: DesignSummary) => void;
   onRemove: (design: DesignSummary) => void;
 };
 
-const DesignCard = ({ design, isBusy, onOpen, onRename, onDuplicate, onRemove }: DesignCardProps) => {
+const DesignCard = ({ design, isBusy, enterIndex, onOpen, onRename, onDuplicate, onRemove }: DesignCardProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +40,12 @@ const DesignCard = ({ design, isBusy, onOpen, onRename, onDuplicate, onRemove }:
   };
 
   return (
-    <article className={styles.card} data-busy={isBusy}>
+    <article
+      className={styles.card}
+      data-busy={isBusy}
+      data-entering={enterIndex !== undefined}
+      style={enterIndex === undefined ? undefined : { '--enter-index': enterIndex }}
+    >
       <button
         type="button"
         className={styles.open}
@@ -57,11 +63,9 @@ const DesignCard = ({ design, isBusy, onOpen, onRename, onDuplicate, onRemove }:
             </span>
           )}
         </span>
+        {design.isLocalOnly && <span className={styles.local}>{ui.home.notSynced}</span>}
         <span className={styles.title}>{design.title}</span>
-        <span className={styles.meta}>
-          {designCardUtils.getMeta(design.format, design.updatedAt)}
-          {design.isLocalOnly && <span className={styles.local}>{ui.home.notSynced}</span>}
-        </span>
+        <span className={styles.meta}>{designCardUtils.getMeta(design.format, design.updatedAt)}</span>
       </button>
 
       <div ref={menuRef} className={styles.menuWrap}>

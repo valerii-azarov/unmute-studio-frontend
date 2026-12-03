@@ -17,7 +17,15 @@ type HomeDialogsProps = {
 
 const HomeDialogs = ({ dialog, error, isWorking, onCreate, onRename, onRemove, onClose }: HomeDialogsProps) => {
   if (dialog?.kind === 'create') {
-    return <NewDesignDialog error={error} isCreating={isWorking} onCreate={onCreate} onClose={onClose} />;
+    return (
+      <NewDesignDialog
+        initialTemplate={dialog.template}
+        error={error}
+        isCreating={isWorking}
+        onCreate={onCreate}
+        onClose={onClose}
+      />
+    );
   }
   if (dialog?.kind === 'rename') {
     return (

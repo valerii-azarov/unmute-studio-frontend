@@ -15,6 +15,8 @@ const COLUMN_BREAKPOINTS: ColumnBreakpoint[] = [
 type DesignGridProps = {
   designs: DesignSummary[];
   isLoading: boolean;
+  isEntering: boolean;
+  emptyText?: string;
   busyId: string | null;
   onOpen: (design: DesignSummary) => void;
   onRename: (design: DesignSummary) => void;
@@ -22,7 +24,7 @@ type DesignGridProps = {
   onRemove: (design: DesignSummary) => void;
 };
 
-const DesignGrid = ({ designs, isLoading, busyId, ...cardActions }: DesignGridProps) => {
+const DesignGrid = ({ designs, isLoading, isEntering, emptyText, busyId, ...cardActions }: DesignGridProps) => {
   const columnCount = useColumnCount(COLUMN_BREAKPOINTS, MOBILE_COLUMNS);
 
   if (isLoading) {
@@ -33,6 +35,10 @@ const DesignGrid = ({ designs, isLoading, busyId, ...cardActions }: DesignGridPr
         ))}
       </div>
     );
+  }
+
+  if (designs.length === 0 && emptyText) {
+    return <p className={styles.filteredEmpty}>{emptyText}</p>;
   }
 
   if (designs.length === 0) {
@@ -52,7 +58,13 @@ const DesignGrid = ({ designs, isLoading, busyId, ...cardActions }: DesignGridPr
       {designGridUtils.distributeColumns(designs, columnCount).map((column, columnIndex) => (
         <div key={columnIndex} className={styles.column}>
           {column.map((design) => (
-            <DesignCard key={design.id} design={design} isBusy={busyId === design.id} {...cardActions} />
+            <DesignCard
+              key={design.id}
+              design={design}
+              isBusy={busyId === design.id}
+              enterIndex={isEntering ? designs.indexOf(design) : undefined}
+              {...cardActions}
+            />
           ))}
         </div>
       ))}

@@ -10,14 +10,15 @@ import styles from './NewDesignDialog.module.scss';
 const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.id, label: format.label }));
 
 type NewDesignDialogProps = {
+  initialTemplate?: TemplateId;
   error: string | null;
   isCreating: boolean;
   onCreate: (options: { template: TemplateId; format: Format }) => void;
   onClose: () => void;
 };
 
-const NewDesignDialog = ({ error, isCreating, onCreate, onClose }: NewDesignDialogProps) => {
-  const [template, setTemplate] = useState<TemplateId>(TEMPLATES[0].id);
+const NewDesignDialog = ({ initialTemplate, error, isCreating, onCreate, onClose }: NewDesignDialogProps) => {
+  const [template, setTemplate] = useState<TemplateId>(initialTemplate ?? TEMPLATES[0].id);
   const [format, setFormat] = useState<Format>('post');
 
   return (

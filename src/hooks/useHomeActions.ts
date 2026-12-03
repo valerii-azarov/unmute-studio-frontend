@@ -9,7 +9,9 @@ import type { useDesigns } from './useDesigns';
 type DesignLibrary = ReturnType<typeof useDesigns>;
 
 type HomeDialog =
-  { kind: 'create' } | { kind: 'rename'; design: DesignSummary } | { kind: 'remove'; design: DesignSummary };
+  | { kind: 'create'; template?: TemplateId }
+  | { kind: 'rename'; design: DesignSummary }
+  | { kind: 'remove'; design: DesignSummary };
 
 const getErrorText = (error: unknown) => {
   return designCloudUtils.isNetworkError(error) ? ui.home.errors.network : ui.home.errors.generic;
@@ -87,7 +89,7 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
     busyId,
     actionError,
     openDesign,
-    openCreate: () => setDialog({ kind: 'create' }),
+    openCreate: (template?: TemplateId) => setDialog({ kind: 'create', template }),
     startRename: (design: DesignSummary) => setDialog({ kind: 'rename', design }),
     startRemove: (design: DesignSummary) => setDialog({ kind: 'remove', design }),
     duplicateDesign: (design: DesignSummary) => runOnCard(design, duplicate),
