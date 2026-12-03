@@ -6,7 +6,6 @@ import { routeUtils } from '../routes/utils/routeUtils';
 type TransitionKind = 'page' | 'design-open' | 'design-close' | 'auth-in' | 'auth-out';
 
 const SHARED_NAME = 'design-canvas';
-const AUTH_LINE_NAME = 'auth-line';
 const POLL_MS = 30;
 
 const canAnimate = () => {
@@ -55,25 +54,58 @@ const setSharedName = (element: HTMLElement | null) => {
   return element;
 };
 
-const createAuthLine = () => {
-  const line = document.createElement('div');
-  line.className = 'vt-auth-line';
-  line.style.viewTransitionName = AUTH_LINE_NAME;
-  document.body.append(line);
-  return line;
+let lastPointer: { x: number; y: number } | null = null;
+
+const trackPointer = () => {
+  window.addEventListener(
+    'pointerdown',
+    (event) => {
+      lastPointer = { x: event.clientX, y: event.clientY };
+    },
+    { capture: true, passive: true },
+  );
 };
 
-const run = (kind: TransitionKind, update: () => Promise<HTMLElement[]>) => {
+const REVEAL_EASING = 'cubic-bezier(0.7, 0, 0.2, 1)';
+
+const getAuthDuration = () => {
+  const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vt-auth'));
+  return Number.isFinite(value) && value > 0 ? value : transitionConfig.authMs;
+};
+
+const getRevealCircles = () => {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const x = lastPointer?.x ?? width / 2;
+  const y = lastPointer?.y ?? height / 2;
+  const radius = Math.ceil(Math.hypot(Math.max(x, width - x), Math.max(y, height - y)));
+  return [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`];
+};
+
+const animateReveal = (isSignedIn: boolean) => {
+  const [closed, open] = getRevealCircles();
+  document.documentElement.animate(
+    { clipPath: isSignedIn ? [closed, open] : [open, closed] },
+    {
+      duration: getAuthDuration(),
+      easing: REVEAL_EASING,
+      fill: 'both',
+      pseudoElement: isSignedIn ? '::view-transition-new(root)' : '::view-transition-old(root)',
+    },
+  );
+};
+
+const run = (kind: TransitionKind, update: () => Promise<HTMLElement[]>, onReady?: () => void) => {
   const root = document.documentElement;
   const temporary: HTMLElement[] = [];
   root.dataset.transition = kind;
   const transition = document.startViewTransition(async () => {
     temporary.push(...(await update()));
   });
+  if (onReady) transition.ready.then(onReady).catch(() => undefined);
   transition.finished.finally(() => {
     temporary.forEach((element) => {
-      if (element.classList.contains('vt-auth-line')) element.remove();
-      else element.style.viewTransitionName = '';
+      element.style.viewTransitionName = '';
     });
     if (root.dataset.transition === kind) delete root.dataset.transition;
   });
@@ -116,15 +148,22 @@ const runAuthTransition = (isSignedIn: boolean, apply: () => void) => {
     apply();
     return;
   }
-  run(isSignedIn ? 'auth-in' : 'auth-out', async () => {
-    flushSync(apply);
-    await waitFor(() => findScreen(isSignedIn), transitionConfig.waitForScreenMs);
-    return [createAuthLine()];
-  });
+  const isCircle = transitionConfig.authStyle === 'circle';
+  document.documentElement.dataset.authStyle = transitionConfig.authStyle;
+  run(
+    isSignedIn ? 'auth-in' : 'auth-out',
+    async () => {
+      flushSync(apply);
+      await waitFor(() => findScreen(isSignedIn), transitionConfig.waitForScreenMs);
+      return [];
+    },
+    isCircle ? () => animateReveal(isSignedIn) : undefined,
+  );
 };
 
 const transitionUtils = {
   applyDurations,
+  trackPointer,
   runRouteTransition,
   runAuthTransition,
 };

@@ -16,6 +16,7 @@ import { transitionUtils } from './utils/transitionUtils';
 routeUtils.normalizeUrl();
 window.history.scrollRestoration = 'manual';
 transitionUtils.applyDurations();
+transitionUtils.trackPointer();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -82,31 +82,40 @@ html[data-transition='design-close']::view-transition-old(root) {
   animation: vt-fade-out calc(var(--vt-shared, 420ms) * 0.6) $vt-ease-in-out both;
 }
 
-html[data-transition^='auth']::view-transition-old(root) {
-  animation: vt-fade-out calc(var(--vt-auth, 760ms) * 0.5) $vt-ease-in-out both;
+$vt-ease-reveal: cubic-bezier(0.7, 0, 0.2, 1);
+
+html[data-transition='auth-in'][data-auth-style='circle']::view-transition-old(root) {
+  animation: vt-recede var(--vt-auth, 700ms) $vt-ease-reveal both;
 }
 
-html[data-transition^='auth']::view-transition-new(root) {
-  animation: vt-rise-in calc(var(--vt-auth, 760ms) * 0.55) calc(var(--vt-auth, 760ms) * 0.4) $vt-ease both;
+html[data-transition='auth-in'][data-auth-style='circle']::view-transition-new(root) {
+  animation: none;
 }
 
-html[data-transition='auth-in']::view-transition-new(auth-line) {
-  animation: vt-line-unmute var(--vt-auth, 760ms) $vt-ease-in-out both;
+html[data-transition='auth-out'][data-auth-style='circle']::view-transition-old(root) {
+  z-index: 2;
+  animation: none;
 }
 
-html[data-transition='auth-out']::view-transition-new(auth-line) {
-  animation: vt-line-mute var(--vt-auth, 760ms) $vt-ease-in-out both;
+html[data-transition='auth-out'][data-auth-style='circle']::view-transition-new(root) {
+  z-index: 1;
+  animation: vt-emerge var(--vt-auth, 700ms) $vt-ease-reveal both;
 }
 
-.vt-auth-line {
-  position: fixed;
-  top: 50%;
-  left: 0;
-  width: 100vw;
-  height: 4px;
-  margin-top: -2px;
-  background: $lime;
-  pointer-events: none;
+html[data-transition='auth-in'][data-auth-style='blur']::view-transition-old(root) {
+  animation: vt-blur-away-back calc(var(--vt-auth, 700ms) * 0.6) $vt-ease-in-out both;
+}
+
+html[data-transition='auth-in'][data-auth-style='blur']::view-transition-new(root) {
+  animation: vt-blur-in-front calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $vt-ease both;
+}
+
+html[data-transition='auth-out'][data-auth-style='blur']::view-transition-old(root) {
+  animation: vt-blur-away-front calc(var(--vt-auth, 700ms) * 0.6) $vt-ease-in-out both;
+}
+
+html[data-transition='auth-out'][data-auth-style='blur']::view-transition-new(root) {
+  animation: vt-blur-in-back calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $vt-ease both;
 }
 
 @keyframes vt-fade-out {
@@ -128,39 +137,51 @@ html[data-transition='auth-out']::view-transition-new(auth-line) {
   }
 }
 
-@keyframes vt-line-unmute {
-  0% {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-
-  45%,
-  55% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-
-  100% {
-    opacity: 1;
-    clip-path: inset(0 0 0 100%);
+@keyframes vt-blur-away-back {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px);
   }
 }
 
-@keyframes vt-line-mute {
-  0% {
-    opacity: 1;
-    clip-path: inset(0 0 0 100%);
+@keyframes vt-blur-away-front {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(6px);
   }
+}
 
-  45%,
-  55% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
+@keyframes vt-blur-in-front {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(6px);
   }
+}
 
-  100% {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
+@keyframes vt-blur-in-back {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px);
+  }
+}
+
+@keyframes vt-recede {
+  to {
+    opacity: 0.35;
+    transform: scale(0.94);
+    filter: blur(4px);
+  }
+}
+
+@keyframes vt-emerge {
+  from {
+    opacity: 0.35;
+    transform: scale(0.94);
+    filter: blur(4px);
   }
 }
 
