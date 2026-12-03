@@ -129,6 +129,10 @@ const sink = (screen: HTMLElement | null, options: ZoomOptions, duration: number
   return screen.animate(frames, { duration, easing: FADE_EASING, fill: 'forwards' }).finished;
 };
 
+const fadeIn = (screen: HTMLElement | null, duration: number) => {
+  screen?.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing: FADE_EASING, fill: 'backwards' });
+};
+
 const surface = (screen: HTMLElement | null, options: ZoomOptions, delay = 0) => {
   if (!screen) return;
   setScreenOrigin(screen);
@@ -192,19 +196,19 @@ const close = async (apply: () => void, restoreScroll: () => void, targets: Zoom
   }
   const base = stage.getBoundingClientRect();
   const ghost = createGhost(snapshotStage(stage), base, 0);
-  await sink(editor, { ...options, isLowEnd: true }, options.duration * 0.25).catch(() => undefined);
+  await sink(editor, { ...options, isLowEnd: true }, options.duration * 0.15).catch(() => undefined);
   apply();
   const home = targets.findScreen('home');
   if (home) home.style.opacity = '0';
   const card = await waitFor(targets.findCard, options.waitForScreenMs);
+  if (card) card.style.visibility = 'hidden';
   restoreScroll();
   if (home) home.style.opacity = '';
-  surface(home, options);
+  fadeIn(home, options.duration * 0.35);
   if (!card) {
     await fadeOutGhost(ghost);
     return;
   }
-  card.style.visibility = 'hidden';
   await fly(ghost, base, card.getBoundingClientRect(), CARD_RADIUS, options).catch(() => undefined);
   card.style.visibility = '';
   await fadeOutGhost(ghost);
