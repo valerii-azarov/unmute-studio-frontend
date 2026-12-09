@@ -1,21 +1,8 @@
 @use '../../styles/tokens' as *;
 
-$frame-inset: 12px;
-$corner-size: 18px;
 $wave-height: 72px;
 $wave-height-desktop: 104px;
 $enter-ms: 900ms;
-
-@mixin corner($vertical, $horizontal) {
-  position: absolute;
-  #{$vertical}: $frame-inset;
-  #{$horizontal}: $frame-inset;
-  width: $corner-size;
-  height: $corner-size;
-  border-#{$vertical}: 1px solid $grey-4;
-  border-#{$horizontal}: 1px solid $grey-4;
-  pointer-events: none;
-}
 
 @mixin rise($delay) {
   animation: rise $enter-ms $ease-out $delay both;
@@ -43,22 +30,6 @@ $enter-ms: 900ms;
     padding: 36px 48px 40px;
     gap: 28px;
   }
-}
-
-.topLeft {
-  @include corner(top, left);
-}
-
-.topRight {
-  @include corner(top, right);
-}
-
-.bottomLeft {
-  @include corner(bottom, left);
-}
-
-.bottomRight {
-  @include corner(bottom, right);
 }
 
 .header {

@@ -268,6 +268,7 @@ const ui = {
     note: 'Макети зберігаються у вашому акаунті, фото — лише на вашому пристрої.',
     signOut: 'Вийти',
     index: '00 — Вхід',
+    bootIndex: '00 — Старт',
     voiceOff: 'Голос вимкнено',
     voiceOn: 'Голос увімкнено',
     heroLabel: 'UNMUTE Studio',

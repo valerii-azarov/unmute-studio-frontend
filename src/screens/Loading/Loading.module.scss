@@ -8,19 +8,46 @@
   @return calc(($time) * var(--exit-scale, 1));
 }
 
-.loading,
-.loadingStatic {
+$check-share: 60;
+
+@property --percent {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@mixin hud-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-3;
+}
+
+.loading {
   position: relative;
   overflow: hidden;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 56px;
-  padding: 24px 16px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 24px;
+  padding: 28px 24px;
   background: url($grain) $ink;
   color: $paper;
+
+  @media (min-width: $bp-desktop) {
+    padding: 36px 48px 40px;
+  }
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  @include hud-caption;
+  opacity: 0;
+  animation: appear intro(0.5s) intro(0.35s) ease-out forwards;
 }
 
 .overlay {
@@ -41,12 +68,14 @@
     animation: bar-out outro(0.35s) outro(calc(var(--distance) * 0.012s)) $ease-in-out forwards;
   }
 
-  .footer {
+  .footer,
+  .meta {
     animation: footer-out outro(0.3s) ease-out forwards;
   }
 }
 
 .stage {
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -163,82 +192,74 @@
 .footer {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  gap: 16px;
+  width: 100%;
   opacity: 0;
   animation: appear intro(0.5s) intro(0.25s) ease-out forwards;
 }
 
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   animation: text-in intro(0.45s) $ease-out both;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: $eyebrow-tracking;
-  text-transform: uppercase;
-  color: $grey-3;
+  @include hud-caption;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $lime;
+  animation: blink intro(1.2s) $ease-in-out infinite;
+}
+
+.percent {
+  font-family: $font-display;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $paper;
+  counter-reset: percent var(--percent);
+  animation: count-check intro(var(--check-ms)) $ease-out forwards;
+
+  &::after {
+    content: counter(percent, decimal-leading-zero) '%';
+  }
 }
 
 .progress {
   position: relative;
   overflow: hidden;
-  width: 120px;
+  width: 100%;
   height: 1px;
   background: $line;
 }
 
 .progressBar {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
+  inset: 0;
   background: $lime;
-  animation: progress intro(1.4s) $ease-in-out infinite;
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: fill-check intro(var(--check-ms)) $ease-out forwards;
 }
 
-.loadingStatic {
-  .ring {
-    animation-delay: 0s;
+.opening {
+  .percent {
+    animation: count-opening intro(var(--opening-ms)) $ease-in-out forwards;
   }
 
-  .mic,
-  .micBody,
-  .micStand,
-  .mute,
-  .letter,
-  .footer {
-    animation: none;
-  }
-
-  .mic {
-    stroke: $paper;
-  }
-
-  .micBody,
-  .micStand {
-    stroke-dashoffset: 0;
-  }
-
-  .mute {
-    clip-path: inset(0 0 0 100%);
-  }
-
-  .letter,
-  .footer {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .studio {
-    animation: none;
-    clip-path: none;
-  }
-
-  .bar {
-    transform: scaleY(1);
-    animation: talk intro(var(--duration)) ease-in-out infinite alternate;
+  .progressBar {
+    animation: fill-opening intro(var(--opening-ms)) $ease-in-out forwards;
   }
 }
 
@@ -258,7 +279,8 @@
   .letter,
   .bar,
   .footer,
-  .progressBar {
+  .meta,
+  .dot {
     animation: none;
   }
 
@@ -272,7 +294,8 @@
   }
 
   .letter,
-  .footer {
+  .footer,
+  .meta {
     opacity: 1;
     transform: none;
     filter: none;
@@ -283,14 +306,9 @@
     clip-path: none;
   }
 
-  .bar,
-  .loadingStatic .bar {
+  .bar {
     animation: none;
     transform: scaleY(0.7);
-  }
-
-  .progressBar {
-    left: 30%;
   }
 }
 
@@ -408,12 +426,40 @@
   }
 }
 
-@keyframes progress {
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes count-check {
+  to {
+    --percent: #{$check-share};
+  }
+}
+
+@keyframes count-opening {
   from {
-    transform: translateX(-100%);
+    --percent: #{$check-share};
   }
 
   to {
-    transform: translateX(250%);
+    --percent: 100;
+  }
+}
+
+@keyframes fill-check {
+  to {
+    transform: scaleX($check-share * 0.01);
+  }
+}
+
+@keyframes fill-opening {
+  from {
+    transform: scaleX($check-share * 0.01);
+  }
+
+  to {
+    transform: scaleX(1);
   }
 }

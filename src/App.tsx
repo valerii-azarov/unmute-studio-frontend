@@ -32,7 +32,12 @@ const App = () => {
     <>
       {isRouteAllowed && <AppRoutes route={route} />}
       {splash.isVisible && (
-        <Loading text={splash.isChecking ? ui.auth.loading : ui.home.loading} isOverlay isLeaving={splash.isLeaving} />
+        <Loading
+          text={splash.isChecking ? ui.auth.loading : ui.home.loading}
+          isOpening={!splash.isChecking}
+          isOverlay
+          isLeaving={splash.isLeaving}
+        />
       )}
     </>
   );

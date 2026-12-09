@@ -1,3 +1,4 @@
+import { HudFrame } from '../../components/HudFrame/HudFrame';
 import { splashConfig } from '../../config/splashConfig';
 import { ui } from '../../content/ui';
 import { classNameUtils } from '../../utils/classNameUtils';
@@ -11,30 +12,34 @@ const LETTERS = [...ui.topbar.brand];
 
 type LoadingProps = {
   text?: string;
-  isIntroSkipped?: boolean;
+  isOpening?: boolean;
   isOverlay?: boolean;
   isLeaving?: boolean;
 };
 
-const Loading = ({
-  text = ui.auth.loading,
-  isIntroSkipped = false,
-  isOverlay = false,
-  isLeaving = false,
-}: LoadingProps) => {
+const Loading = ({ text = ui.auth.loading, isOpening = false, isOverlay = false, isLeaving = false }: LoadingProps) => {
   const className = classNameUtils.join(
-    isIntroSkipped ? styles.loadingStatic : styles.loading,
+    styles.loading,
+    isOpening && styles.opening,
     isOverlay && styles.overlay,
     isLeaving && styles.leaving,
   );
+  const timing = {
+    '--slowdown': splashConfig.animationSlowdown,
+    '--exit-scale': splashConfig.exitMs / EXIT_BASE_MS,
+    '--check-ms': `${splashConfig.checkMinMs}ms`,
+    '--opening-ms': `${splashConfig.openingMs}ms`,
+  };
 
   return (
-    <main
-      className={className}
-      style={{ '--slowdown': splashConfig.animationSlowdown, '--exit-scale': splashConfig.exitMs / EXIT_BASE_MS }}
-      aria-busy={!isLeaving}
-      aria-hidden={isLeaving}
-    >
+    <main className={className} style={timing} aria-busy={!isLeaving} aria-hidden={isLeaving}>
+      <HudFrame isDrawn />
+
+      <div className={styles.meta} aria-hidden="true">
+        <span>{ui.auth.bootIndex}</span>
+        <span>{ui.instagram}</span>
+      </div>
+
       <div className={styles.stage} aria-hidden="true">
         <div className={styles.emblem}>
           {Array.from({ length: RINGS }, (_, index) => (
@@ -68,12 +73,16 @@ const Loading = ({
       </div>
 
       <div className={styles.footer}>
-        <p key={text} className={styles.text}>
-          {text}
-        </p>
         <span className={styles.progress} aria-hidden="true">
           <span className={styles.progressBar} />
         </span>
+        <div className={styles.status}>
+          <p key={text} className={styles.text}>
+            <span className={styles.dot} aria-hidden="true" />
+            {text}
+          </p>
+          <span className={styles.percent} aria-hidden="true" />
+        </div>
       </div>
     </main>
   );

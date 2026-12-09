@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { GoogleIcon } from '../../components/GoogleIcon/GoogleIcon';
+import { HudFrame } from '../../components/HudFrame/HudFrame';
 import { MuteWord } from '../../components/MuteWord/MuteWord';
 import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
 import { Topbar } from '../../components/Topbar/Topbar';
@@ -10,7 +11,6 @@ import { useAuth } from '../../hooks/useAuth';
 import styles from './Login.module.scss';
 
 const WAVE = { barWidth: 4, gap: 8 };
-const CORNERS = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'] as const;
 
 const Login = () => {
   const { error, isConfigured, isSigningIn, signIn } = useAuth();
@@ -29,9 +29,7 @@ const Login = () => {
 
   return (
     <main className={styles.login} data-screen="login">
-      {CORNERS.map((corner) => (
-        <span key={corner} className={styles[corner]} aria-hidden="true" />
-      ))}
+      <HudFrame />
 
       <header className={styles.header}>
         <Topbar />
