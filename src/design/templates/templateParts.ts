@@ -164,6 +164,19 @@ const buildFooter = (prefix: string, format: Format, text: string) => {
   return { elements, top: lineTop - FOOTER_MARGIN };
 };
 
+const placeAbove = (element: DesignElement, bottom: number) => {
+  element.y = bottom - element.height;
+  return element.y;
+};
+
+type EyebrowAboveOptions = Pick<TextElement, 'id' | 'text' | 'x'> & {
+  bottom: number;
+};
+
+const createEyebrowAbove = ({ id, text, x, bottom }: EyebrowAboveOptions) => {
+  return createEyebrow({ id, text, x, y: bottom - EYEBROW_HEIGHT, marker: true, color: 'fg' });
+};
+
 const markTemplate = (elements: DesignElement[]) => {
   return elements.map((element) => ({ ...element, fromTemplate: true }));
 };
@@ -180,6 +193,8 @@ const templateParts = {
   createOutlineNumber,
   buildHeader,
   buildFooter,
+  placeAbove,
+  createEyebrowAbove,
   markTemplate,
 };
 

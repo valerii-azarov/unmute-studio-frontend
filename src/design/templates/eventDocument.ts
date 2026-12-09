@@ -1,27 +1,27 @@
 import { FORMATS } from '../../content/formats';
-import type { Format } from '../../content/types';
-import { eventUtils } from '../../templates/Event/utils/eventUtils';
+import type { Format, Values } from '../../content/types';
+import { eventUtils, type EventRow } from '../../templates/Event/utils/eventUtils';
 import { textLayoutUtils } from '../../utils/textLayoutUtils';
-import type { DesignDocument, DesignElement } from '../types';
+import type { Frame } from '../frameConstants';
+import type { DesignDocument, DesignElement, TextElement } from '../types';
 import { templateParts } from './templateParts';
 import type { TemplateInput } from './templateTypes';
 
-const EVENT: Record<
-  Format,
-  {
-    numberSize: number;
-    numberTop: number;
-    infoTop: number;
-    rowPadding: number;
-    valueSize: number;
-    descriptionTop: number;
-    descriptionSize: number;
-    ctaTop: number;
-    ctaPaddingY: number;
-    ctaPaddingX: number;
-    ctaSize: number;
-  }
-> = {
+type EventSizes = {
+  numberSize: number;
+  numberTop: number;
+  infoTop: number;
+  rowPadding: number;
+  valueSize: number;
+  descriptionTop: number;
+  descriptionSize: number;
+  ctaTop: number;
+  ctaPaddingY: number;
+  ctaPaddingX: number;
+  ctaSize: number;
+};
+
+const EVENT: Record<Format, EventSizes> = {
   post: {
     numberSize: 700,
     numberTop: 110,
@@ -68,175 +68,162 @@ const LABEL_STYLE = {
   uppercase: true,
 } as const;
 
-const getFirstBaseline = (element: DesignElement) => {
-  if (element.type !== 'text') return 0;
-  return textLayoutUtils.layoutText(element).lines[0]?.baseline ?? 0;
+type EventLayout = {
+  format: Format;
+  frame: Frame;
+  sizes: EventSizes;
+  contentWidth: number;
 };
 
-const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDocument => {
-  const frame = templateParts.FRAMES[format];
-  const event = EVENT[format];
-  const { width, height } = FORMATS[format];
-  const contentWidth = width - frame.side * 2;
-  const elements: DesignElement[] = [];
+type Block = {
+  elements: DesignElement[];
+  top: number;
+};
 
-  const day = eventUtils.getDay(values.date);
-  if (day) {
-    elements.push(
-      templateParts.createOutlineNumber({
-        id: 'event-number',
-        text: day,
-        fontSize: event.numberSize,
-        right: NUMBER_RIGHT,
-        top: event.numberTop,
-        format,
-      }),
-    );
-  }
+const getFirstBaseline = (element: TextElement) => textLayoutUtils.layoutText(element).lines[0]?.baseline ?? 0;
 
-  const header = templateParts.buildHeader('event', format);
-  const ctaElements: DesignElement[] = [];
-  let cursor = height - frame.bottom;
+const createLine = (id: string, y: number, { frame, contentWidth }: EventLayout) => {
+  return templateParts.createRect({ id, x: frame.side, y, width: contentWidth, height: LINE, fill: 'line' });
+};
 
-  if (values.cta.trim()) {
-    const textWidth = contentWidth - event.ctaPaddingX * 2 - ARROW_SIZE - CTA_GAP;
-    const ctaStyle = {
-      text: values.cta,
-      font: 'display',
-      fontSize: event.ctaSize,
-      fontWeight: 600,
-      lineHeight: 1.1,
-      letterSpacing: -0.03,
-    } as const;
-    const ctaText = templateParts.createText({
-      ...ctaStyle,
-      id: 'event-cta-text',
-      color: 'on-lime',
-      x: frame.side + event.ctaPaddingX,
-      y: 0,
-      width: Math.min(textLayoutUtils.measureNaturalWidth(ctaStyle), textWidth),
-    });
-    const innerHeight = Math.max(ctaText.height, ARROW_SIZE);
-    const ctaHeight = innerHeight + event.ctaPaddingY * 2;
-    const ctaTop = cursor - ctaHeight;
-    ctaText.y = ctaTop + (ctaHeight - ctaText.height) / 2;
-    ctaElements.push(
-      templateParts.createRect({
-        id: 'event-cta',
-        x: frame.side,
-        y: ctaTop,
-        width: contentWidth,
-        height: ctaHeight,
-        fill: 'lime',
-      }),
-      ctaText,
-      templateParts.createBrand({
-        id: 'event-cta-arrow',
-        brand: 'arrow',
-        color: 'on-lime',
-        x: frame.side + contentWidth - event.ctaPaddingX - ARROW_SIZE,
-        y: ctaTop + (ctaHeight - ARROW_SIZE) / 2,
-        width: ARROW_SIZE,
-        height: ARROW_SIZE,
-      }),
-    );
-    cursor = ctaTop - event.ctaTop;
-  }
+const createNumber = (day: string, { format, sizes }: EventLayout) => {
+  return templateParts.createOutlineNumber({
+    id: 'event-number',
+    text: day,
+    fontSize: sizes.numberSize,
+    right: NUMBER_RIGHT,
+    top: sizes.numberTop,
+    format,
+  });
+};
 
-  const main: DesignElement[] = [];
+const createCtaText = (text: string, { frame, sizes, contentWidth }: EventLayout) => {
+  const maxWidth = contentWidth - sizes.ctaPaddingX * 2 - ARROW_SIZE - CTA_GAP;
+  const style = {
+    text,
+    font: 'display',
+    fontSize: sizes.ctaSize,
+    fontWeight: 600,
+    lineHeight: 1.1,
+    letterSpacing: -0.03,
+  } as const;
+  return templateParts.createText({
+    ...style,
+    id: 'event-cta-text',
+    color: 'on-lime',
+    x: frame.side + sizes.ctaPaddingX,
+    y: 0,
+    width: Math.min(textLayoutUtils.measureNaturalWidth(style), maxWidth),
+  });
+};
 
-  if (values.description.trim()) {
-    const description = templateParts.createText({
-      id: 'event-description',
-      pretty: true,
-      text: values.description,
-      font: 'body',
-      fontSize: event.descriptionSize,
-      fontWeight: 500,
-      lineHeight: 1.42,
-      letterSpacing: 0,
-      color: 'fg-2',
-      x: frame.side,
-      y: 0,
-      width: DESCRIPTION_WIDTH,
-    });
-    description.y = cursor - description.height;
-    cursor = description.y - event.descriptionTop;
-    main.unshift(description);
-  }
+const buildCta = (text: string, layout: EventLayout, bottom: number): Block => {
+  const { frame, sizes, contentWidth } = layout;
+  const ctaText = createCtaText(text, layout);
+  const ctaHeight = Math.max(ctaText.height, ARROW_SIZE) + sizes.ctaPaddingY * 2;
+  const ctaTop = bottom - ctaHeight;
+  ctaText.y = ctaTop + (ctaHeight - ctaText.height) / 2;
 
-  const rows = eventUtils.getRows(values);
-  if (rows.length) {
-    const valueX = frame.side + LABEL_COLUMN + COLUMN_GAP;
-    const rowElements: DesignElement[] = [];
-    cursor -= LINE;
-    rowElements.push(
-      templateParts.createRect({
-        id: 'event-info-line-end',
-        x: frame.side,
-        y: cursor,
-        width: contentWidth,
-        height: LINE,
-        fill: 'line',
-      }),
-    );
-    [...rows].reverse().forEach((row) => {
-      const label = templateParts.createText({
-        ...LABEL_STYLE,
-        id: `event-${row.key}-label`,
-        text: row.label,
-        color: 'fg-2',
-        x: frame.side,
-        y: 0,
-        width: LABEL_COLUMN,
-      });
-      const value = templateParts.createText({
-        id: `event-${row.key}-value`,
-        text: row.value,
-        font: 'display',
-        fontSize: event.valueSize,
-        fontWeight: 600,
-        lineHeight: 1.15,
-        letterSpacing: -0.03,
-        color: 'fg',
-        x: valueX,
-        y: 0,
-        width: frame.side + contentWidth - valueX,
-      });
-      const labelBaseline = getFirstBaseline(label);
-      const valueBaseline = getFirstBaseline(value);
-      const baseline = Math.max(labelBaseline, valueBaseline);
-      const labelOffset = baseline - labelBaseline;
-      const valueOffset = baseline - valueBaseline;
-      const contentHeight = Math.max(labelOffset + label.height, valueOffset + value.height);
-      const contentTop = cursor - event.rowPadding - contentHeight;
-      label.y = contentTop + labelOffset;
-      value.y = contentTop + valueOffset;
-      const lineTop = contentTop - event.rowPadding - LINE;
-      rowElements.unshift(
-        templateParts.createRect({
-          id: `event-${row.key}-line`,
-          x: frame.side,
-          y: lineTop,
-          width: contentWidth,
-          height: LINE,
-          fill: 'line',
-        }),
-        label,
-        value,
-      );
-      cursor = lineTop;
-    });
-    main.unshift(...rowElements);
-    cursor -= event.infoTop;
-  }
+  const plate = templateParts.createRect({
+    id: 'event-cta',
+    x: frame.side,
+    y: ctaTop,
+    width: contentWidth,
+    height: ctaHeight,
+    fill: 'lime',
+  });
+  const arrow = templateParts.createBrand({
+    id: 'event-cta-arrow',
+    brand: 'arrow',
+    color: 'on-lime',
+    x: frame.side + contentWidth - sizes.ctaPaddingX - ARROW_SIZE,
+    y: ctaTop + (ctaHeight - ARROW_SIZE) / 2,
+    width: ARROW_SIZE,
+    height: ARROW_SIZE,
+  });
+  return { elements: [plate, ctaText, arrow], top: ctaTop };
+};
 
-  const title = templateParts.createText({
+const createDescription = (text: string, { frame, sizes }: EventLayout) => {
+  return templateParts.createText({
+    id: 'event-description',
+    pretty: true,
+    text,
+    font: 'body',
+    fontSize: sizes.descriptionSize,
+    fontWeight: 500,
+    lineHeight: 1.42,
+    letterSpacing: 0,
+    color: 'fg-2',
+    x: frame.side,
+    y: 0,
+    width: DESCRIPTION_WIDTH,
+  });
+};
+
+const createRowTexts = (row: EventRow, { frame, sizes, contentWidth }: EventLayout) => {
+  const valueX = frame.side + LABEL_COLUMN + COLUMN_GAP;
+  const label = templateParts.createText({
+    ...LABEL_STYLE,
+    id: `event-${row.key}-label`,
+    text: row.label,
+    color: 'fg-2',
+    x: frame.side,
+    y: 0,
+    width: LABEL_COLUMN,
+  });
+  const value = templateParts.createText({
+    id: `event-${row.key}-value`,
+    text: row.value,
+    font: 'display',
+    fontSize: sizes.valueSize,
+    fontWeight: 600,
+    lineHeight: 1.15,
+    letterSpacing: -0.03,
+    color: 'fg',
+    x: valueX,
+    y: 0,
+    width: frame.side + contentWidth - valueX,
+  });
+  return { label, value };
+};
+
+const buildRow = (row: EventRow, layout: EventLayout, bottom: number): Block => {
+  const { label, value } = createRowTexts(row, layout);
+  const labelBaseline = getFirstBaseline(label);
+  const valueBaseline = getFirstBaseline(value);
+  const baseline = Math.max(labelBaseline, valueBaseline);
+  const labelOffset = baseline - labelBaseline;
+  const valueOffset = baseline - valueBaseline;
+  const contentHeight = Math.max(labelOffset + label.height, valueOffset + value.height);
+  const contentTop = bottom - layout.sizes.rowPadding - contentHeight;
+  label.y = contentTop + labelOffset;
+  value.y = contentTop + valueOffset;
+
+  const lineTop = contentTop - layout.sizes.rowPadding - LINE;
+  return { elements: [createLine(`event-${row.key}-line`, lineTop, layout), label, value], top: lineTop };
+};
+
+const buildInfo = (rows: EventRow[], layout: EventLayout, bottom: number): Block => {
+  let cursor = bottom - LINE;
+  const elements: DesignElement[] = [createLine('event-info-line-end', cursor, layout)];
+
+  [...rows].reverse().forEach((row) => {
+    const block = buildRow(row, layout, cursor);
+    elements.unshift(...block.elements);
+    cursor = block.top;
+  });
+
+  return { elements, top: cursor };
+};
+
+const createTitle = (text: string, { format, frame, contentWidth }: EventLayout) => {
+  return templateParts.createText({
     id: 'event-title',
     balance: true,
-    text: values.title,
+    text,
     font: 'display',
-    fontSize: eventUtils.getTitleSize(values.title, format),
+    fontSize: eventUtils.getTitleSize(text, format),
     fontWeight: 800,
     lineHeight: 0.98,
     letterSpacing: -0.045,
@@ -245,25 +232,58 @@ const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDoc
     y: 0,
     width: contentWidth,
   });
-  title.y = cursor - title.height;
-  cursor = title.y;
+};
+
+const stackMain = (values: Values, layout: EventLayout, bottom: number) => {
+  const main: DesignElement[] = [];
+  const rows = eventUtils.getRows(values);
+  let cursor = bottom;
+
+  if (values.description.trim()) {
+    const description = createDescription(values.description, layout);
+    cursor = templateParts.placeAbove(description, cursor) - layout.sizes.descriptionTop;
+    main.unshift(description);
+  }
+
+  if (rows.length) {
+    const info = buildInfo(rows, layout, cursor);
+    main.unshift(...info.elements);
+    cursor = info.top - layout.sizes.infoTop;
+  }
+
+  const title = createTitle(values.title, layout);
+  cursor = templateParts.placeAbove(title, cursor);
   main.unshift(title);
 
   if (values.eyebrow.trim()) {
-    const eyebrowTop = cursor - EYEBROW_GAP - templateParts.EYEBROW_HEIGHT;
-    main.unshift(
-      templateParts.createEyebrow({
-        id: 'event-eyebrow',
-        text: values.eyebrow,
-        x: frame.side,
-        y: eyebrowTop,
-        marker: true,
-        color: 'fg',
-      }),
-    );
+    const eyebrow = templateParts.createEyebrowAbove({
+      id: 'event-eyebrow',
+      text: values.eyebrow,
+      x: layout.frame.side,
+      bottom: cursor - EYEBROW_GAP,
+    });
+    main.unshift(eyebrow);
   }
 
-  elements.push(...header.elements, ...main, ...ctaElements);
+  return main;
+};
+
+const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDocument => {
+  const frame = templateParts.FRAMES[format];
+  const { width, height } = FORMATS[format];
+  const layout: EventLayout = { format, frame, sizes: EVENT[format], contentWidth: width - frame.side * 2 };
+  const day = eventUtils.getDay(values.date);
+  const header = templateParts.buildHeader('event', format);
+  const bottom = height - frame.bottom;
+  const cta = values.cta.trim() ? buildCta(values.cta, layout, bottom) : null;
+  const main = stackMain(values, layout, cta ? cta.top - layout.sizes.ctaTop : bottom);
+
+  const elements: DesignElement[] = [
+    ...(day ? [createNumber(day, layout)] : []),
+    ...header.elements,
+    ...main,
+    ...(cta?.elements ?? []),
+  ];
 
   return { template: 'event', format, theme, background: 'bg', elements: templateParts.markTemplate(elements) };
 };

@@ -15,4 +15,4 @@ const FRAMES: Record<Format, Frame> = {
 
 const BRAND_WAVE_BARS = 14;
 
-export { FRAMES, BRAND_WAVE_BARS };
+export { FRAMES, BRAND_WAVE_BARS, type Frame };
