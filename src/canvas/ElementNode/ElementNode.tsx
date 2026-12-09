@@ -1,9 +1,8 @@
-import type Konva from 'konva';
+import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { useMemo, useRef, useState } from 'react';
 import { Group } from 'react-konva';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
-import { textLayoutUtils } from '../../utils/textLayoutUtils';
+import { useLiveTextSize } from '../../hooks/useLiveTextSize';
 import { BrandNode } from '../BrandNode/BrandNode';
 import { ImageNode } from '../ImageNode/ImageNode';
 import { RichTextNode } from '../RichTextNode/RichTextNode';
@@ -19,50 +18,21 @@ type ElementNodeProps = {
 };
 
 const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: ElementNodeProps) => {
-  const [liveWidth, setLiveWidth] = useState<number | null>(null);
-  const liveRef = useRef<{ width: number; height: number } | null>(null);
-
-  const width = liveWidth ?? element.width;
-
-  const committedLayout = useMemo(() => {
-    return element.type === 'text' ? textLayoutUtils.layoutText(element) : null;
-  }, [element]);
-
-  const layout = useMemo(() => {
-    if (element.type !== 'text') return null;
-    if (liveWidth === null) return committedLayout;
-    return textLayoutUtils.layoutText({ ...element, width: liveWidth });
-  }, [element, liveWidth, committedLayout]);
-
-  const committedHeight = committedLayout?.height ?? element.height;
-  const height = layout?.height ?? element.height;
+  const { layout, width, height, committedHeight, startResize, updateResize, finishResize } = useLiveTextSize(element);
 
   const handleDragEnd = (event: KonvaEventObject<DragEvent>) => {
     const node = event.target;
     onChange(element.id, { x: node.x() - element.width / 2, y: node.y() - committedHeight / 2 });
   };
 
-  const handleTransformStart = () => {
-    liveRef.current = { width: element.width, height: committedHeight };
-  };
-
   const handleTransform = (event: KonvaEventObject<Event>) => {
-    const node = event.currentTarget as Konva.Group;
-    const start = liveRef.current;
-    if (element.type !== 'text' || !start || !elementNodeUtils.isSideResize(node)) return;
-
-    const size = elementNodeUtils.fitTextWidth(element, start.width * node.scaleX());
-    elementNodeUtils.applyLiveTextSize(node, size, start.height);
-    liveRef.current = size;
-    setLiveWidth(size.width);
+    if (event.currentTarget instanceof Konva.Group) updateResize(event.currentTarget);
   };
 
   const handleTransformEnd = (event: KonvaEventObject<Event>) => {
-    const node = event.currentTarget as Konva.Group;
+    const node = event.currentTarget;
     const scale = elementNodeUtils.takeScale(node);
-    const start = liveRef.current ?? { width: element.width, height: committedHeight };
-    liveRef.current = null;
-    setLiveWidth(null);
+    const start = finishResize();
     const { size, patch } =
       element.type === 'text'
         ? elementNodeUtils.resizeText(element, start.width, scale)
@@ -129,7 +99,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
       onDblClick={handleDoubleTap}
       onDblTap={handleDoubleTap}
       onDragEnd={handleDragEnd}
-      onTransformStart={handleTransformStart}
+      onTransformStart={startResize}
       onTransform={handleTransform}
       onTransformEnd={handleTransformEnd}
     >
