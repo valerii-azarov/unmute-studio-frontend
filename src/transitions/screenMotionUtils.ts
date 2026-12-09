@@ -1,3 +1,4 @@
+import { animationUtils } from './animationUtils';
 import { easings } from './easings';
 
 const setOrigin = (screen: HTMLElement) => {
@@ -7,10 +8,7 @@ const setOrigin = (screen: HTMLElement) => {
 const animate = (screen: HTMLElement | null, frames: Keyframe[], timing: KeyframeAnimationOptions) => {
   if (!screen) return Promise.resolve();
   if (frames.some((frame) => frame.transform)) setOrigin(screen);
-  return screen
-    .animate(frames, { easing: easings.smooth, ...timing })
-    .finished.then(() => undefined)
-    .catch(() => undefined);
+  return animationUtils.whenSettled(screen.animate(frames, { easing: easings.smooth, ...timing }));
 };
 
 const fadeIn = (screen: HTMLElement | null, duration: number) => {
@@ -31,7 +29,7 @@ const show = (screen: HTMLElement | null) => {
 
 const reset = (screen: HTMLElement | null) => {
   if (!screen) return;
-  screen.getAnimations().forEach((animation) => animation.cancel());
+  animationUtils.cancelAnimations([screen]);
   screen.style.transformOrigin = '';
 };
 

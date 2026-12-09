@@ -1,5 +1,6 @@
 import { layoutConfig } from '../config/layoutConfig';
 import { transitionConfig } from '../config/transitionConfig';
+import { animationUtils } from './animationUtils';
 import { deviceUtils } from './deviceUtils';
 import { easings } from './easings';
 import { performanceUtils } from './performanceUtils';
@@ -15,8 +16,6 @@ const DETAILS_SHARE = 0.18;
 const DETAILS_BLUR = 'blur(8px)';
 const CONTENT_RISE = 'translateY(10px)';
 const ENTRY_SCALE = 'scale(0.96)';
-const SHOWN = { opacity: 1 };
-const HIDDEN = { opacity: 0 };
 const REST_FRAME: Keyframe = { transform: 'none' };
 
 type DialogParts = {
@@ -29,22 +28,20 @@ type DialogParts = {
 
 type Corners = number[];
 
+type Motion = {
+  duration: number;
+  isLowEnd: boolean;
+};
+
 const isDesktop = () => window.matchMedia(layoutConfig.desktopQuery).matches;
 
 const canMorph = (origin: HTMLElement | null): origin is HTMLElement => {
   return Boolean(origin?.isConnected) && origin?.getClientRects().length !== 0;
 };
 
-const fade = (element: HTMLElement, isAppearing: boolean, timing: KeyframeAnimationOptions) => {
-  return element.animate(isAppearing ? [HIDDEN, SHOWN] : [SHOWN, HIDDEN], { easing: 'linear', ...timing });
-};
-
 const getOriginFrame = (panel: HTMLElement, origin: HTMLElement): Keyframe => {
-  const from = origin.getBoundingClientRect();
-  const to = panel.getBoundingClientRect();
-  const scaleX = from.width / to.width;
-  const scaleY = from.height / to.height;
-  return { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scaleX}, ${scaleY})` };
+  const { transform } = animationUtils.getFlightTransform(animationUtils.toBox(panel), animationUtils.toBox(origin));
+  return { transform };
 };
 
 const getEntryFrame = (): Keyframe => {
@@ -141,10 +138,9 @@ const fly = (panel: HTMLElement, frames: Keyframe[], timing: KeyframeAnimationOp
   panel.style.transformOrigin = '0 0';
   panel.style.willChange = 'transform';
   const flight = panel.animate(frames, timing);
-  const release = () => {
+  animationUtils.afterAnimation(flight, () => {
     panel.style.willChange = '';
-  };
-  flight.finished.then(release, release);
+  });
   return flight;
 };
 
@@ -165,75 +161,90 @@ const lockPageScroll = ({ scrim }: DialogParts) => {
   };
 };
 
-const open = ({ scrim, panel, surface, content, origin }: DialogParts) => {
-  const duration = performanceUtils.getDuration('dialog');
-  const isLowEnd = performanceUtils.isLowEnd();
-  fade(scrim, true, { duration: duration * SCRIM_SHARE });
-  if (deviceUtils.prefersReducedMotion()) {
-    fade(panel, true, { duration: duration * SCRIM_SHARE });
-    return;
-  }
-  if (!canMorph(origin)) {
-    slideIn(panel, true, { duration, easing: easings.settle(isLowEnd) });
-    return;
-  }
+const openMorph = ({ panel, surface, content }: DialogParts, origin: HTMLElement, { duration, isLowEnd }: Motion) => {
   const { layer, details } = createOriginLayer(panel, origin);
   const flightTiming = { duration, easing: easings.spring(isLowEnd) };
   layer.animate(getRadiusFrames(panel, surface, origin, true), { ...flightTiming, fill: 'forwards' });
   const flight = fly(panel, [getOriginFrame(panel, origin), REST_FRAME], flightTiming);
   origin.style.visibility = 'hidden';
-  fade(surface, true, { duration: duration * LAYER_FADE_SHARE });
+
+  animationUtils.fade(surface, true, { duration: duration * LAYER_FADE_SHARE });
   blurDetails(details, false, { duration: duration * DETAILS_SHARE, fill: 'forwards' });
   riseContent(content, true, {
     duration: duration * CONTENT_FADE_SHARE,
     delay: duration * CONTENT_DELAY_SHARE,
     fill: 'backwards',
   });
-  const removeLayer = () => layer.remove();
-  fade(layer, false, { duration: duration * LAYER_FADE_SHARE, fill: 'forwards' }).finished.then(
-    removeLayer,
-    removeLayer,
-  );
+  const layerFade = animationUtils.fade(layer, false, { duration: duration * LAYER_FADE_SHARE, fill: 'forwards' });
+  animationUtils.afterAnimation(layerFade, () => layer.remove());
   performanceUtils.measureFrames(flight.finished);
 };
 
-const close = async ({ scrim, panel, surface, content, origin }: DialogParts) => {
-  const duration = performanceUtils.getDuration('dialog') * transitionConfig.closeSpeed;
-  const isLowEnd = performanceUtils.isLowEnd();
-  fade(scrim, false, { duration: duration * SCRIM_SHARE, fill: 'forwards' });
-  if (deviceUtils.prefersReducedMotion()) {
-    await fade(panel, false, { duration: duration * SCRIM_SHARE, fill: 'forwards' }).finished;
-    return;
-  }
-  if (!canMorph(origin)) {
-    await slideIn(panel, false, { duration, easing: easings.settle(isLowEnd), fill: 'forwards' }).finished;
-    return;
-  }
+const openFallback = ({ panel }: DialogParts, { duration, isLowEnd }: Motion) => {
+  if (deviceUtils.prefersReducedMotion()) animationUtils.fade(panel, true, { duration: duration * SCRIM_SHARE });
+  else slideIn(panel, true, { duration, easing: easings.settle(isLowEnd) });
+};
+
+const open = (parts: DialogParts) => {
+  const motion = { duration: performanceUtils.getDuration('dialog'), isLowEnd: performanceUtils.isLowEnd() };
+  const { origin } = parts;
+  animationUtils.fade(parts.scrim, true, { duration: motion.duration * SCRIM_SHARE });
+
+  if (!deviceUtils.prefersReducedMotion() && canMorph(origin)) openMorph(parts, origin, motion);
+  else openFallback(parts, motion);
+};
+
+const closeMorph = async (
+  { panel, surface, content }: DialogParts,
+  origin: HTMLElement,
+  { duration, isLowEnd }: Motion,
+) => {
   const target = getOriginFrame(panel, origin);
   const { layer, details } = createOriginLayer(panel, origin);
   const flightTiming: KeyframeAnimationOptions = { duration, easing: easings.settle(isLowEnd), fill: 'forwards' };
   layer.animate(getRadiusFrames(panel, surface, origin, false), flightTiming);
+
   const crossfade: KeyframeAnimationOptions = {
     duration: duration * LAYER_FADE_SHARE,
     delay: duration * LAYER_SWAP_SHARE,
     fill: 'both',
   };
   riseContent(content, false, { duration: duration * CONTENT_FADE_SHARE, fill: 'forwards' });
-  fade(surface, false, crossfade);
-  fade(layer, true, crossfade);
+  animationUtils.fade(surface, false, crossfade);
+  animationUtils.fade(layer, true, crossfade);
   blurDetails(details, true, {
     duration: duration * DETAILS_SHARE,
     delay: duration * (1 - DETAILS_SHARE),
     fill: 'both',
   });
+
   await fly(panel, [REST_FRAME, target], flightTiming).finished;
   origin.style.visibility = '';
 };
 
+const closeFallback = async ({ panel }: DialogParts, { duration, isLowEnd }: Motion) => {
+  if (deviceUtils.prefersReducedMotion()) {
+    await animationUtils.fade(panel, false, { duration: duration * SCRIM_SHARE, fill: 'forwards' }).finished;
+    return;
+  }
+
+  await slideIn(panel, false, { duration, easing: easings.settle(isLowEnd), fill: 'forwards' }).finished;
+};
+
+const close = async (parts: DialogParts) => {
+  const motion = {
+    duration: performanceUtils.getDuration('dialog') * transitionConfig.closeSpeed,
+    isLowEnd: performanceUtils.isLowEnd(),
+  };
+  const { origin } = parts;
+  animationUtils.fade(parts.scrim, false, { duration: motion.duration * SCRIM_SHARE, fill: 'forwards' });
+
+  if (!deviceUtils.prefersReducedMotion() && canMorph(origin)) await closeMorph(parts, origin, motion);
+  else await closeFallback(parts, motion);
+};
+
 const stop = ({ scrim, panel, surface, content, origin }: DialogParts) => {
-  [scrim, panel, surface, content].forEach((element) => {
-    element.getAnimations().forEach((animation) => animation.cancel());
-  });
+  animationUtils.cancelAnimations([scrim, panel, surface, content]);
   panel.querySelectorAll('[data-dialog-layer]').forEach((layer) => layer.remove());
   panel.style.willChange = '';
   if (origin) origin.style.visibility = '';

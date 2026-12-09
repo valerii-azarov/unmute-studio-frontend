@@ -3,18 +3,12 @@ import { transitionConfig } from '../config/transitionConfig';
 import { FORMAT_RATIOS } from '../content/formats';
 import { routeUtils } from '../routes/utils/routeUtils';
 import { asyncUtils } from '../utils/asyncUtils';
+import { animationUtils, type Box } from './animationUtils';
 import { easings } from './easings';
 import { performanceUtils } from './performanceUtils';
 import { screenMotionUtils } from './screenMotionUtils';
 import { transitionTargets } from './transitionTargets';
 import type { DesignTransition } from './types';
-
-type Box = {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-};
 
 const CARD_RADIUS = 12;
 const GHOST_SHADOW = '0 28px 70px rgba(0, 0, 0, 0.5)';
@@ -28,11 +22,6 @@ const DESKTOP_LAYOUT = { panel: 420, padding: 40, sizeLabel: 34 };
 const MOBILE_LAYOUT = { header: 68, stageTop: 4, side: 16, maxHeightShare: 0.62 };
 const MAX_SNAPSHOT_PIXEL_RATIO = 2;
 const GHOST_Z_INDEX = '1000';
-
-const toBox = (element: HTMLElement): Box => {
-  const { left, top, width, height } = element.getBoundingClientRect();
-  return { left, top, width, height };
-};
 
 const fitBox = (area: Box, ratio: number): Box => {
   const width = Math.min(area.width, area.height / ratio);
@@ -124,16 +113,12 @@ const createGhost = (content: HTMLElement, box: Box, radius: number, isLowEnd: b
 
 const showInGhost = (ghost: HTMLElement, content: HTMLElement, duration: number, delay = 0) => {
   ghost.append(fillLayer(content));
-  content.animate([{ opacity: 0 }, { opacity: 1 }], { duration, delay, easing: 'linear', fill: 'both' });
+  animationUtils.fade(content, true, { duration, delay, fill: 'both' });
 };
 
 const fly = (ghost: HTMLElement, base: Box, target: Box, radius: number, duration: number, easing: string) => {
-  const scaleX = target.width / base.width;
-  const scaleY = target.height / base.height;
-  const frame = {
-    transform: `translate(${target.left - base.left}px, ${target.top - base.top}px) scale(${scaleX}, ${scaleY})`,
-    borderRadius: `${radius / scaleX}px / ${radius / scaleY}px`,
-  };
+  const { transform, scaleX, scaleY } = animationUtils.getFlightTransform(base, target);
+  const frame = { transform, borderRadius: `${radius / scaleX}px / ${radius / scaleY}px` };
   return ghost.animate([frame], { duration, easing, fill: 'forwards' });
 };
 
@@ -144,9 +129,9 @@ const redirect = (flight: Animation, next: () => Animation) => {
 };
 
 const removeGhost = async (ghost: HTMLElement) => {
-  await ghost
-    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: GHOST_FADE_MS, fill: 'forwards' })
-    .finished.catch(() => undefined);
+  await animationUtils.whenSettled(
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GHOST_FADE_MS, fill: 'forwards' }),
+  );
   ghost.remove();
 };
 
@@ -185,19 +170,39 @@ const showHome = async (cardId: string, duration: number) => {
   return card;
 };
 
+type GhostFlight = {
+  ghost: HTMLElement;
+  base: Box;
+  estimate: Box;
+  startedAt: number;
+  duration: number;
+  easing: string;
+};
+
+const retargetIfNeeded = (flight: Animation, target: Box, plan: GhostFlight) => {
+  if (isSameBox(target, plan.estimate)) return flight;
+
+  const elapsed = performance.now() - plan.startedAt;
+  const remaining = Math.max(plan.duration * RETARGET_MIN_SHARE, plan.duration - elapsed);
+  return redirect(flight, () => fly(plan.ghost, plan.base, target, 0, remaining, plan.easing));
+};
+
 const open = async ({ cardId, duration, isLowEnd, apply, prepare }: DesignTransition) => {
   const card = transitionTargets.findCard(cardId);
-  if (!card) {
-    switchScreen(apply);
-    return;
-  }
+  if (!card) return switchScreen(apply);
+
   const startedAt = performance.now();
-  const easing = easings.spring(isLowEnd);
-  const base = toBox(card);
-  const estimate = estimateStage(getFormatRatio(card));
-  const ghost = createGhost(cloneCard(card), base, CARD_RADIUS, isLowEnd);
+  const base = animationUtils.toBox(card);
+  const plan: GhostFlight = {
+    ghost: createGhost(cloneCard(card), base, CARD_RADIUS, isLowEnd),
+    base,
+    estimate: estimateStage(getFormatRatio(card)),
+    startedAt,
+    duration,
+    easing: easings.spring(isLowEnd),
+  };
   card.style.visibility = 'hidden';
-  let flight = fly(ghost, base, estimate, 0, duration, easing);
+  let flight = fly(plan.ghost, base, plan.estimate, 0, duration, plan.easing);
   performanceUtils.measureFrames(flight.finished);
 
   await Promise.all([
@@ -208,25 +213,19 @@ const open = async ({ cardId, duration, isLowEnd, apply, prepare }: DesignTransi
   const stage = await showEditor(duration);
 
   if (stage) {
-    const real = toBox(stage);
-    if (!isSameBox(real, estimate)) {
-      const remaining = Math.max(duration * RETARGET_MIN_SHARE, duration - (performance.now() - startedAt));
-      flight = redirect(flight, () => fly(ghost, base, real, 0, remaining, easing));
-    }
-    showInGhost(ghost, snapshotStage(stage), duration * OPEN_SHARES.snapshotFadeIn);
+    flight = retargetIfNeeded(flight, animationUtils.toBox(stage), plan);
+    showInGhost(plan.ghost, snapshotStage(stage), duration * OPEN_SHARES.snapshotFadeIn);
   }
-  await flight.finished.catch(() => undefined);
-  await removeGhost(ghost);
+  await animationUtils.whenSettled(flight);
+  await removeGhost(plan.ghost);
 };
 
 const close = async ({ cardId, duration: openDuration, isLowEnd, apply }: DesignTransition) => {
   const stage = transitionTargets.findStage();
-  if (!stage) {
-    switchScreen(apply);
-    return;
-  }
+  if (!stage) return switchScreen(apply);
+
   const duration = openDuration * transitionConfig.closeSpeed;
-  const base = toBox(stage);
+  const base = animationUtils.toBox(stage);
   const ghost = createGhost(snapshotStage(stage), base, 0, isLowEnd);
   await screenMotionUtils.fadeOut(transitionTargets.findScreen('design'), duration * CLOSE_SHARES.editorFadeOut);
   apply();
@@ -237,9 +236,9 @@ const close = async ({ cardId, duration: openDuration, isLowEnd, apply }: Design
   }
 
   showInGhost(ghost, cloneCard(card), duration * CLOSE_SHARES.cardFadeIn, duration * CLOSE_SHARES.cardFadeDelay);
-  const flight = fly(ghost, base, toBox(card), CARD_RADIUS, duration, easings.settle(isLowEnd));
+  const flight = fly(ghost, base, animationUtils.toBox(card), CARD_RADIUS, duration, easings.settle(isLowEnd));
   performanceUtils.measureFrames(flight.finished);
-  await flight.finished.catch(() => undefined);
+  await animationUtils.whenSettled(flight);
   card.style.visibility = '';
   ghost.remove();
 };
