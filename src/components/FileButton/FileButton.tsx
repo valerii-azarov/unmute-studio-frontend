@@ -1,20 +1,27 @@
 import { useId, type ChangeEvent, type ReactNode } from 'react';
 import { classNameUtils } from '../../utils/classNameUtils';
+import { imageFileUtils, type LoadedImage } from '../../utils/imageFileUtils';
 import styles from './FileButton.module.scss';
 
 type FileButtonProps = {
   className?: string;
   children: ReactNode;
-  onFile: (file: File) => void;
+  onImage: (image: LoadedImage) => void;
 };
 
-const FileButton = ({ className, children, onFile }: FileButtonProps) => {
+const FileButton = ({ className, children, onImage }: FileButtonProps) => {
   const id = useId();
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) onFile(file);
     event.target.value = '';
+    if (!file) return;
+
+    try {
+      onImage(await imageFileUtils.readImage(file));
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (

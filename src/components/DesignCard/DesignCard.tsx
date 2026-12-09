@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ui } from '../../content/ui';
 import type { DesignSummary } from '../../design/types';
+import { useClickOutside } from '../../hooks/useClickOutside';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { numberUtils } from '../../utils/numberUtils';
 import { designCardUtils } from './utils/designCardUtils';
 import styles from './DesignCard.module.scss';
@@ -19,23 +21,9 @@ const DesignCard = ({ design, isBusy, enterIndex, onOpen, onRename, onDuplicate,
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      const isInside = event.target instanceof Node && menuRef.current?.contains(event.target);
-      if (!isInside) setIsMenuOpen(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMenuOpen(false);
-    };
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isMenuOpen]);
+  const closeMenu = () => setIsMenuOpen(false);
+  useClickOutside(menuRef, closeMenu, isMenuOpen);
+  useEscapeKey(closeMenu, isMenuOpen);
 
   const runAction = (action: (item: DesignSummary) => void) => {
     setIsMenuOpen(false);

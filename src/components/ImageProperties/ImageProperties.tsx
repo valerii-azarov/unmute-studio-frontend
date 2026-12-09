@@ -4,7 +4,7 @@ import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useDesign } from '../../hooks/useDesign';
-import { imageFileUtils } from '../../utils/imageFileUtils';
+import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import { RangeField } from '../RangeField/RangeField';
 import { Segmented } from '../Segmented/Segmented';
@@ -23,19 +23,13 @@ type ImagePropertiesProps = {
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const { endCoalesce } = useDesign();
   const isMissing = photoRefUtils.isPhotoRef(element.src);
-  const handleReplace = async (file: File) => {
-    try {
-      const image = await imageFileUtils.readImage(file);
-      onChange({ src: image.url });
-    } catch (error) {
-      console.error(error);
-    }
-  };
+
+  const handleImage = (image: LoadedImage) => onChange({ src: image.url });
 
   return (
     <>
       {isMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
-      <FileButton className={isMissing ? styles.upload : styles.replace} onFile={handleReplace}>
+      <FileButton className={isMissing ? styles.upload : styles.replace} onImage={handleImage}>
         {isMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
       </FileButton>
       <Segmented

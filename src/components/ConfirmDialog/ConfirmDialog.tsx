@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import styles from './ConfirmDialog.module.scss';
 
 type ConfirmDialogProps = {
@@ -15,16 +16,11 @@ const ConfirmDialog = ({ title, text, confirmLabel, cancelLabel, onConfirm, onCa
   const textId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
 
+  useEscapeKey(onCancel);
+
   useEffect(() => {
     cancelRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCancel();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onCancel]);
+  }, []);
 
   return (
     <div className={styles.backdrop} onClick={onCancel}>

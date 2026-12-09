@@ -123,4 +123,4 @@ const useDesigns = () => {
   return { status, designs, refresh, open, prefetch, create, rename, duplicate, remove };
 };
 
-export { useDesigns };
+export { useDesigns, type CreateOptions };

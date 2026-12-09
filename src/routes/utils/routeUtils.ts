@@ -1,3 +1,4 @@
+import { storageUtils } from '../../utils/storageUtils';
 import { HOME_ROUTE, LOGIN_ROUTE, ROUTES, type Route, type RouteName } from '../routes';
 
 type RouteState = {
@@ -92,23 +93,15 @@ const sendToLogin = () => {
   const route = getRoute();
   if (ROUTES[route.name].access === 'guest') return;
 
-  try {
-    sessionStorage.setItem(RETURN_KEY, toPath(route));
-  } catch (error) {
-    console.error(error);
-  }
+  storageUtils.writeItem(sessionStorage, RETURN_KEY, toPath(route));
   replace(LOGIN_ROUTE);
 };
 
 const leaveLogin = () => {
-  let target = HOME_ROUTE;
-  try {
-    const saved = sessionStorage.getItem(RETURN_KEY);
-    sessionStorage.removeItem(RETURN_KEY);
-    if (saved) target = parsePath(saved);
-  } catch (error) {
-    console.error(error);
-  }
+  const saved = storageUtils.readItem(sessionStorage, RETURN_KEY);
+  storageUtils.removeItem(sessionStorage, RETURN_KEY);
+
+  const target = saved ? parsePath(saved) : HOME_ROUTE;
   replace(ROUTES[target.name].access === 'guest' ? HOME_ROUTE : target);
 };
 

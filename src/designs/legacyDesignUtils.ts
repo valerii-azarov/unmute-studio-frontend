@@ -1,5 +1,6 @@
 import type { Format, TemplateId } from '../content/types';
 import type { DesignDocument, DesignElement } from '../design/types';
+import { storageUtils } from '../utils/storageUtils';
 import { imageDatabaseUtils } from './imageDatabaseUtils';
 
 const STORAGE_PREFIX = 'unmute-studio:free:';
@@ -38,9 +39,10 @@ const restoreElement = async (element: DesignElement): Promise<DesignElement> =>
 };
 
 const load = async (template: TemplateId, format: Format): Promise<DesignDocument | null> => {
+  const parsed = storageUtils.readJson(localStorage, getKey(template, format));
+  if (!isLegacyDesign(parsed, template, format)) return null;
+
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(getKey(template, format)) ?? 'null');
-    if (!isLegacyDesign(parsed, template, format)) return null;
     const elements = await Promise.all(parsed.document.elements.map(restoreElement));
     return { ...parsed.document, template, elements };
   } catch {

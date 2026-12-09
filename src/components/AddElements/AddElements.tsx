@@ -2,7 +2,7 @@ import { ui } from '../../content/ui';
 import { elementFactory, type ShapePreset, type TextPreset } from '../../design/elementFactory';
 import type { BrandKind } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
-import { imageFileUtils } from '../../utils/imageFileUtils';
+import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import styles from './AddElements.module.scss';
 
@@ -19,13 +19,8 @@ const AddElements = () => {
     addElement(element, { index });
   };
 
-  const handlePhotoFile = async (file: File) => {
-    try {
-      const image = await imageFileUtils.readImage(file);
-      add(elementFactory.createImage(image.url, image.width, image.height, document));
-    } catch (error) {
-      console.error(error);
-    }
+  const handleImage = (image: LoadedImage) => {
+    add(elementFactory.createImage(image.url, image.width, image.height, document));
   };
 
   return (
@@ -53,7 +48,7 @@ const AddElements = () => {
       <div className={styles.block}>
         <span className={styles.label}>{labels.media}</span>
         <div className={styles.grid}>
-          <FileButton className={styles.button} onFile={handlePhotoFile}>
+          <FileButton className={styles.button} onImage={handleImage}>
             {labels.photo}
           </FileButton>
           {SHAPE_PRESETS.map((preset) => {

@@ -1,4 +1,5 @@
 import type { DesignDocument } from '../design/types';
+import { storageUtils } from '../utils/storageUtils';
 import { photoRefUtils } from './photoRefUtils';
 
 const KEY_PREFIX = 'unmute-studio:';
@@ -34,12 +35,8 @@ const isCachedDesign = (value: unknown): value is CachedDesign => {
 };
 
 const read = (uid: string, id: string) => {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(getKey(uid, id)) ?? 'null');
-    return isCachedDesign(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
+  const parsed = storageUtils.readJson(localStorage, getKey(uid, id));
+  return isCachedDesign(parsed) ? parsed : null;
 };
 
 const write = (uid: string, id: string, { title, isDirty, remoteRevision, document }: CacheInput) => {
@@ -64,13 +61,7 @@ const markSynced = (uid: string, id: string, remoteRevision: string) => {
   if (cached) localStorage.setItem(getKey(uid, id), JSON.stringify({ ...cached, isDirty: false, remoteRevision }));
 };
 
-const remove = (uid: string, id: string) => {
-  try {
-    localStorage.removeItem(getKey(uid, id));
-  } catch {
-    return;
-  }
-};
+const remove = (uid: string, id: string) => storageUtils.removeItem(localStorage, getKey(uid, id));
 
 const list = (uid: string) => {
   const prefix = getPrefix(uid);

@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import type { Format, TemplateId } from '../content/types';
+import type { TemplateId } from '../content/types';
 import { ui } from '../content/ui';
 import type { DesignSummary } from '../design/types';
 import { designCloudUtils } from '../designs/designCloudUtils';
 import { routeUtils } from '../routes/utils/routeUtils';
-import type { useDesigns } from './useDesigns';
+import type { CreateOptions, useDesigns } from './useDesigns';
 
 type DesignLibrary = ReturnType<typeof useDesigns>;
 
@@ -60,7 +60,7 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
     }
   };
 
-  const createDesign = (options: { template: TemplateId; format: Format }) => {
+  const createDesign = (options: CreateOptions) => {
     return runInDialog(async () => {
       const created = await create(options);
       setDialog(null);
@@ -77,6 +77,16 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
     });
   };
 
+  const openCreate = (template?: TemplateId, origin?: HTMLElement | null) => {
+    setDialog({ kind: 'create', template, origin });
+  };
+
+  const startRename = (design: DesignSummary) => setDialog({ kind: 'rename', design });
+
+  const startRemove = (design: DesignSummary) => setDialog({ kind: 'remove', design });
+
+  const duplicateDesign = (design: DesignSummary) => runOnCard(design, duplicate);
+
   const confirmRemove = () => {
     if (dialog?.kind !== 'remove') return;
     setDialog(null);
@@ -90,10 +100,10 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
     busyId,
     actionError,
     openDesign,
-    openCreate: (template?: TemplateId, origin?: HTMLElement | null) => setDialog({ kind: 'create', template, origin }),
-    startRename: (design: DesignSummary) => setDialog({ kind: 'rename', design }),
-    startRemove: (design: DesignSummary) => setDialog({ kind: 'remove', design }),
-    duplicateDesign: (design: DesignSummary) => runOnCard(design, duplicate),
+    openCreate,
+    startRename,
+    startRemove,
+    duplicateDesign,
     createDesign,
     saveTitle,
     confirmRemove,

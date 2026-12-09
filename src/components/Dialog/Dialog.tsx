@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { DialogContext } from '../../context/dialogContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { dialogMotionUtils } from '../../transitions/dialogMotionUtils';
 import styles from './Dialog.module.scss';
 
@@ -47,15 +48,7 @@ const Dialog = ({ title, origin = null, children, onClose }: DialogProps) => {
     onClose();
   }, [getParts, onClose]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [close]);
+  useEscapeKey(close);
 
   return (
     <div className={styles.layer}>

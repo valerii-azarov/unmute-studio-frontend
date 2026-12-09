@@ -1,22 +1,14 @@
-import { useEffect } from 'react';
 import { domUtils } from '../utils/domUtils';
+import { useWindowKeyDown } from './useWindowKeyDown';
 
 const useDeleteShortcut = (isEnabled: boolean, onDelete: () => void) => {
-  useEffect(() => {
-    if (!isEnabled) return;
+  useWindowKeyDown((event) => {
+    if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+    if (domUtils.isEditableTarget(event.target)) return;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Delete' && event.key !== 'Backspace') return;
-      if (domUtils.isEditableTarget(event.target)) return;
-      event.preventDefault();
-      onDelete();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isEnabled, onDelete]);
+    event.preventDefault();
+    onDelete();
+  }, isEnabled);
 };
 
 export { useDeleteShortcut };

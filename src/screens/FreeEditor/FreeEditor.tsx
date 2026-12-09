@@ -12,12 +12,12 @@ import { useAuth } from '../../hooks/useAuth';
 import { useAutosave } from '../../hooks/useAutosave';
 import { useDeleteShortcut } from '../../hooks/useDeleteShortcut';
 import { useDesign } from '../../hooks/useDesign';
+import { useDownload } from '../../hooks/useDownload';
 import { useEditorHost } from '../../hooks/useEditorHost';
 import { useFontsReady } from '../../hooks/useFontsReady';
 import { useHistoryShortcuts } from '../../hooks/useHistoryShortcuts';
 import { useMobileSheet } from '../../hooks/useMobileSheet';
 import { useOpenedDesign } from '../../hooks/useOpenedDesign';
-import { useStageDownload } from '../../hooks/useStageDownload';
 import { useTemplateActions } from '../../hooks/useTemplateActions';
 import { stageExportUtils } from '../../utils/stageExportUtils';
 import styles from './FreeEditor.module.scss';
@@ -102,8 +102,16 @@ const FreeEditorContent = ({
   const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
   const actions = useTemplateActions({ document, sessionRef, load, flush: autosave.flush });
   const sheet = useMobileSheet(hasSelection);
-  const exporter = useStageDownload(stageRef, document, () => select(null));
+  const exporter = useDownload(document);
   useEditorHost({ status: autosave.status, leave: autosave.flushBeforeLeave, onSaveStatusChange, onLeaveReady });
+
+  const handleDownload = () => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    select(null);
+    exporter.download((options) => stageExportUtils.exportStagePng(stage, options));
+  };
 
   const removeSelected = useCallback(() => {
     if (selectedId) removeElement(selectedId);
@@ -143,7 +151,7 @@ const FreeEditorContent = ({
       </aside>
 
       <div ref={sheet.actionsRef} className={classNames.actions}>
-        <DownloadBar hasError={exporter.hasError} isExporting={exporter.isExporting} onDownload={exporter.download} />
+        <DownloadBar hasError={exporter.hasError} isExporting={exporter.isExporting} onDownload={handleDownload} />
       </div>
 
       {isRestartOpen && (

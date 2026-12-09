@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { selectUtils } from './utils/selectUtils';
 import styles from './Select.module.scss';
 
@@ -28,20 +29,7 @@ const Select = <T extends string>({ label, value, options, onChange }: SelectPro
   const [active, setActive] = useState(selectedIndex);
   const selected = options[selectedIndex];
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      const isInside = event.target instanceof Node && rootRef.current?.contains(event.target);
-      if (!isInside) setIsOpen(false);
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [isOpen]);
+  useClickOutside(rootRef, () => setIsOpen(false), isOpen);
 
   const open = () => {
     setActive(selectedIndex);

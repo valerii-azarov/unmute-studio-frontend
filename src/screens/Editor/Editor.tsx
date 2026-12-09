@@ -4,10 +4,10 @@ import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { EditorPanel } from '../../components/EditorPanel/EditorPanel';
 import { Preview } from '../../components/Preview/Preview';
-import { FORMATS } from '../../content/formats';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateId, TemplateViewProps, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
+import { useDownload } from '../../hooks/useDownload';
 import { useOverflowCheck } from '../../hooks/useOverflowCheck';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import { Cover } from '../../templates/Cover/Cover';
@@ -32,14 +32,12 @@ const Editor = () => {
   const [theme, setTheme] = useState<Theme>('dark');
   const [valuesById, setValuesById] = useState(INITIAL_VALUES);
   const [photo, setPhoto] = useState<Photo | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
-  const [hasError, setHasError] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const hasOverflow = useOverflowCheck(canvasRef);
 
   const template = TEMPLATES.find((item) => item.id === templateId) ?? TEMPLATES[0];
   const values = valuesById[template.id];
-  const size = FORMATS[format];
+  const exporter = useDownload({ template: template.id, format });
 
   const setValue = (key: string, value: string) => {
     setValuesById((previous) => ({ ...previous, [template.id]: { ...previous[template.id], [key]: value } }));
@@ -49,22 +47,9 @@ const Editor = () => {
     setValuesById((previous) => ({ ...previous, [template.id]: { ...template.defaults } }));
   };
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     const node = canvasRef.current;
-    if (!node || isExporting) return;
-
-    setIsExporting(true);
-    setHasError(false);
-    try {
-      const date = new Date().toISOString().slice(0, 10);
-      const filename = `${ui.filePrefix}-${template.id}-${format}-${date}.png`;
-      await exportUtils.exportPng(node, { width: size.width, height: size.height, filename });
-    } catch (error) {
-      console.error(error);
-      setHasError(true);
-    } finally {
-      setIsExporting(false);
-    }
+    if (node) exporter.download((options) => exportUtils.exportPng(node, options));
   };
 
   return (
@@ -101,8 +86,8 @@ const Editor = () => {
       <div className={styles.actions}>
         <DownloadBar
           hasOverflow={hasOverflow}
-          hasError={hasError}
-          isExporting={isExporting}
+          hasError={exporter.hasError}
+          isExporting={exporter.isExporting}
           onDownload={handleDownload}
         />
       </div>

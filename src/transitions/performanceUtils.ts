@@ -1,4 +1,5 @@
 import { transitionConfig } from '../config/transitionConfig';
+import { storageUtils } from '../utils/storageUtils';
 
 const LOW_END_CORES = 2;
 const LOW_END_MEMORY_GB = 4;
@@ -21,29 +22,13 @@ const DURATIONS: Record<DurationName, number> = {
   dialog: transitionConfig.dialogMs,
 };
 
-const readStorage = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-const writeStorage = (key: string, value: string) => {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    return;
-  }
-};
-
 const detectLowEnd = () => {
   if (transitionConfig.lowEndMode !== 'auto') return transitionConfig.lowEndMode === 'on';
 
   const cores = navigator.hardwareConcurrency ?? LOW_END_CORES + 1;
   const memory = (navigator as NavigatorWithMemory).deviceMemory;
   const isWeakHardware = cores <= LOW_END_CORES || (memory !== undefined && memory <= LOW_END_MEMORY_GB);
-  return readStorage(SLOW_DEVICE_KEY) === 'true' || isWeakHardware;
+  return storageUtils.readItem(localStorage, SLOW_DEVICE_KEY) === 'true' || isWeakHardware;
 };
 
 const isLowEnd = () => document.documentElement.dataset.lowEnd === 'true';
@@ -64,11 +49,11 @@ const getDuration = (name: DurationName) => {
 };
 
 const recordRunResult = (isSlow: boolean) => {
-  const slowRunsInRow = isSlow ? Number(readStorage(SLOW_STRIKES_KEY) ?? 0) + 1 : 0;
-  writeStorage(SLOW_STRIKES_KEY, String(slowRunsInRow));
+  const slowRunsInRow = isSlow ? Number(storageUtils.readItem(localStorage, SLOW_STRIKES_KEY) ?? 0) + 1 : 0;
+  storageUtils.writeItem(localStorage, SLOW_STRIKES_KEY, String(slowRunsInRow));
   if (slowRunsInRow < SLOW_RUNS_TO_MARK) return;
 
-  writeStorage(SLOW_DEVICE_KEY, 'true');
+  storageUtils.writeItem(localStorage, SLOW_DEVICE_KEY, 'true');
   applyDurations();
 };
 
