@@ -3,7 +3,8 @@ import { deviceUtils } from './deviceUtils';
 import { easings } from './easings';
 import { performanceUtils } from './performanceUtils';
 
-const ORIGIN_RADIUS = 16;
+const RADIUS_STEPS = 16;
+const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
 const CLOSE_SPEED = 0.8;
 const SCRIM_SHARE = 0.6;
 const LAYER_FADE_SHARE = 0.35;
@@ -25,6 +26,8 @@ type DialogParts = {
   origin: HTMLElement | null;
 };
 
+type Corners = number[];
+
 const isDesktop = () => window.matchMedia(`(min-width: ${layoutConfig.desktopMinWidth}px)`).matches;
 
 const canMorph = (origin: HTMLElement | null): origin is HTMLElement => {
@@ -45,6 +48,38 @@ const getOriginFrame = (panel: HTMLElement, origin: HTMLElement): Keyframe => {
 
 const getEntryFrame = (): Keyframe => {
   return isDesktop() ? { opacity: 0, transform: 'scale(0.96)' } : { transform: 'translateY(100%)' };
+};
+
+const readCorners = (element: HTMLElement, limit: number): Corners => {
+  const style = getComputedStyle(element);
+  return CORNERS.map((corner) => Math.min(parseFloat(style.getPropertyValue(`border-${corner}-radius`)) || 0, limit));
+};
+
+const lerp = (from: number, to: number, progress: number) => from + (to - from) * progress;
+
+const getRadiusFrames = (panel: HTMLElement, surface: HTMLElement, origin: HTMLElement, isOpening: boolean) => {
+  const from = origin.getBoundingClientRect();
+  const to = panel.getBoundingClientRect();
+  const scaleX = to.width / from.width;
+  const scaleY = to.height / from.height;
+  const originCorners = readCorners(origin, Math.min(from.width, from.height) / 2);
+  const surfaceCorners = readCorners(surface, Math.min(to.width, to.height) / 2);
+  const frames: Keyframe[] = [];
+  for (let step = 0; step <= RADIUS_STEPS; step += 1) {
+    const progress = step / RADIUS_STEPS;
+    const layerScaleX = lerp(1, scaleX, progress);
+    const layerScaleY = lerp(1, scaleY, progress);
+    const radii = originCorners.map((originRadius, index) => {
+      const surfaceRadius = surfaceCorners[index];
+      const radiusX = lerp(originRadius, (surfaceRadius * layerScaleX) / scaleX, progress) / layerScaleX;
+      const radiusY = lerp(originRadius, (surfaceRadius * layerScaleY) / scaleY, progress) / layerScaleY;
+      return [radiusX, radiusY];
+    });
+    const horizontal = radii.map(([radiusX]) => `${radiusX}px`).join(' ');
+    const vertical = radii.map(([, radiusY]) => `${radiusY}px`).join(' ');
+    frames.push({ offset: isOpening ? progress : 1 - progress, borderRadius: `${horizontal} / ${vertical}` });
+  }
+  return isOpening ? frames : frames.reverse();
 };
 
 const wrapDetails = (layer: HTMLElement, origin: HTMLElement) => {
@@ -92,7 +127,6 @@ const createOriginLayer = (panel: HTMLElement, origin: HTMLElement) => {
     margin: '0',
     overflow: 'hidden',
     border: '0',
-    borderRadius: `${ORIGIN_RADIUS}px`,
     transform: `scale(${to.width / from.width}, ${to.height / from.height})`,
     transformOrigin: '0 0',
     pointerEvents: 'none',
@@ -143,10 +177,9 @@ const open = ({ scrim, panel, surface, content, origin }: DialogParts) => {
     return;
   }
   const { layer, details } = createOriginLayer(panel, origin);
-  const flight = fly(panel, [getOriginFrame(panel, origin), REST_FRAME], {
-    duration,
-    easing: easings.spring(isLowEnd),
-  });
+  const flightTiming = { duration, easing: easings.spring(isLowEnd) };
+  layer.animate(getRadiusFrames(panel, surface, origin, true), { ...flightTiming, fill: 'forwards' });
+  const flight = fly(panel, [getOriginFrame(panel, origin), REST_FRAME], flightTiming);
   origin.style.visibility = 'hidden';
   fade(surface, true, { duration: duration * LAYER_FADE_SHARE });
   blurDetails(details, false, { duration: duration * DETAILS_SHARE, fill: 'forwards' });
@@ -177,6 +210,8 @@ const close = async ({ scrim, panel, surface, content, origin }: DialogParts) =>
   }
   const target = getOriginFrame(panel, origin);
   const { layer, details } = createOriginLayer(panel, origin);
+  const flightTiming: KeyframeAnimationOptions = { duration, easing: easings.settle(isLowEnd), fill: 'forwards' };
+  layer.animate(getRadiusFrames(panel, surface, origin, false), flightTiming);
   const crossfade: KeyframeAnimationOptions = {
     duration: duration * LAYER_FADE_SHARE,
     delay: duration * LAYER_SWAP_SHARE,
@@ -190,7 +225,7 @@ const close = async ({ scrim, panel, surface, content, origin }: DialogParts) =>
     delay: duration * (1 - DETAILS_SHARE),
     fill: 'both',
   });
-  await fly(panel, [REST_FRAME, target], { duration, easing: easings.settle(isLowEnd), fill: 'forwards' }).finished;
+  await fly(panel, [REST_FRAME, target], flightTiming).finished;
   origin.style.visibility = '';
 };
 
