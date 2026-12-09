@@ -27,6 +27,8 @@ const OPEN_SHARES = { homeRecede: 0.55, editorFadeIn: 0.4, snapshotFadeIn: 0.25 
 const CLOSE_SHARES = { editorFadeOut: 0.2, homeFadeIn: 0.45, cardFadeIn: 0.35, cardFadeDelay: 0.55 };
 const DESKTOP_LAYOUT = { panel: 420, padding: 40, sizeLabel: 34 };
 const MOBILE_LAYOUT = { header: 68, stageTop: 4, side: 16, maxHeightShare: 0.62 };
+const MAX_SNAPSHOT_PIXEL_RATIO = 2;
+const GHOST_Z_INDEX = '1000';
 
 const toBox = (element: HTMLElement): Box => {
   const { left, top, width, height } = element.getBoundingClientRect();
@@ -87,7 +89,7 @@ const cloneCard = (card: HTMLElement) => {
 
 const snapshotStage = (stage: HTMLElement) => {
   const { width, height } = stage.getBoundingClientRect();
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, MAX_SNAPSHOT_PIXEL_RATIO);
   const output = document.createElement('canvas');
   output.width = Math.max(1, Math.round(width * ratio));
   output.height = Math.max(1, Math.round(height * ratio));
@@ -112,7 +114,7 @@ const createGhost = (content: HTMLElement, box: Box, radius: number, isLowEnd: b
     transformOrigin: '0 0',
     willChange: 'transform',
     pointerEvents: 'none',
-    zIndex: '1000',
+    zIndex: GHOST_Z_INDEX,
   });
   ghost.append(fillLayer(content));
   document.body.append(ghost);

@@ -9,7 +9,7 @@ import { designPhotoUtils } from './designPhotoUtils';
 import { legacyDesignUtils } from './legacyDesignUtils';
 import { photoRefUtils } from './photoRefUtils';
 
-const REMOTE_TIMEOUT = 5000;
+const REMOTE_TIMEOUT_MS = 5000;
 const TITLE_MAX_LENGTH = 80;
 
 type DesignList = {
@@ -72,7 +72,7 @@ const mergeWithCache = (uid: string, remote: DesignSummary[], cachedList: Cached
 const list = async (uid: string): Promise<DesignList> => {
   const cachedList = designCacheUtils.list(uid);
   try {
-    const remote = await asyncUtils.withTimeout(designCloudUtils.listDesigns(uid), REMOTE_TIMEOUT);
+    const remote = await asyncUtils.withTimeout(designCloudUtils.listDesigns(uid), REMOTE_TIMEOUT_MS);
     return { designs: mergeWithCache(uid, remote, cachedList), isOffline: false };
   } catch (error) {
     console.error(error);
@@ -91,7 +91,7 @@ const create = async (uid: string, document: DesignDocument, title?: string) => 
   try {
     await asyncUtils.withTimeout(
       designCloudUtils.createDesign(uid, id, { title: name, document: stored, preview: null, revision }),
-      REMOTE_TIMEOUT,
+      REMOTE_TIMEOUT_MS,
     );
     designCacheUtils.markSynced(uid, id, revision);
     return summary;

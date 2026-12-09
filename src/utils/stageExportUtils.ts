@@ -28,7 +28,7 @@ const canvasToBlob = (canvas: HTMLCanvasElement) => {
 };
 
 const PREVIEW_WIDTH = 300;
-const PREVIEW_MAX_LENGTH = 50 * 1024;
+const PREVIEW_MAX_CHARS = 50 * 1024;
 const PREVIEW_QUALITIES = [0.7, 0.5, 0.35];
 
 const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: (exportStage: Konva.Stage) => T) => {
@@ -67,7 +67,7 @@ const renderPreview = (stage: Konva.Stage, size: Size) => {
         mimeType: 'image/jpeg',
         quality,
       });
-      if (url.startsWith('data:image/jpeg') && url.length <= PREVIEW_MAX_LENGTH) return url;
+      if (url.startsWith('data:image/jpeg') && url.length <= PREVIEW_MAX_CHARS) return url;
     }
     return null;
   });
@@ -79,7 +79,6 @@ const exportStagePng = async (stage: Konva.Stage, { width, height, filename }: E
 };
 
 const stageExportUtils = {
-  renderStagePng,
   renderPreview,
   exportStagePng,
 };

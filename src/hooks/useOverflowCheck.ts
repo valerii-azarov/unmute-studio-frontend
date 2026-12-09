@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 
-const X_TOLERANCE = 8;
-const Y_TOLERANCE = 2;
+const X_TOLERANCE_PX = 8;
+const Y_TOLERANCE_PX = 2;
 
 const useOverflowCheck = (rootRef: RefObject<HTMLElement | null>) => {
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -11,13 +11,13 @@ const useOverflowCheck = (rootRef: RefObject<HTMLElement | null>) => {
     if (!root) return;
 
     const fits = (element: HTMLElement) => {
-      if (element.scrollWidth > element.clientWidth + X_TOLERANCE) return false;
+      if (element.scrollWidth > element.clientWidth + X_TOLERANCE_PX) return false;
 
       const box = element.getBoundingClientRect();
       const scale = element.offsetHeight ? box.height / element.offsetHeight : 1;
       const style = getComputedStyle(element);
-      const top = box.top + parseFloat(style.paddingTop) * scale - Y_TOLERANCE * scale;
-      const bottom = box.bottom - parseFloat(style.paddingBottom) * scale + Y_TOLERANCE * scale;
+      const top = box.top + parseFloat(style.paddingTop) * scale - Y_TOLERANCE_PX * scale;
+      const bottom = box.bottom - parseFloat(style.paddingBottom) * scale + Y_TOLERANCE_PX * scale;
 
       return [...element.children].every((child) => {
         const rect = child.getBoundingClientRect();

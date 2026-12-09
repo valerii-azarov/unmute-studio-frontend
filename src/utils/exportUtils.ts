@@ -1,6 +1,8 @@
 import { getFontEmbedCSS, toPng } from 'html-to-image';
 import { fontUtils } from './fontUtils';
 
+const REVOKE_URL_DELAY_MS = 10_000;
+
 type Size = {
   width: number;
   height: number;
@@ -83,7 +85,7 @@ const downloadBlob = (blob: Blob, filename: string) => {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_URL_DELAY_MS);
 };
 
 const saveBlob = async (blob: Blob, filename: string) => {
@@ -98,7 +100,6 @@ const exportPng = async (node: HTMLElement, { width, height, filename }: ExportO
 };
 
 const exportUtils = {
-  renderPng,
   exportPng,
   saveBlob,
 };

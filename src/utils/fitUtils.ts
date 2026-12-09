@@ -1,6 +1,7 @@
 const LINE_CHAR_WIDTH = 0.7;
 const WORD_CHAR_WIDTH = 0.78;
 const MAX_LINE_SHRINK = 0.75;
+const MIN_FONT_SIZE = 64;
 
 type FitOptions = {
   steps: [number, number][];
@@ -17,7 +18,7 @@ const getStepSize = (length: number, steps: [number, number][]) => {
   return step ? step[1] : steps[steps.length - 1][1];
 };
 
-const fitFontSize = (text: string, { steps, width, min = 64 }: FitOptions) => {
+const fitFontSize = (text: string, { steps, width, min = MIN_FONT_SIZE }: FitOptions) => {
   const plain = plainText(text).trim();
   let size = getStepSize(plain.length, steps);
 

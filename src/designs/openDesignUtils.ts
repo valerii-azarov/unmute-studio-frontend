@@ -5,7 +5,7 @@ import { designCacheUtils, type CachedDesign } from './designCacheUtils';
 import { designCloudUtils } from './designCloudUtils';
 import { designPhotoUtils } from './designPhotoUtils';
 
-const REMOTE_TIMEOUT = 5000;
+const REMOTE_TIMEOUT_MS = 5000;
 
 type OpenedDesign = {
   session: DesignSession;
@@ -18,7 +18,7 @@ const fetchRemote = async (uid: string, id: string): Promise<RemoteResult> => {
   try {
     return {
       isReachable: true,
-      record: await asyncUtils.withTimeout(designCloudUtils.getDesign(uid, id), REMOTE_TIMEOUT),
+      record: await asyncUtils.withTimeout(designCloudUtils.getDesign(uid, id), REMOTE_TIMEOUT_MS),
     };
   } catch (error) {
     console.error(error);

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 
-const useDelayedFlag = (duration: number, isStarted = true) => {
+const useDelayedFlag = (delayMs: number, isStarted = true) => {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
     if (!isStarted || isDone) return;
-    const timer = window.setTimeout(() => setIsDone(true), duration);
+    const timer = window.setTimeout(() => setIsDone(true), delayMs);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [duration, isStarted, isDone]);
+  }, [delayMs, isStarted, isDone]);
 
   return isDone;
 };

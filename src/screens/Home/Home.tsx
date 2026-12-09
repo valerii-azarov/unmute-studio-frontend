@@ -18,6 +18,8 @@ import { prefetchUtils } from '../../utils/prefetchUtils';
 import { homeUtils, type DesignFilter as Filter } from './utils/homeUtils';
 import styles from './Home.module.scss';
 
+const FOOTER_WAVE = { bars: 9, height: 20, barWidth: 3, gap: 3 };
+
 const preloadEditor = () => {
   const promise = screens.DesignEditor.preload().catch((error: unknown) => console.error(error));
   prefetchUtils.remember(prefetchUtils.editorKey(), promise);
@@ -121,7 +123,7 @@ const Home = () => {
 
         <footer className={styles.footer}>
           <div className={styles.signature}>
-            <SoundWave bars={9} height={20} barWidth={3} gap={3} />
+            <SoundWave {...FOOTER_WAVE} />
             <span className={styles.slogan}>{ui.home.slogan}</span>
           </div>
           <button

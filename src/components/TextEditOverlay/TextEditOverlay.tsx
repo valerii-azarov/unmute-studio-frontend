@@ -3,7 +3,9 @@ import { designTokens } from '../../design/designTokens';
 import type { Palette, TextElement } from '../../design/types';
 import styles from './TextEditOverlay.module.scss';
 
-const MARKER_INDENT_EM = 28 / 22;
+const MARKER_INDENT_PX = 28;
+const MARKER_FONT_SIZE_PX = 22;
+const MARKER_INDENT_EM = MARKER_INDENT_PX / MARKER_FONT_SIZE_PX;
 
 type TextEditOverlayProps = {
   element: TextElement;

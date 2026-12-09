@@ -8,8 +8,6 @@ type FontWeight = 400 | 500 | 600 | 700 | 800;
 
 type TextAlign = 'left' | 'center' | 'right';
 
-type ElementType = 'text' | 'image' | 'shape' | 'brand';
-
 type ShapeKind = 'rect' | 'ellipse' | 'line';
 
 type ElementBase = {
@@ -121,16 +119,13 @@ export type {
   DesignRecord,
   DesignSession,
   DesignSummary,
-  ElementBase,
   ElementPatch,
-  ElementType,
   FontToken,
   FontWeight,
   ImageElement,
   Palette,
   SaveStatus,
   ShapeElement,
-  ShapeKind,
   TextAlign,
   TextElement,
 };

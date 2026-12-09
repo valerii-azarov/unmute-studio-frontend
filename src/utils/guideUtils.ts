@@ -8,6 +8,8 @@ const POST_FRAME_Y = 72;
 const STORY_SAFE_TOP = 190;
 const STORY_SAFE_BOTTOM = 250;
 const ROTATION_TOLERANCE = 0.5;
+const FULL_TURN_DEGREES = 360;
+const MIN_SCALE = 0.01;
 
 type Box = {
   x: number;
@@ -70,14 +72,15 @@ const snapValue = (value: number, targets: number[], threshold: number) => {
   return snap ? { value: value + snap.delta, lines: [snap.line] } : { value, lines: [] };
 };
 
-const isRotated = (rotation: number) => ((rotation % 360) + 360) % 360 > ROTATION_TOLERANCE;
+const isRotated = (rotation: number) =>
+  ((rotation % FULL_TURN_DEGREES) + FULL_TURN_DEGREES) % FULL_TURN_DEGREES > ROTATION_TOLERANCE;
 
 const movesX = (anchor: string) => anchor.includes('left') || anchor.includes('right');
 
 const movesY = (anchor: string) => anchor.includes('top') || anchor.includes('bottom');
 
 const getThreshold = (scale: number) => {
-  return SNAP_SCREEN_PX / Math.max(scale, 0.01);
+  return SNAP_SCREEN_PX / Math.max(scale, MIN_SCALE);
 };
 
 const guideUtils = {

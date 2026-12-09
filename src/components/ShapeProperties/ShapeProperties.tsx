@@ -1,3 +1,4 @@
+import { DEFAULT_STROKE_WIDTH, PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
@@ -28,8 +29,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
           onCommit={endCoalesce}
           label={props.thickness}
           value={element.height}
-          min={1}
-          max={60}
+          {...PROPERTY_RANGES.strokeWidth}
           unit="px"
           onChange={(thickness) => {
             const centerY = element.y + element.height / 2;
@@ -58,7 +58,10 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
         palette={palette}
         allowNone
         onChange={(stroke) =>
-          onChange({ stroke, strokeWidth: stroke && element.strokeWidth === 0 ? 4 : element.strokeWidth })
+          onChange({
+            stroke,
+            strokeWidth: stroke && element.strokeWidth === 0 ? DEFAULT_STROKE_WIDTH : element.strokeWidth,
+          })
         }
       />
       {element.stroke && (
@@ -66,8 +69,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
           onCommit={endCoalesce}
           label={props.strokeWidth}
           value={element.strokeWidth}
-          min={1}
-          max={60}
+          {...PROPERTY_RANGES.strokeWidth}
           unit="px"
           onChange={(strokeWidth) => onChange({ strokeWidth }, { coalesceKey: `strokeWidth:${element.id}` })}
         />
@@ -77,8 +79,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
           onCommit={endCoalesce}
           label={props.cornerRadius}
           value={element.cornerRadius}
-          min={0}
-          max={300}
+          {...PROPERTY_RANGES.cornerRadius}
           unit="px"
           onChange={(cornerRadius) => onChange({ cornerRadius }, { coalesceKey: `cornerRadius:${element.id}` })}
         />

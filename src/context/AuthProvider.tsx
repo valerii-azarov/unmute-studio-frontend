@@ -13,7 +13,7 @@ import { firebase } from '../firebase/firebase';
 import { authUtils } from '../utils/authUtils';
 import { transitionUtils } from '../transitions/transitionUtils';
 
-const RETURN_RESET_DELAY = 1000;
+const RETURN_RESET_DELAY_MS = 1000;
 
 type AuthProviderProps = {
   children: ReactNode;
@@ -26,7 +26,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const [error, setError] = useState<string | null>(isConfigured ? null : ui.auth.errors.notConfigured);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [returnWatcher] = useState(() =>
-    authUtils.createReturnWatcher(() => setIsSigningIn(false), RETURN_RESET_DELAY),
+    authUtils.createReturnWatcher(() => setIsSigningIn(false), RETURN_RESET_DELAY_MS),
   );
   const attemptRef = useRef(0);
 

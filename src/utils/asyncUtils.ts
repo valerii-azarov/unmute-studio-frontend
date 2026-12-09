@@ -1,11 +1,11 @@
 const POLL_MS = 30;
 const TIMEOUT_MESSAGE = 'Timeout';
 
-const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+const delay = (delayMs: number) => new Promise<void>((resolve) => window.setTimeout(resolve, delayMs));
 
-const withTimeout = <T>(promise: Promise<T>, ms: number) => {
+const withTimeout = <T>(promise: Promise<T>, timeoutMs: number) => {
   return new Promise<T>((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error(TIMEOUT_MESSAGE)), ms);
+    const timer = window.setTimeout(() => reject(new Error(TIMEOUT_MESSAGE)), timeoutMs);
     promise.then(
       (value) => {
         window.clearTimeout(timer);
@@ -21,16 +21,16 @@ const withTimeout = <T>(promise: Promise<T>, ms: number) => {
 
 const isTimeout = (error: unknown) => error instanceof Error && error.message === TIMEOUT_MESSAGE;
 
-const settleWithin = (promise: Promise<unknown> | undefined, ms: number) => {
-  return Promise.race([(promise ?? Promise.resolve()).catch(() => undefined), delay(ms)]).then(() => undefined);
+const settleWithin = (promise: Promise<unknown> | undefined, timeoutMs: number) => {
+  return Promise.race([(promise ?? Promise.resolve()).catch(() => undefined), delay(timeoutMs)]).then(() => undefined);
 };
 
-const waitFor = <T>(find: () => T | null, ms: number) => {
+const waitFor = <T>(find: () => T | null, timeoutMs: number) => {
   return new Promise<T | null>((resolve) => {
     const startedAt = performance.now();
     const check = () => {
       const found = find();
-      if (found || performance.now() - startedAt >= ms) {
+      if (found || performance.now() - startedAt >= timeoutMs) {
         resolve(found);
         return;
       }
@@ -41,7 +41,6 @@ const waitFor = <T>(find: () => T | null, ms: number) => {
 };
 
 const asyncUtils = {
-  delay,
   withTimeout,
   isTimeout,
   settleWithin,

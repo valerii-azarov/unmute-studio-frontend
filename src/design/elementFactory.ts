@@ -17,7 +17,7 @@ const STORY_SAFE_TOP = 190;
 const STORY_SAFE_BOTTOM = 250;
 const CASCADE_STEP = 24;
 const CASCADE_LIMIT = 12;
-const SAME_CENTER_TOLERANCE = 2;
+const SAME_CENTER_TOLERANCE_PX = 2;
 const IMAGE_MAX_SIDE = 600;
 const MIC_HEIGHT = 200;
 const LOGO_HEIGHT = 80;
@@ -103,7 +103,9 @@ const getSafeCenter = (document: DesignDocument) => {
 const isCenteredAt = (element: DesignElement, point: Point) => {
   const centerX = element.x + element.width / 2;
   const centerY = element.y + element.height / 2;
-  return Math.abs(centerX - point.x) < SAME_CENTER_TOLERANCE && Math.abs(centerY - point.y) < SAME_CENTER_TOLERANCE;
+  return (
+    Math.abs(centerX - point.x) < SAME_CENTER_TOLERANCE_PX && Math.abs(centerY - point.y) < SAME_CENTER_TOLERANCE_PX
+  );
 };
 
 const findFreeStep = (document: DesignDocument, center: Point) => {

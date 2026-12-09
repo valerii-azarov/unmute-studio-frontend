@@ -109,8 +109,6 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
         );
       case 'brand':
         return <BrandNode element={element} width={width} height={height} color={palette[element.color]} />;
-      default:
-        return null;
     }
   };
 

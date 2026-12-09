@@ -14,6 +14,7 @@ const CONTENT_FADE_SHARE = 0.35;
 const DETAILS_SHARE = 0.18;
 const DETAILS_BLUR = 'blur(8px)';
 const CONTENT_RISE = 'translateY(10px)';
+const ENTRY_SCALE = 'scale(0.96)';
 const SHOWN = { opacity: 1 };
 const HIDDEN = { opacity: 0 };
 const REST_FRAME: Keyframe = { transform: 'none' };
@@ -47,7 +48,7 @@ const getOriginFrame = (panel: HTMLElement, origin: HTMLElement): Keyframe => {
 };
 
 const getEntryFrame = (): Keyframe => {
-  return isDesktop() ? { opacity: 0, transform: 'scale(0.96)' } : { transform: 'translateY(100%)' };
+  return isDesktop() ? { opacity: 0, transform: ENTRY_SCALE } : { transform: 'translateY(100%)' };
 };
 
 const readCorners = (element: HTMLElement, limit: number): Corners => {

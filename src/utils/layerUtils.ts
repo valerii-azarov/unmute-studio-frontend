@@ -19,8 +19,6 @@ const getLayerName = (element: DesignElement) => {
       return names[element.shape];
     case 'brand':
       return names[element.brand];
-    default:
-      return '';
   }
 };
 

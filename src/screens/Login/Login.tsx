@@ -5,6 +5,8 @@ import { Topbar } from '../../components/Topbar/Topbar';
 import { ui } from '../../content/ui';
 import styles from './Login.module.scss';
 
+const HERO_WAVE = { bars: 28, height: 120, barWidth: 8, gap: 10 };
+
 const Login = () => {
   const { error, isConfigured, isSigningIn, signIn } = useAuth();
 
@@ -54,7 +56,7 @@ const Login = () => {
       </div>
 
       <div className={styles.wave} aria-hidden="true">
-        <SoundWave bars={28} height={120} barWidth={8} gap={10} />
+        <SoundWave {...HERO_WAVE} />
       </div>
     </main>
   );

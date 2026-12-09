@@ -1,3 +1,4 @@
+import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
@@ -42,8 +43,6 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
             onChange={(color) => color && change({ color })}
           />
         );
-      default:
-        return null;
     }
   };
 
@@ -65,11 +64,12 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
       <RangeField
         onCommit={endCoalesce}
         label={props.opacity}
-        value={Math.round(element.opacity * 100)}
-        min={0}
-        max={100}
+        value={Math.round(element.opacity * PROPERTY_RANGES.opacityPercent.max)}
+        {...PROPERTY_RANGES.opacityPercent}
         unit="%"
-        onChange={(value) => change({ opacity: value / 100 }, { coalesceKey: `opacity:${element.id}` })}
+        onChange={(value) =>
+          change({ opacity: value / PROPERTY_RANGES.opacityPercent.max }, { coalesceKey: `opacity:${element.id}` })
+        }
       />
 
       <LayerOrder id={element.id} />

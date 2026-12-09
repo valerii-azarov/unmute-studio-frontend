@@ -20,6 +20,7 @@ const LOGO_BAR_HEIGHT_EM = 0.9;
 const LOGO_BAR_OPACITY = 0.45;
 const LOGO_WORD = 'UNMUTE';
 const LOGO_WORD_SIZE_EM = 0.6;
+const LOGO_WORD_WEIGHT = 600;
 const LOGO_WORD_TRACKING = 0.02;
 
 let micPath: Path2D | null = null;
@@ -60,7 +61,7 @@ const drawArrow = (context: CanvasRenderingContext2D, width: number, height: num
 
 const getLogoParts = (size: number) => {
   const context = textLayoutUtils.getMeasureContext();
-  const wordStyle = { font: 'display', fontSize: size * LOGO_WORD_SIZE_EM, fontWeight: 600 } as const;
+  const wordStyle = { font: 'display', fontSize: size * LOGO_WORD_SIZE_EM, fontWeight: LOGO_WORD_WEIGHT } as const;
   context.font = textLayoutUtils.getFont(wordStyle);
   const letterSpacing = LOGO_WORD_TRACKING * wordStyle.fontSize;
   const wordWidth = textLayoutUtils.measureWidth(context, LOGO_WORD, letterSpacing);

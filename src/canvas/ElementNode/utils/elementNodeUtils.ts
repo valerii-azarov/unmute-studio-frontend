@@ -9,6 +9,7 @@ const SIDE_ANCHORS = ['middle-left', 'middle-right'];
 const MIN_SIZE = 8;
 const MIN_TEXT_WIDTH = 40;
 const SCALE_EPSILON = 0.001;
+const FONT_SIZE_STEPS_PER_PX = 10;
 
 type Size = {
   width: number;
@@ -67,7 +68,7 @@ const applyLiveTextSize = (node: Konva.Group, size: Size, previousHeight: number
 };
 
 const resizeText = (element: TextElement, startWidth: number, { scaleX, scaleY }: Scale) => {
-  const fontSize = Math.round(element.fontSize * scaleY * 10) / 10;
+  const fontSize = Math.round(element.fontSize * scaleY * FONT_SIZE_STEPS_PER_PX) / FONT_SIZE_STEPS_PER_PX;
   const size = fitTextWidth({ ...element, fontSize }, startWidth * scaleX);
   return { size, patch: { width: size.width, fontSize } };
 };

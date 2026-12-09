@@ -10,6 +10,10 @@ const HIT_FILL = 'rgba(0, 0, 0, 0)';
 const MISSING_FONT_RATIO = 0.08;
 const MISSING_FONT_MIN = 26;
 const MISSING_FONT_MAX = 48;
+const MISSING_STROKE_WIDTH = 2;
+const MISSING_DASH = [12, 10];
+const MISSING_FONT_WEIGHT = '500';
+const MISSING_LINE_HEIGHT = 1.35;
 
 type ImageNodeProps = {
   src: string;
@@ -39,9 +43,9 @@ const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder,
           height={height}
           fill={placeholder}
           stroke={textColor}
-          strokeWidth={2}
+          strokeWidth={MISSING_STROKE_WIDTH}
           strokeScaleEnabled={false}
-          dash={[12, 10]}
+          dash={MISSING_DASH}
           cornerRadius={radius}
         />
         <Text
@@ -50,9 +54,9 @@ const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder,
           padding={fontSize}
           text={ui.freeMode.missingPhoto.canvas}
           fontFamily={designTokens.FONT_FAMILIES.body}
-          fontStyle="500"
+          fontStyle={MISSING_FONT_WEIGHT}
           fontSize={fontSize}
-          lineHeight={1.35}
+          lineHeight={MISSING_LINE_HEIGHT}
           fill={textColor}
           align="center"
           verticalAlign="middle"

@@ -5,10 +5,10 @@ import { designCloudUtils } from './designCloudUtils';
 import { designPhotoUtils } from './designPhotoUtils';
 import { photoRefUtils } from './photoRefUtils';
 
-const LOCAL_DELAY = 500;
-const REMOTE_DELAY = 1500;
-const RETRY_DELAY = 15000;
-const LEAVE_TIMEOUT = 3000;
+const LOCAL_DELAY_MS = 500;
+const REMOTE_DELAY_MS = 1500;
+const RETRY_DELAY_MS = 15000;
+const LEAVE_TIMEOUT_MS = 3000;
 
 type PendingSave = {
   session: DesignSession;
@@ -126,7 +126,7 @@ const createAutosaver = ({ sessionRef, previewRef, onStatus, onLocalError }: Aut
     timers.retry = window.setTimeout(() => {
       timers.retry = undefined;
       syncAll();
-    }, RETRY_DELAY);
+    }, RETRY_DELAY_MS);
   };
 
   const markSaved = (session: DesignSession, revision: string) => {
@@ -172,8 +172,8 @@ const createAutosaver = ({ sessionRef, previewRef, onStatus, onLocalError }: Aut
     localPending = pending;
     remotePending.set(pending.session, pending);
     setStatus(pending.session, isOnline() ? 'saving' : 'offline');
-    timers.local = window.setTimeout(saveLocalNow, LOCAL_DELAY);
-    timers.remote = window.setTimeout(() => syncRemote(pending), REMOTE_DELAY);
+    timers.local = window.setTimeout(saveLocalNow, LOCAL_DELAY_MS);
+    timers.remote = window.setTimeout(() => syncRemote(pending), REMOTE_DELAY_MS);
   };
 
   const cancelScheduled = () => {
@@ -190,7 +190,7 @@ const createAutosaver = ({ sessionRef, previewRef, onStatus, onLocalError }: Aut
   const flushBeforeLeave = async () => {
     await flush();
     if (!isOnline() || remotePending.size === 0) return;
-    await asyncUtils.settleWithin(remoteQueue, LEAVE_TIMEOUT);
+    await asyncUtils.settleWithin(remoteQueue, LEAVE_TIMEOUT_MS);
   };
 
   const flushOnHide = () => {

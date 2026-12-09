@@ -3,6 +3,8 @@ import type { Photo } from '../../content/types';
 import { ui } from '../../content/ui';
 import styles from './PhotoField.module.scss';
 
+const DEFAULT_POSITION_Y = 50;
+
 type PhotoFieldProps = {
   photo: Photo | null;
   onChange: (photo: Photo | null) => void;
@@ -15,7 +17,7 @@ const PhotoField = ({ photo, onChange }: PhotoFieldProps) => {
   const pick = (file: File | undefined) => {
     if (!file || !file.type.startsWith('image/')) return;
     if (photo) URL.revokeObjectURL(photo.url);
-    onChange({ url: URL.createObjectURL(file), positionY: 50 });
+    onChange({ url: URL.createObjectURL(file), positionY: DEFAULT_POSITION_Y });
   };
 
   const remove = () => {

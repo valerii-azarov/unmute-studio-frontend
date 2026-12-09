@@ -54,7 +54,7 @@ const onReturnToPage = (callback: () => void) => {
   return stop;
 };
 
-const createReturnWatcher = (onReturn: () => void, delay: number) => {
+const createReturnWatcher = (onReturn: () => void, delayMs: number) => {
   let stopListening = () => {};
   let timer: number | undefined;
 
@@ -66,7 +66,7 @@ const createReturnWatcher = (onReturn: () => void, delay: number) => {
   const start = () => {
     stop();
     stopListening = onReturnToPage(() => {
-      timer = window.setTimeout(onReturn, delay);
+      timer = window.setTimeout(onReturn, delayMs);
     });
   };
 
@@ -79,7 +79,6 @@ const authUtils = {
   getErrorMessage,
   getFirstName,
   getInitials,
-  onReturnToPage,
   createReturnWatcher,
 };
 

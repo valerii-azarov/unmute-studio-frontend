@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { layoutConfig } from '../config/layoutConfig';
 
-const COMPACT_DELAY = 450;
+const COMPACT_DELAY_MS = 450;
 
 const useMobileSheet = (hasSelection: boolean) => {
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ const useMobileSheet = (hasSelection: boolean) => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       },
-      hasSelection ? COMPACT_DELAY : 0,
+      hasSelection ? COMPACT_DELAY_MS : 0,
     );
     return () => {
       window.clearTimeout(timer);

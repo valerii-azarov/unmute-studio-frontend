@@ -2,13 +2,13 @@ import { ui } from '../../content/ui';
 import styles from './DownloadBar.module.scss';
 
 type DownloadBarProps = {
-  hasOverflow: boolean;
+  hasOverflow?: boolean;
   hasError: boolean;
   isExporting: boolean;
   onDownload: () => void;
 };
 
-const DownloadBar = ({ hasOverflow, hasError, isExporting, onDownload }: DownloadBarProps) => {
+const DownloadBar = ({ hasOverflow = false, hasError, isExporting, onDownload }: DownloadBarProps) => {
   return (
     <div className={styles.bar}>
       {hasOverflow && (

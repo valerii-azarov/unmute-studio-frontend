@@ -20,6 +20,10 @@ const ROTATION_SNAPS = [0, 90, 180, 270];
 const TRANSFORMER_PADDING = IS_TOUCH ? 4 : 2;
 const GUIDE_STROKE = 1;
 const GUIDE_DASH = [6, 4];
+const ROTATION_SNAP_TOLERANCE = 4;
+const ROTATE_ANCHOR_OFFSET = IS_TOUCH ? 36 : 28;
+const ANCHOR_STROKE_WIDTH = 2;
+const BORDER_STROKE_WIDTH = 1.5;
 
 const createGuideLine = (points: number[], scale: number) => {
   return new Konva.Line({
@@ -182,15 +186,15 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
                   keepRatio={selected ? elementNodeUtils.keepsRatio(selected) : true}
                   flipEnabled={false}
                   rotationSnaps={ROTATION_SNAPS}
-                  rotationSnapTolerance={4}
-                  rotateAnchorOffset={IS_TOUCH ? 36 : 28}
+                  rotationSnapTolerance={ROTATION_SNAP_TOLERANCE}
+                  rotateAnchorOffset={ROTATE_ANCHOR_OFFSET}
                   anchorSize={ANCHOR_SIZE}
                   anchorCornerRadius={ANCHOR_SIZE / 2}
                   anchorStroke={designTokens.PALETTES.dark.lime}
                   anchorFill={designTokens.PALETTES.dark.bg}
-                  anchorStrokeWidth={2}
+                  anchorStrokeWidth={ANCHOR_STROKE_WIDTH}
                   borderStroke={designTokens.PALETTES.dark.lime}
-                  borderStrokeWidth={1.5}
+                  borderStrokeWidth={BORDER_STROKE_WIDTH}
                   padding={TRANSFORMER_PADDING}
                   anchorDragBoundFunc={snapAnchor}
                   onTransformStart={() => selectedId && prepareTargets(selectedId)}

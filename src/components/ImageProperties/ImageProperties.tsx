@@ -1,3 +1,4 @@
+import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
@@ -47,8 +48,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         onCommit={endCoalesce}
         label={ui.freeMode.props.cornerRadius}
         value={element.cornerRadius}
-        min={0}
-        max={300}
+        {...PROPERTY_RANGES.cornerRadius}
         unit="px"
         onChange={(cornerRadius) => onChange({ cornerRadius }, { coalesceKey: `cornerRadius:${element.id}` })}
       />

@@ -143,12 +143,7 @@ const FreeEditorContent = ({
       </aside>
 
       <div ref={sheet.actionsRef} className={classNames.actions}>
-        <DownloadBar
-          hasOverflow={false}
-          hasError={exporter.hasError}
-          isExporting={exporter.isExporting}
-          onDownload={exporter.download}
-        />
+        <DownloadBar hasError={exporter.hasError} isExporting={exporter.isExporting} onDownload={exporter.download} />
       </div>
 
       {isRestartOpen && (

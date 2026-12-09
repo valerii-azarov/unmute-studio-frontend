@@ -1,3 +1,4 @@
+import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import { designTokens } from '../../design/designTokens';
@@ -69,8 +70,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         onCommit={endCoalesce}
         label={ui.freeMode.props.size}
         value={element.fontSize}
-        min={12}
-        max={400}
+        {...PROPERTY_RANGES.fontSize}
         unit="px"
         onChange={(fontSize) => onChange({ fontSize }, { coalesceKey: `fontSize:${element.id}` })}
       />
@@ -78,9 +78,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         onCommit={endCoalesce}
         label={ui.freeMode.props.lineHeight}
         value={element.lineHeight}
-        min={0.8}
-        max={2}
-        step={0.02}
+        {...PROPERTY_RANGES.lineHeight}
         onChange={(lineHeight) => onChange({ lineHeight }, { coalesceKey: `lineHeight:${element.id}` })}
       />
       <Segmented
