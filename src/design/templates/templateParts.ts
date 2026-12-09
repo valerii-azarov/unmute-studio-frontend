@@ -4,7 +4,7 @@ import { ui } from '../../content/ui';
 import { brandDrawUtils } from '../../utils/brandDrawUtils';
 import { textLayoutUtils } from '../../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from '../frameConstants';
-import type { ColorToken, DesignElement, ShapeElement, TextElement } from '../types';
+import type { BrandElement, ColorToken, DesignElement, ShapeElement, TextElement } from '../types';
 
 const MAIN_PADDING_TOP = 56;
 const FOOTER_MARGIN = 56;
@@ -30,14 +30,11 @@ const createText = (fields: TextFields): TextElement => {
   return { ...element, height: textLayoutUtils.layoutText(element).height };
 };
 
-const createRect = (
-  id: string,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  fill: ColorToken,
-): ShapeElement => {
+type RectOptions = Pick<ShapeElement, 'id' | 'x' | 'y' | 'width' | 'height'> & {
+  fill: ColorToken;
+};
+
+const createRect = ({ id, x, y, width, height, fill }: RectOptions): ShapeElement => {
   return {
     id,
     type: 'shape',
@@ -55,7 +52,15 @@ const createRect = (
   };
 };
 
-const createEyebrow = (id: string, text: string, x: number, y: number, marker: boolean, color: ColorToken) => {
+type EyebrowOptions = Pick<TextElement, 'id' | 'text' | 'x' | 'y' | 'marker' | 'color'>;
+
+type BrandFields<Element extends BrandElement = BrandElement> = Element extends BrandElement
+  ? Omit<Element, 'type' | 'rotation' | 'opacity'>
+  : never;
+
+const createBrand = (fields: BrandFields): BrandElement => ({ ...fields, type: 'brand', rotation: 0, opacity: 1 });
+
+const createEyebrow = ({ id, text, x, y, marker, color }: EyebrowOptions) => {
   const style = { ...EYEBROW_STYLE, text, marker };
   return createText({ ...style, id, color, x, y, width: textLayoutUtils.measureNaturalWidth(style) });
 };
@@ -90,24 +95,26 @@ const createOutlineNumber = ({ id, text, fontSize, right, top, bottom, format }:
 const buildHeader = (prefix: string, format: Format) => {
   const frame = FRAMES[format];
   const { width } = FORMATS[format];
-  const instagram = createEyebrow(`${prefix}-instagram`, ui.instagram, 0, 0, false, 'fg-2');
+  const instagram = createEyebrow({
+    id: `${prefix}-instagram`,
+    text: ui.instagram,
+    x: 0,
+    y: 0,
+    marker: false,
+    color: 'fg-2',
+  });
   instagram.x = width - frame.side - instagram.width;
   instagram.y = frame.top + (frame.logo - EYEBROW_HEIGHT) / 2;
-  const elements: DesignElement[] = [
-    {
-      id: `${prefix}-logo`,
-      type: 'brand',
-      brand: 'logo',
-      color: 'fg',
-      x: frame.side,
-      y: frame.top,
-      width: brandDrawUtils.getLogoWidth(frame.logo),
-      height: frame.logo,
-      rotation: 0,
-      opacity: 1,
-    },
-    instagram,
-  ];
+  const logo = createBrand({
+    id: `${prefix}-logo`,
+    brand: 'logo',
+    color: 'fg',
+    x: frame.side,
+    y: frame.top,
+    width: brandDrawUtils.getLogoWidth(frame.logo),
+    height: frame.logo,
+  });
+  const elements: DesignElement[] = [logo, instagram];
   return { elements, bottom: frame.top + frame.logo };
 };
 
@@ -121,26 +128,39 @@ const buildFooter = (prefix: string, format: Format, text: string) => {
   const waveWidth = brandDrawUtils.getSoundWaveWidth(BRAND_WAVE_BARS);
 
   const elements: DesignElement[] = [
-    createRect(`${prefix}-footer-line`, frame.side, lineTop, contentWidth, FOOTER_LINE, 'line'),
+    createRect({
+      id: `${prefix}-footer-line`,
+      x: frame.side,
+      y: lineTop,
+      width: contentWidth,
+      height: FOOTER_LINE,
+      fill: 'line',
+    }),
   ];
   if (text.trim()) {
     elements.push(
-      createEyebrow(`${prefix}-footer-text`, text, frame.side, rowTop + (rowHeight - EYEBROW_HEIGHT) / 2, false, 'fg'),
+      createEyebrow({
+        id: `${prefix}-footer-text`,
+        text,
+        x: frame.side,
+        y: rowTop + (rowHeight - EYEBROW_HEIGHT) / 2,
+        marker: false,
+        color: 'fg',
+      }),
     );
   }
-  elements.push({
-    id: `${prefix}-wave`,
-    type: 'brand',
-    brand: 'soundWave',
-    bars: BRAND_WAVE_BARS,
-    color: 'wave',
-    x: width - frame.side - waveWidth,
-    y: rowTop + (rowHeight - frame.wave) / 2,
-    width: waveWidth,
-    height: frame.wave,
-    rotation: 0,
-    opacity: 1,
-  });
+  elements.push(
+    createBrand({
+      id: `${prefix}-wave`,
+      brand: 'soundWave',
+      bars: BRAND_WAVE_BARS,
+      color: 'wave',
+      x: width - frame.side - waveWidth,
+      y: rowTop + (rowHeight - frame.wave) / 2,
+      width: waveWidth,
+      height: frame.wave,
+    }),
+  );
   return { elements, top: lineTop - FOOTER_MARGIN };
 };
 
@@ -155,6 +175,7 @@ const templateParts = {
   EYEBROW_HEIGHT,
   createText,
   createRect,
+  createBrand,
   createEyebrow,
   createOutlineNumber,
   buildHeader,

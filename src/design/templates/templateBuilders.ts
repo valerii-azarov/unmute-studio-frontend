@@ -1,7 +1,7 @@
 import { FORMATS } from '../../content/formats';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateId, Values } from '../../content/types';
-import type { DesignDocument, DesignElement } from '../types';
+import type { DesignDocument, DesignElement, ImageElement } from '../types';
 import { buildCoverDocument, COVER_TEXT_KEYS } from './coverDocument';
 import { buildEventDocument, EVENT_TEXT_KEYS } from './eventDocument';
 import { buildQuoteDocument, QUOTE_TEXT_KEYS } from './quoteDocument';
@@ -13,12 +13,14 @@ const TEMPLATE_BUILDERS: Record<TemplateId, TemplateBuilder> = {
   event: { build: buildEventDocument, textKeys: EVENT_TEXT_KEYS },
 };
 
+type RebuildMode = 'reset' | 'reformat';
+
 type RebuildInput = {
   current: DesignDocument;
   values: Values;
   format: Format;
   photo: Photo | null;
-  mode: 'reset' | 'reformat';
+  mode: RebuildMode;
 };
 
 const getDefaultValues = (template: TemplateId): Values => {
@@ -64,23 +66,36 @@ const insertMissing = (elements: DesignElement[], built: DesignElement[]) => {
   return result;
 };
 
+const moveToNewHeight = (element: DesignElement, heightRatio: number): DesignElement => {
+  if (heightRatio === 1) return element;
+
+  const centerY = element.y + element.height / 2;
+  return { ...element, y: centerY * heightRatio - element.height / 2 };
+};
+
+type MergeInput = {
+  element: DesignElement;
+  builtById: Map<string, DesignElement>;
+  heightRatio: number;
+  mode: RebuildMode;
+};
+
+const mergeElement = ({ element, builtById, heightRatio, mode }: MergeInput): DesignElement[] => {
+  if (!element.fromTemplate) return [moveToNewHeight(element, heightRatio)];
+
+  const rebuilt = builtById.get(element.id);
+  if (!rebuilt) return [];
+
+  return [mode === 'reset' ? rebuilt : keepStyle(element, rebuilt)];
+};
+
 const rebuildTemplateDocument = ({ current, values, format, photo, mode }: RebuildInput): DesignDocument => {
   const nextValues = mode === 'reset' ? values : getTemplateValues(current, values);
   const built = buildTemplateDocument(current.template, { values: nextValues, format, theme: current.theme, photo });
   const builtById = new Map(built.elements.map((element) => [element.id, element]));
   const heightRatio = FORMATS[format].height / FORMATS[current.format].height;
 
-  const merged = current.elements.flatMap((element): DesignElement[] => {
-    if (element.fromTemplate) {
-      const rebuilt = builtById.get(element.id);
-      if (!rebuilt) return [];
-      return [mode === 'reset' ? rebuilt : keepStyle(element, rebuilt)];
-    }
-    if (heightRatio === 1) return [element];
-
-    const centerY = element.y + element.height / 2;
-    return [{ ...element, y: centerY * heightRatio - element.height / 2 }];
-  });
+  const merged = current.elements.flatMap((element) => mergeElement({ element, builtById, heightRatio, mode }));
 
   const hasTemplate = current.elements.some((element) => element.fromTemplate);
   const elements = mode === 'reset' || !hasTemplate ? insertMissing(merged, built.elements) : merged;
@@ -89,8 +104,11 @@ const rebuildTemplateDocument = ({ current, values, format, photo, mode }: Rebui
 };
 
 const getDocumentPhoto = (document: DesignDocument): Photo | null => {
-  const photo = document.elements.find((element) => element.type === 'image' && element.fromTemplate);
-  if (!photo || photo.type !== 'image' || !photo.src) return null;
+  const photo = document.elements.find(
+    (element): element is ImageElement => element.type === 'image' && Boolean(element.fromTemplate),
+  );
+  if (!photo?.src) return null;
+
   return { url: photo.src, positionY: photo.focusY };
 };
 

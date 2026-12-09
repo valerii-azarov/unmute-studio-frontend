@@ -27,6 +27,42 @@ const insertAt = (elements: DesignElement[], element: DesignElement, index = ele
   return next;
 };
 
+const findIndex = (elements: DesignElement[], id: string) => elements.findIndex((element) => element.id === id);
+
+const duplicateElement = (state: DesignDocument, id: string, newId: string) => {
+  const index = findIndex(state.elements, id);
+  if (index < 0) return state;
+
+  const source = state.elements[index];
+  const copy: DesignElement = {
+    ...source,
+    id: newId,
+    x: source.x + DUPLICATE_OFFSET,
+    y: source.y + DUPLICATE_OFFSET,
+    fromTemplate: false,
+  };
+  return { ...state, elements: insertAt(state.elements, copy, index + 1) };
+};
+
+const moveElement = (state: DesignDocument, id: string, toIndex: number) => {
+  const index = findIndex(state.elements, id);
+  const targetIndex = Math.max(0, Math.min(toIndex, state.elements.length - 1));
+  if (index < 0 || index === targetIndex) return state;
+
+  const elements = [...state.elements];
+  const [moved] = elements.splice(index, 1);
+  elements.splice(targetIndex, 0, moved);
+  return { ...state, elements };
+};
+
+const updateElement = (state: DesignDocument, id: string, patch: ElementPatch) => {
+  const target = state.elements.find((element) => element.id === id);
+  if (!target || !hasChanges(target, patch)) return state;
+
+  const elements = state.elements.map((element) => (element.id === id ? applyPatch(element, patch) : element));
+  return { ...state, elements };
+};
+
 const designReducer = (state: DesignDocument, action: DesignAction): DesignDocument => {
   switch (action.type) {
     case 'load':
@@ -35,45 +71,14 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return { ...state, elements: insertAt(state.elements, action.element, action.index) };
     case 'removeElement':
       return { ...state, elements: state.elements.filter((element) => element.id !== action.id) };
-    case 'duplicateElement': {
-      const index = state.elements.findIndex((element) => element.id === action.id);
-      if (index < 0) return state;
-
-      const source = state.elements[index];
-      const copy: DesignElement = {
-        ...source,
-        id: action.newId,
-        x: source.x + DUPLICATE_OFFSET,
-        y: source.y + DUPLICATE_OFFSET,
-        fromTemplate: false,
-      };
-      return { ...state, elements: insertAt(state.elements, copy, index + 1) };
-    }
-    case 'moveElement': {
-      const index = state.elements.findIndex((element) => element.id === action.id);
-      const toIndex = Math.max(0, Math.min(action.toIndex, state.elements.length - 1));
-      if (index < 0 || index === toIndex) return state;
-
-      const elements = [...state.elements];
-      const [moved] = elements.splice(index, 1);
-      elements.splice(toIndex, 0, moved);
-      return { ...state, elements };
-    }
-    case 'updateElement': {
-      const target = state.elements.find((element) => element.id === action.id);
-      if (!target || !hasChanges(target, action.patch)) return state;
-
-      return {
-        ...state,
-        elements: state.elements.map((element) => {
-          return element.id === action.id ? applyPatch(element, action.patch) : element;
-        }),
-      };
-    }
+    case 'duplicateElement':
+      return duplicateElement(state, action.id, action.newId);
+    case 'moveElement':
+      return moveElement(state, action.id, action.toIndex);
+    case 'updateElement':
+      return updateElement(state, action.id, action.patch);
     case 'setTheme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
-    default:
-      return state;
   }
 };
 

@@ -24,24 +24,19 @@ const fetchRemote = async (uid: string, id: string): Promise<RemoteResult> => {
   }
 };
 
-const fromCache = (
-  uid: string,
-  id: string,
-  cached: CachedDesign,
-  record: DesignRecord | null = null,
-): OpenedDesign => ({
-  session: {
+const fromCache = (uid: string, id: string, cached: CachedDesign, record: DesignRecord | null = null): OpenedDesign => {
+  const session: DesignSession = {
     uid,
     designId: id,
     title: record?.title ?? cached.title,
     isPersisted: record !== null || cached.remoteRevision !== null,
     remoteRevision: record?.revision ?? cached.remoteRevision,
     pendingSync: cached.isDirty,
-  },
-  document: cached.document,
-});
+  };
+  return { session, document: cached.document };
+};
 
-const fromRemote = (uid: string, record: DesignRecord): OpenedDesign => {
+const cacheRemote = (uid: string, record: DesignRecord) => {
   try {
     designCacheUtils.write(uid, record.id, {
       title: record.title,
@@ -52,17 +47,20 @@ const fromRemote = (uid: string, record: DesignRecord): OpenedDesign => {
   } catch (error) {
     console.error(error);
   }
-  return {
-    session: {
-      uid,
-      designId: record.id,
-      title: record.title,
-      isPersisted: true,
-      remoteRevision: record.revision,
-      pendingSync: record.preview === null,
-    },
-    document: record.document,
+};
+
+const fromRemote = (uid: string, record: DesignRecord): OpenedDesign => {
+  cacheRemote(uid, record);
+
+  const session: DesignSession = {
+    uid,
+    designId: record.id,
+    title: record.title,
+    isPersisted: true,
+    remoteRevision: record.revision,
+    pendingSync: record.preview === null,
   };
+  return { session, document: record.document };
 };
 
 const isDeletedElsewhere = (remote: RemoteResult, cached: CachedDesign) => {
@@ -76,8 +74,8 @@ const prefersCache = (cached: CachedDesign, record: DesignRecord) => {
 
 const chooseVersion = (uid: string, id: string, cached: CachedDesign | null, remote: RemoteResult) => {
   const { record } = remote;
-  if (record)
-    return cached && prefersCache(cached, record) ? fromCache(uid, id, cached, record) : fromRemote(uid, record);
+  if (record && cached && prefersCache(cached, record)) return fromCache(uid, id, cached, record);
+  if (record) return fromRemote(uid, record);
   if (!cached) return null;
   if (!isDeletedElsewhere(remote, cached)) return fromCache(uid, id, cached);
 
@@ -89,6 +87,7 @@ const open = async (uid: string, id: string): Promise<OpenedDesign | null> => {
   const cached = designCacheUtils.read(uid, id);
   const opened = chooseVersion(uid, id, cached, await fetchRemote(uid, id));
   if (!opened) return null;
+
   return { ...opened, document: await designPhotoUtils.restorePhotos(opened.document) };
 };
 

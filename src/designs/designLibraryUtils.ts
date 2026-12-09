@@ -79,28 +79,37 @@ const list = async (uid: string): Promise<DesignList> => {
   }
 };
 
+const isOfflineError = (error: unknown) => designCloudUtils.isNetworkError(error) || asyncUtils.isTimeout(error);
+
+const saveLocally = async (uid: string, id: string, title: string, document: DesignDocument) => {
+  await designPhotoUtils.savePhotos(id, document);
+  const stored = photoRefUtils.toStoredDocument(id, document);
+  designCacheUtils.write(uid, id, { title, isDirty: true, remoteRevision: null, document: stored });
+  return stored;
+};
+
+const discardLocal = async (uid: string, id: string) => {
+  designCacheUtils.remove(uid, id);
+  await designPhotoUtils.deletePhotos(id);
+};
+
 const create = async (uid: string, document: DesignDocument, title?: string) => {
   const id = designCloudUtils.createDesignId(uid);
   const name = normalizeTitle(title ?? '') || createTitle(document.template);
   const revision = designCloudUtils.createRevision();
-  await designPhotoUtils.savePhotos(id, document);
-  const stored = photoRefUtils.toStoredDocument(id, document);
-  designCacheUtils.write(uid, id, { title: name, isDirty: true, remoteRevision: null, document: stored });
+  const stored = await saveLocally(uid, id, name, document);
   const summary = toSummary(id, name, document, null);
+
   try {
-    await asyncUtils.withTimeout(
-      designCloudUtils.createDesign(uid, id, { title: name, document: stored, preview: null, revision }),
-      REMOTE_TIMEOUT_MS,
-    );
+    const remote = designCloudUtils.createDesign(uid, id, { title: name, document: stored, preview: null, revision });
+    await asyncUtils.withTimeout(remote, REMOTE_TIMEOUT_MS);
     designCacheUtils.markSynced(uid, id, revision);
     return summary;
   } catch (error) {
-    if (!designCloudUtils.isNetworkError(error) && !asyncUtils.isTimeout(error)) {
-      designCacheUtils.remove(uid, id);
-      await designPhotoUtils.deletePhotos(id);
-      throw error;
-    }
-    return { ...summary, isLocalOnly: true };
+    if (isOfflineError(error)) return { ...summary, isLocalOnly: true };
+
+    await discardLocal(uid, id);
+    throw error;
   }
 };
 
@@ -129,16 +138,22 @@ const rename = async (uid: string, id: string, title: string) => {
   return name;
 };
 
-const duplicate = async (uid: string, id: string) => {
+const readNewestSource = async (uid: string, id: string) => {
   const cached = designCacheUtils.read(uid, id);
   const record = cached?.remoteRevision === null ? null : await designCloudUtils.getDesign(uid, id);
   const isCacheNewer = Boolean(cached && designCacheUtils.hasNewerEdits(cached, record?.updatedAt));
-  const source = isCacheNewer ? cached?.document : record?.document;
-  if (!source) throw new Error('Design not found');
-  const title = createCopyTitle(record?.title ?? cached?.title ?? '');
-  const preview = record?.preview ?? null;
+  const document = isCacheNewer ? cached?.document : record?.document;
+  if (!document) throw new Error('Design not found');
+
+  return { document, title: record?.title ?? cached?.title ?? '', preview: record?.preview ?? null };
+};
+
+const duplicate = async (uid: string, id: string) => {
+  const source = await readNewestSource(uid, id);
+  const title = createCopyTitle(source.title);
+  const preview = source.preview;
   const newId = designCloudUtils.createDesignId(uid);
-  const document = await designPhotoUtils.copyPhotos(id, newId, source);
+  const document = await designPhotoUtils.copyPhotos(id, newId, source.document);
   const revision = designCloudUtils.createRevision();
   await designCloudUtils.createDesign(uid, newId, { title, document, preview, revision });
   designCacheUtils.write(uid, newId, { title, isDirty: false, remoteRevision: revision, document });
@@ -162,4 +177,4 @@ const designLibraryUtils = {
   remove,
 };
 
-export { designLibraryUtils };
+export { designLibraryUtils, type DesignList };

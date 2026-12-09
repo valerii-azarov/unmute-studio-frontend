@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Format, TemplateId, Theme } from '../content/types';
 import { buildTemplateDocument, getDefaultValues } from '../design/templates/templateBuilders';
 import type { DesignSummary } from '../design/types';
-import { designLibraryUtils } from '../designs/designLibraryUtils';
+import { designLibraryUtils, type DesignList } from '../designs/designLibraryUtils';
 import { openDesignUtils } from '../designs/openDesignUtils';
 import { fontUtils } from '../utils/fontUtils';
 import { useAuth } from './useAuth';
@@ -46,28 +46,33 @@ const useDesigns = () => {
     return uid;
   }, [uid]);
 
+  const applyList = useCallback((list: DesignList) => {
+    setDesigns(list.designs);
+    setStatus(list.isOffline ? 'offline' : 'ready');
+  }, []);
+
+  const addDesign = useCallback((design: DesignSummary) => {
+    setDesigns((current) => designLibraryUtils.sortByUpdated([design, ...current]));
+  }, []);
+
   const refresh = useCallback(async () => {
     if (!uid) return;
 
     setStatus('loading');
-    const list = await loadDesigns(uid);
-    setDesigns(list.designs);
-    setStatus(list.isOffline ? 'offline' : 'ready');
-  }, [uid]);
+    applyList(await loadDesigns(uid));
+  }, [uid, applyList]);
 
   useEffect(() => {
     if (!uid) return;
 
     let isActive = true;
     loadDesigns(uid).then((list) => {
-      if (!isActive) return;
-      setDesigns(list.designs);
-      setStatus(list.isOffline ? 'offline' : 'ready');
+      if (isActive) applyList(list);
     });
     return () => {
       isActive = false;
     };
-  }, [uid]);
+  }, [uid, applyList]);
 
   const create = useCallback(
     async ({ template, format, theme = 'dark', title }: CreateOptions) => {
@@ -76,10 +81,10 @@ const useDesigns = () => {
       const values = getDefaultValues(template);
       const document = buildTemplateDocument(template, { values, format, theme, photo: null });
       const created = await designLibraryUtils.create(owner, document, title);
-      setDesigns((current) => designLibraryUtils.sortByUpdated([created, ...current]));
+      addDesign(created);
       return created;
     },
-    [requireUid],
+    [requireUid, addDesign],
   );
 
   const open = useCallback((id: string) => openDesignUtils.open(requireUid(), id), [requireUid]);
@@ -87,10 +92,9 @@ const useDesigns = () => {
   const rename = useCallback(
     async (id: string, title: string) => {
       const name = await designLibraryUtils.rename(requireUid(), id, title);
+      const withNewTitle = (design: DesignSummary) => ({ ...design, title: name, updatedAt: Date.now() });
       setDesigns((current) =>
-        designLibraryUtils.sortByUpdated(
-          current.map((design) => (design.id === id ? { ...design, title: name, updatedAt: Date.now() } : design)),
-        ),
+        designLibraryUtils.sortByUpdated(current.map((design) => (design.id === id ? withNewTitle(design) : design))),
       );
     },
     [requireUid],
@@ -99,10 +103,10 @@ const useDesigns = () => {
   const duplicate = useCallback(
     async (id: string) => {
       const copy = await designLibraryUtils.duplicate(requireUid(), id);
-      setDesigns((current) => designLibraryUtils.sortByUpdated([copy, ...current]));
+      addDesign(copy);
       return copy;
     },
-    [requireUid],
+    [requireUid, addDesign],
   );
 
   const remove = useCallback(

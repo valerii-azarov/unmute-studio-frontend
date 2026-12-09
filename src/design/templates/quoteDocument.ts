@@ -49,7 +49,14 @@ const buildQuoteDocument = ({ values, format, theme }: TemplateInput): DesignDoc
   const eyebrowText = quoteUtils.getEyebrow(values);
   if (eyebrowText) {
     stack.push({
-      element: templateParts.createEyebrow('quote-eyebrow', eyebrowText, frame.side, 0, true, 'fg'),
+      element: templateParts.createEyebrow({
+        id: 'quote-eyebrow',
+        text: eyebrowText,
+        x: frame.side,
+        y: 0,
+        marker: true,
+        color: 'fg',
+      }),
       before: 0,
     });
   }
@@ -74,7 +81,14 @@ const buildQuoteDocument = ({ values, format, theme }: TemplateInput): DesignDoc
 
   const isEyebrowLast = Boolean(eyebrowText) && !values.title.trim();
   stack.push({
-    element: templateParts.createRect('quote-rule', frame.side, 0, RULE_WIDTH, RULE_HEIGHT, 'lime'),
+    element: templateParts.createRect({
+      id: 'quote-rule',
+      x: frame.side,
+      y: 0,
+      width: RULE_WIDTH,
+      height: RULE_HEIGHT,
+      fill: 'lime',
+    }),
     before: quote.ruleTop + (isEyebrowLast ? EYEBROW_GAP : 0),
   });
 

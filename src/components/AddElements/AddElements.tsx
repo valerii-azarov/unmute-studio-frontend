@@ -51,7 +51,7 @@ const AddElements = () => {
   const add = ({ element, index }: CreatedElement) => addElement(element, { index });
 
   const handleImage = (image: LoadedImage) => {
-    add(elementFactory.createImage(image.url, image.width, image.height, document));
+    add(elementFactory.createImage(image, document));
   };
 
   const renderButtons = (actions: AddAction[]) => {

@@ -121,20 +121,24 @@ const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDoc
     const ctaTop = cursor - ctaHeight;
     ctaText.y = ctaTop + (ctaHeight - ctaText.height) / 2;
     ctaElements.push(
-      templateParts.createRect('event-cta', frame.side, ctaTop, contentWidth, ctaHeight, 'lime'),
+      templateParts.createRect({
+        id: 'event-cta',
+        x: frame.side,
+        y: ctaTop,
+        width: contentWidth,
+        height: ctaHeight,
+        fill: 'lime',
+      }),
       ctaText,
-      {
+      templateParts.createBrand({
         id: 'event-cta-arrow',
-        type: 'brand',
         brand: 'arrow',
         color: 'on-lime',
         x: frame.side + contentWidth - event.ctaPaddingX - ARROW_SIZE,
         y: ctaTop + (ctaHeight - ARROW_SIZE) / 2,
         width: ARROW_SIZE,
         height: ARROW_SIZE,
-        rotation: 0,
-        opacity: 1,
-      },
+      }),
     );
     cursor = ctaTop - event.ctaTop;
   }
@@ -166,7 +170,16 @@ const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDoc
     const valueX = frame.side + LABEL_COLUMN + COLUMN_GAP;
     const rowElements: DesignElement[] = [];
     cursor -= LINE;
-    rowElements.push(templateParts.createRect('event-info-line-end', frame.side, cursor, contentWidth, LINE, 'line'));
+    rowElements.push(
+      templateParts.createRect({
+        id: 'event-info-line-end',
+        x: frame.side,
+        y: cursor,
+        width: contentWidth,
+        height: LINE,
+        fill: 'line',
+      }),
+    );
     [...rows].reverse().forEach((row) => {
       const label = templateParts.createText({
         ...LABEL_STYLE,
@@ -201,7 +214,14 @@ const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDoc
       value.y = contentTop + valueOffset;
       const lineTop = contentTop - event.rowPadding - LINE;
       rowElements.unshift(
-        templateParts.createRect(`event-${row.key}-line`, frame.side, lineTop, contentWidth, LINE, 'line'),
+        templateParts.createRect({
+          id: `event-${row.key}-line`,
+          x: frame.side,
+          y: lineTop,
+          width: contentWidth,
+          height: LINE,
+          fill: 'line',
+        }),
         label,
         value,
       );
@@ -231,7 +251,16 @@ const buildEventDocument = ({ values, format, theme }: TemplateInput): DesignDoc
 
   if (values.eyebrow.trim()) {
     const eyebrowTop = cursor - EYEBROW_GAP - templateParts.EYEBROW_HEIGHT;
-    main.unshift(templateParts.createEyebrow('event-eyebrow', values.eyebrow, frame.side, eyebrowTop, true, 'fg'));
+    main.unshift(
+      templateParts.createEyebrow({
+        id: 'event-eyebrow',
+        text: values.eyebrow,
+        x: frame.side,
+        y: eyebrowTop,
+        marker: true,
+        color: 'fg',
+      }),
+    );
   }
 
   elements.push(...header.elements, ...main, ...ctaElements);

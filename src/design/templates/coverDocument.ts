@@ -81,7 +81,16 @@ const buildCoverDocument = ({ values, format, theme, photo }: TemplateInput): De
 
   if (values.eyebrow.trim()) {
     const eyebrowTop = cursor - EYEBROW_GAP - templateParts.EYEBROW_HEIGHT;
-    mainTexts.unshift(templateParts.createEyebrow('cover-eyebrow', values.eyebrow, frame.side, eyebrowTop, true, 'fg'));
+    mainTexts.unshift(
+      templateParts.createEyebrow({
+        id: 'cover-eyebrow',
+        text: values.eyebrow,
+        x: frame.side,
+        y: eyebrowTop,
+        marker: true,
+        color: 'fg',
+      }),
+    );
     cursor = eyebrowTop;
   }
 

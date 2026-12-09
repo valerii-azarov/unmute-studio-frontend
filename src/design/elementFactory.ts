@@ -1,6 +1,7 @@
 import { FORMATS } from '../content/formats';
 import { ui } from '../content/ui';
 import { brandDrawUtils } from '../utils/brandDrawUtils';
+import type { LoadedImage } from '../utils/imageFileUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import type {
@@ -18,6 +19,7 @@ const CASCADE_STEP = 24;
 const CASCADE_LIMIT = 12;
 const SAME_CENTER_TOLERANCE_PX = 2;
 const IMAGE_MAX_SIDE = 600;
+const DEFAULT_FOCUS_Y = 50;
 const MIC_HEIGHT = 200;
 const LOGO_HEIGHT = 80;
 const WAVE_HEIGHT = 80;
@@ -138,16 +140,16 @@ const createText = (preset: TextPreset, document: DesignDocument): CreatedElemen
   return { element: { ...style, ...place(document, width, height), type: 'text', id: createId(), text } };
 };
 
-const createImage = (src: string, naturalWidth: number, naturalHeight: number, document: DesignDocument) => {
-  const ratio = naturalWidth / Math.max(naturalHeight, 1);
+const createImage = (image: LoadedImage, document: DesignDocument): CreatedElement => {
+  const ratio = image.width / Math.max(image.height, 1);
   const width = ratio >= 1 ? IMAGE_MAX_SIDE : Math.round(IMAGE_MAX_SIDE * ratio);
   const height = ratio >= 1 ? Math.round(IMAGE_MAX_SIDE / ratio) : IMAGE_MAX_SIDE;
   const element: ImageElement = {
     ...place(document, width, height),
     type: 'image',
     id: createId(),
-    src,
-    focusY: 50,
+    src: image.url,
+    focusY: DEFAULT_FOCUS_Y,
     fit: 'cover',
     cornerRadius: 0,
   };
