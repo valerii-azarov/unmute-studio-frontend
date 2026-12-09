@@ -35,7 +35,7 @@ const TextEditOverlay = ({ element, palette, width, height, scale, onCommit }: T
     textarea.select();
   }, []);
 
-  const finish = () => {
+  const handleFinish = () => {
     if (isDoneRef.current) return;
     isDoneRef.current = true;
     onCommit(draft);
@@ -44,7 +44,7 @@ const TextEditOverlay = ({ element, palette, width, height, scale, onCommit }: T
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Escape' || (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing)) {
       event.preventDefault();
-      finish();
+      handleFinish();
     }
   };
 
@@ -59,7 +59,7 @@ const TextEditOverlay = ({ element, palette, width, height, scale, onCommit }: T
         aria-label={element.text}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={handleKeyDown}
-        onBlur={finish}
+        onBlur={handleFinish}
         style={{
           left: element.x,
           top: element.y,

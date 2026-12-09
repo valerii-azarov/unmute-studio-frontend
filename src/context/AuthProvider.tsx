@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -7,11 +6,12 @@ import {
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ui } from '../content/ui';
-import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext';
 import { firebase } from '../firebase/firebase';
-import { authUtils } from '../utils/authUtils';
 import { transitionUtils } from '../transitions/transitionUtils';
+import { authUtils } from '../utils/authUtils';
+import { AuthContext, type AuthContextValue, type AuthStatus } from './authContext';
 
 const RETURN_RESET_DELAY_MS = 1000;
 
@@ -67,6 +67,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
 
     const signIn = () => {
       if (!auth) return;
+
       const attempt = attemptRef.current + 1;
       attemptRef.current = attempt;
       setError(null);

@@ -38,6 +38,7 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
     case 'duplicateElement': {
       const index = state.elements.findIndex((element) => element.id === action.id);
       if (index < 0) return state;
+
       const source = state.elements[index];
       const copy: DesignElement = {
         ...source,
@@ -52,6 +53,7 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       const index = state.elements.findIndex((element) => element.id === action.id);
       const toIndex = Math.max(0, Math.min(action.toIndex, state.elements.length - 1));
       if (index < 0 || index === toIndex) return state;
+
       const elements = [...state.elements];
       const [moved] = elements.splice(index, 1);
       elements.splice(toIndex, 0, moved);
@@ -60,6 +62,7 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
     case 'updateElement': {
       const target = state.elements.find((element) => element.id === action.id);
       if (!target || !hasChanges(target, action.patch)) return state;
+
       return {
         ...state,
         elements: state.elements.map((element) => {

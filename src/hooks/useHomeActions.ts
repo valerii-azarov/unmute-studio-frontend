@@ -70,6 +70,7 @@ const useHomeActions = ({ prefetch, create, rename, duplicate, remove }: DesignL
 
   const saveTitle = (title: string) => {
     if (dialog?.kind !== 'rename') return;
+
     return runInDialog(async () => {
       await rename(dialog.design.id, title);
       setDialog(null);

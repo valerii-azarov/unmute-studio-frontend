@@ -1,18 +1,17 @@
-import { PROPERTY_RANGES } from '../../design/propertyRanges';
-import { ui } from '../../content/ui';
 import { TEXT_MAX_LENGTH } from '../../content/limits';
-import { useDesign } from '../../hooks/useDesign';
-import { designTokens } from '../../design/designTokens';
-import type { FontToken, FontWeight, Palette, TextAlign, TextElement } from '../../design/types';
+import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
-import type { ElementPatch } from '../../design/types';
+import { designTokens } from '../../design/designTokens';
+import { PROPERTY_RANGES } from '../../design/propertyRanges';
+import type { ElementPatch, FontToken, Palette, TextAlign, TextElement } from '../../design/types';
+import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
 import { RangeField } from '../RangeField/RangeField';
 import { Segmented } from '../Segmented/Segmented';
 import { TextField } from '../TextField/TextField';
 import { textPropertiesUtils } from './utils/textPropertiesUtils';
 
-const FONT_OPTIONS = (Object.keys(designTokens.FONT_FAMILIES) as FontToken[]).map((font) => ({
+const FONT_OPTIONS = designTokens.FONT_TOKENS.map((font) => ({
   value: font,
   label: ui.freeMode.fonts[font],
 }));
@@ -43,11 +42,16 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
   const weights = designTokens.FONT_WEIGHTS[element.font];
   const weightOptions = weights.map((weight) => ({ value: String(weight), label: ui.freeMode.weights[weight] }));
 
-  const changeFont = (font: FontToken) => {
+  const handleFontChange = (font: FontToken) => {
     onChange({
       font,
       fontWeight: textPropertiesUtils.getNearestWeight(element.fontWeight, designTokens.FONT_WEIGHTS[font]),
     });
+  };
+
+  const handleWeightChange = (value: string) => {
+    const fontWeight = weights.find((weight) => String(weight) === value);
+    if (fontWeight) onChange({ fontWeight });
   };
 
   return (
@@ -58,13 +62,18 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         value={element.text}
         onChange={(text) => onChange({ text }, { coalesceKey: `text:${element.id}` })}
       />
-      <Segmented label={ui.freeMode.props.font} value={element.font} options={FONT_OPTIONS} onChange={changeFont} />
+      <Segmented
+        label={ui.freeMode.props.font}
+        value={element.font}
+        options={FONT_OPTIONS}
+        onChange={handleFontChange}
+      />
       {weightOptions.length > 1 && (
         <Segmented
           label={ui.freeMode.props.weight}
           value={String(element.fontWeight)}
           options={weightOptions}
-          onChange={(value) => onChange({ fontWeight: Number(value) as FontWeight })}
+          onChange={handleWeightChange}
         />
       )}
       <RangeField

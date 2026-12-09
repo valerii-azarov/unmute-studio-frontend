@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
 import { authUtils } from '../../utils/authUtils';
-import { ui } from '../../content/ui';
 import styles from './UserMenu.module.scss';
 
 const UserMenu = () => {
@@ -13,10 +13,11 @@ const UserMenu = () => {
   const firstName = authUtils.getFirstName(user.displayName, user.email);
   const initials = authUtils.getInitials(user.displayName, user.email);
   const showPhoto = Boolean(user.photoURL) && !hasBrokenPhoto;
+  const userTitle = [firstName, user.email].filter(Boolean).join(' · ');
 
   return (
     <div className={styles.menu}>
-      <div className={styles.user} title={[firstName, user.email].filter(Boolean).join(' · ')}>
+      <div className={styles.user} title={userTitle}>
         {showPhoto ? (
           <img
             className={styles.avatar}

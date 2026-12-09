@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { ui } from '../../content/ui';
 import { TITLE_MAX_LENGTH } from '../../content/limits';
+import { ui } from '../../content/ui';
 import { Dialog } from '../Dialog/Dialog';
 import { DialogCloseButton } from '../DialogCloseButton/DialogCloseButton';
 import styles from './RenameDialog.module.scss';
@@ -24,14 +24,14 @@ const RenameDialog = ({ title, error, isSaving, onSave, onClose }: RenameDialogP
     inputRef.current?.select();
   }, []);
 
-  const submit = (event: FormEvent) => {
+  const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!isEmpty && !isSaving) onSave(value);
   };
 
   return (
     <Dialog title={ui.home.renameDialog.title} onClose={onClose}>
-      <form className={styles.form} onSubmit={submit}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor={inputId}>
           {ui.home.renameDialog.label}
         </label>

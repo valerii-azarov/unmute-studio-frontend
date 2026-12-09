@@ -14,10 +14,11 @@ const LayersPanel = () => {
   const rows = [...document.elements].reverse();
   const labels = ui.freeMode.layers;
 
-  const startDrag = (event: PointerEvent<HTMLButtonElement>, id: string, index: number) => {
+  const handleDragStart = (event: PointerEvent<HTMLButtonElement>, id: string, index: number) => {
     const row = event.currentTarget.closest('li');
     const list = listRef.current;
     if (!row || !list) return;
+
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
@@ -31,13 +32,13 @@ const LayersPanel = () => {
     });
   };
 
-  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+  const handleDragMove = (event: PointerEvent<HTMLButtonElement>) => {
     if (!drag) return;
     const offset = event.clientY - drag.startY;
     setDrag({ ...drag, offset, targetIndex: layersPanelUtils.getTargetIndex(drag, offset, rows.length) });
   };
 
-  const endDrag = () => {
+  const handleDragEnd = () => {
     if (!drag) return;
     if (drag.targetIndex !== drag.startIndex) moveElement(drag.id, rows.length - 1 - drag.targetIndex);
     setDrag(null);
@@ -80,10 +81,10 @@ const LayersPanel = () => {
           type="button"
           className={styles.handle}
           aria-label={labels.drag}
-          onPointerDown={(event) => startDrag(event, element.id, index)}
-          onPointerMove={moveDrag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
+          onPointerDown={(event) => handleDragStart(event, element.id, index)}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
         >
           <span className={styles.grip} aria-hidden="true" />
         </button>

@@ -29,6 +29,7 @@ const Dialog = ({ title, origin = null, children, onClose }: DialogProps) => {
   useLayoutEffect(() => {
     const parts = getParts();
     if (!parts) return;
+
     dialogMotionUtils.open(parts);
     const stopScrollLock = dialogMotionUtils.lockPageScroll(parts);
     return () => {
@@ -40,6 +41,7 @@ const Dialog = ({ title, origin = null, children, onClose }: DialogProps) => {
   const close = useCallback(async () => {
     const parts = getParts();
     if (isClosingRef.current) return;
+
     isClosingRef.current = true;
     if (parts) await dialogMotionUtils.close(parts).catch(console.error);
     onClose();

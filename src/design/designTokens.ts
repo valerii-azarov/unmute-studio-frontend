@@ -49,8 +49,11 @@ const FONT_WEIGHTS: Record<FontToken, FontWeight[]> = {
   script: [400],
 };
 
+const FONT_TOKENS: FontToken[] = ['display', 'body', 'script'];
+
 const designTokens = {
   PALETTES,
+  FONT_TOKENS,
   FONT_FAMILIES,
   FONT_WEIGHTS,
 };

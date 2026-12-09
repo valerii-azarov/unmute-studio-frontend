@@ -21,6 +21,7 @@ const useStageDownload = (
   const download = async () => {
     const stage = stageRef.current;
     if (!stage || isExporting) return;
+
     setIsExporting(true);
     setHasError(false);
     beforeExport();

@@ -77,6 +77,7 @@ const rebuildTemplateDocument = ({ current, values, format, photo, mode }: Rebui
       return [mode === 'reset' ? rebuilt : keepStyle(element, rebuilt)];
     }
     if (heightRatio === 1) return [element];
+
     const centerY = element.y + element.height / 2;
     return [{ ...element, y: centerY * heightRatio - element.height / 2 }];
   });

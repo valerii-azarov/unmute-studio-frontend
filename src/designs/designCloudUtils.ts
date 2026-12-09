@@ -12,10 +12,10 @@ import {
   updateDoc,
   type DocumentData,
 } from 'firebase/firestore/lite';
+import { isFormat, isTemplateId, isTheme } from '../content/ids';
 import type { Format, TemplateId } from '../content/types';
 import type { DesignDocument, DesignRecord, DesignSummary } from '../design/types';
 import { firestore } from '../firebase/firestore';
-import { FORMAT_IDS, TEMPLATE_IDS, THEME_IDS } from '../content/ids';
 
 const SCHEMA_VERSION = 1;
 const REMOTE_TIMEOUT_MS = 5000;
@@ -53,26 +53,38 @@ const createRevision = () => {
 
 const toMillis = (value: unknown) => (value instanceof Timestamp ? value.toMillis() : null);
 
+const isStoredDocument = (value: unknown, template: TemplateId, format: Format): value is DesignDocument => {
+  if (!value || typeof value !== 'object') return false;
+
+  const stored = value as Partial<DesignDocument>;
+  return (
+    Array.isArray(stored.elements) &&
+    typeof stored.background === 'string' &&
+    stored.template === template &&
+    stored.format === format
+  );
+};
+
 const parseDocument = (content: unknown, template: TemplateId, format: Format): DesignDocument | null => {
   if (typeof content !== 'string') return null;
+
   try {
-    const parsed = JSON.parse(content) as Partial<DesignDocument> | null;
-    if (!parsed || !Array.isArray(parsed.elements) || typeof parsed.background !== 'string') return null;
-    if (parsed.template !== template || parsed.format !== format) return null;
-    return parsed as DesignDocument;
+    const parsed: unknown = JSON.parse(content);
+    return isStoredDocument(parsed, template, format) ? parsed : null;
   } catch {
     return null;
   }
 };
 
 const toSummary = (id: string, data: DocumentData): DesignSummary | null => {
-  if (!TEMPLATE_IDS.includes(data.template) || !FORMAT_IDS.includes(data.format)) return null;
+  if (!isTemplateId(data.template) || !isFormat(data.format)) return null;
+
   return {
     id,
     title: typeof data.title === 'string' ? data.title : '',
     template: data.template,
     format: data.format,
-    theme: THEME_IDS.includes(data.theme) ? data.theme : 'dark',
+    theme: isTheme(data.theme) ? data.theme : 'dark',
     preview: typeof data.preview === 'string' ? data.preview : null,
     createdAt: toMillis(data.createdAt),
     updatedAt: toMillis(data.updatedAt),
@@ -82,8 +94,10 @@ const toSummary = (id: string, data: DocumentData): DesignSummary | null => {
 const toRecord = (id: string, data: DocumentData): DesignRecord | null => {
   const summary = toSummary(id, data);
   if (!summary || data.schemaVersion !== SCHEMA_VERSION) return null;
+
   const document = parseDocument(data.content, summary.template, summary.format);
   if (!document) return null;
+
   return { ...summary, revision: typeof data.revision === 'string' ? data.revision : '', document };
 };
 

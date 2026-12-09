@@ -1,8 +1,8 @@
-import { useAuth } from '../../hooks/useAuth';
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { SoundWave } from '../../brand/SoundWave/SoundWave';
 import { Topbar } from '../../components/Topbar/Topbar';
 import { ui } from '../../content/ui';
+import { useAuth } from '../../hooks/useAuth';
 import styles from './Login.module.scss';
 
 const HERO_WAVE = { bars: 28, height: 120, barWidth: 8, gap: 10 };

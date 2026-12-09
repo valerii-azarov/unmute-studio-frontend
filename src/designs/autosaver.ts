@@ -93,6 +93,7 @@ const createAutosaver = ({ sessionRef, previewRef, onStatus, onLocalError }: Aut
 
   const readPreview = (session: DesignSession) => {
     if (!isCurrent(session)) return undefined;
+
     try {
       return previewRef.current() ?? undefined;
     } catch (error) {
@@ -123,6 +124,7 @@ const createAutosaver = ({ sessionRef, previewRef, onStatus, onLocalError }: Aut
 
   const scheduleRetry = () => {
     if (timers.retry !== undefined) return;
+
     timers.retry = window.setTimeout(() => {
       timers.retry = undefined;
       syncAll();

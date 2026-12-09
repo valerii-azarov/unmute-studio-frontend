@@ -2,8 +2,8 @@ import { FORMATS } from '../../content/formats';
 import type { Format } from '../../content/types';
 import { coverUtils } from '../../templates/Cover/utils/coverUtils';
 import type { DesignDocument, DesignElement } from '../types';
-import type { TemplateInput } from './templateTypes';
 import { templateParts } from './templateParts';
+import type { TemplateInput } from './templateTypes';
 
 const COVER: Record<Format, { numberSize: number; numberTop: number; subtitleSize: number; photoGap: number }> = {
   post: { numberSize: 760, numberTop: 120, subtitleSize: 34, photoGap: 56 },

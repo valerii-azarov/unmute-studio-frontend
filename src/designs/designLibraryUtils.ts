@@ -1,8 +1,8 @@
 import { FORMAT_IDS, TEMPLATE_IDS } from '../content/ids';
-import type { TemplateId } from '../content/types';
-import { ui } from '../content/ui';
 import { TITLE_MAX_LENGTH } from '../content/limits';
 import { LOCALE } from '../content/locale';
+import type { TemplateId } from '../content/types';
+import { ui } from '../content/ui';
 import type { DesignDocument, DesignSummary } from '../design/types';
 import { asyncUtils } from '../utils/asyncUtils';
 import { designCacheUtils, type CachedDesign, type CachedEntry } from './designCacheUtils';
@@ -109,6 +109,7 @@ const migrateLegacy = async (uid: string) => {
     for (const format of FORMAT_IDS) {
       const legacy = await legacyDesignUtils.load(template, format);
       if (!legacy) continue;
+
       try {
         await create(uid, legacy);
         await legacyDesignUtils.clear(template, format);

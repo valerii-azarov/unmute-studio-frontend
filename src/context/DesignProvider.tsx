@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useReducer, useState, type ReactNode } from 'react';
 import type { Theme } from '../content/types';
-import { createHistory, withHistory } from '../design/history';
 import { elementFactory } from '../design/elementFactory';
+import { createHistory, withHistory } from '../design/history';
 import type { DesignDocument, DesignElement, ElementPatch } from '../design/types';
 import { DesignContext, type DesignContextValue, type UpdateOptions } from './designContext';
 

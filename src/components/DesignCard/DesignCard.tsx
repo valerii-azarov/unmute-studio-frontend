@@ -21,17 +21,19 @@ const DesignCard = ({ design, isBusy, enterIndex, onOpen, onRename, onDuplicate,
 
   useEffect(() => {
     if (!isMenuOpen) return;
-    const handlePointer = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setIsMenuOpen(false);
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const isInside = event.target instanceof Node && menuRef.current?.contains(event.target);
+      if (!isInside) setIsMenuOpen(false);
     };
-    const handleKey = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsMenuOpen(false);
     };
-    window.addEventListener('pointerdown', handlePointer);
-    window.addEventListener('keydown', handleKey);
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('pointerdown', handlePointer);
-      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
 

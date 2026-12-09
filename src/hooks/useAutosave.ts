@@ -47,6 +47,7 @@ const useAutosave = ({ document, loadId, sessionRef, getPreview }: AutosaveOptio
     const isSaveRequested = consumePendingSync(session);
     if (isSaveRequested || document !== baseline.document) baseline.hasChanged = true;
     if (!baseline.hasChanged) return;
+
     autosaver.schedule({ session, document });
     return autosaver.cancelScheduled;
   }, [document, getAutosaver, loadId, sessionRef]);

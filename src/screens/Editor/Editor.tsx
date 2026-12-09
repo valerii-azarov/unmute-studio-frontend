@@ -1,19 +1,19 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Canvas } from '../../components/Canvas/Canvas';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
+import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { EditorPanel } from '../../components/EditorPanel/EditorPanel';
 import { Preview } from '../../components/Preview/Preview';
-import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { FORMATS } from '../../content/formats';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateId, TemplateViewProps, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
 import { useOverflowCheck } from '../../hooks/useOverflowCheck';
+import { routeUtils } from '../../routes/utils/routeUtils';
 import { Cover } from '../../templates/Cover/Cover';
 import { Event } from '../../templates/Event/Event';
 import { Quote } from '../../templates/Quote/Quote';
 import { exportUtils } from '../../utils/exportUtils';
-import { routeUtils } from '../../routes/utils/routeUtils';
 import styles from './Editor.module.scss';
 
 const TEMPLATE_RENDERERS: Record<TemplateId, (props: TemplateViewProps) => ReactNode> = {
@@ -45,11 +45,11 @@ const Editor = () => {
     setValuesById((previous) => ({ ...previous, [template.id]: { ...previous[template.id], [key]: value } }));
   };
 
-  const resetValues = () => {
+  const handleReset = () => {
     setValuesById((previous) => ({ ...previous, [template.id]: { ...template.defaults } }));
   };
 
-  const download = async () => {
+  const handleDownload = async () => {
     const node = canvasRef.current;
     if (!node || isExporting) return;
 
@@ -93,13 +93,18 @@ const Editor = () => {
           onFormatChange={setFormat}
           onThemeChange={setTheme}
           onValueChange={setValue}
-          onReset={resetValues}
+          onReset={handleReset}
           onPhotoChange={setPhoto}
         />
       </aside>
 
       <div className={styles.actions}>
-        <DownloadBar hasOverflow={hasOverflow} hasError={hasError} isExporting={isExporting} onDownload={download} />
+        <DownloadBar
+          hasOverflow={hasOverflow}
+          hasError={hasError}
+          isExporting={isExporting}
+          onDownload={handleDownload}
+        />
       </div>
     </div>
   );

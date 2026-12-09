@@ -1,7 +1,7 @@
 import { splashConfig } from '../../config/splashConfig';
 import { ui } from '../../content/ui';
-import { loadingUtils } from './utils/loadingUtils';
 import { classNameUtils } from '../../utils/classNameUtils';
+import { loadingUtils } from './utils/loadingUtils';
 import styles from './Loading.module.scss';
 
 const RINGS = 3;

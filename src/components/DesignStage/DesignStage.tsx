@@ -3,9 +3,9 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Box } from 'konva/lib/shapes/Transformer';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
-import { layoutConfig } from '../../config/layoutConfig';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
 import { elementNodeUtils } from '../../canvas/ElementNode/utils/elementNodeUtils';
+import { layoutConfig } from '../../config/layoutConfig';
 import { FORMATS } from '../../content/formats';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
@@ -59,6 +59,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
   useEffect(() => {
     const transformer = transformerRef.current;
     if (!transformer) return;
+
     const canAttach = selectedId && !editingId && !selected?.hidden;
     const node = canAttach ? stageRef.current?.findOne(`#${selectedId}`) : null;
     transformer.nodes(node ? [node] : []);
@@ -69,6 +70,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
     if (editingId && window.document.activeElement instanceof HTMLElement) window.document.activeElement.blur();
     const target = event.target;
     if (target.findAncestor('Transformer', true)) return;
+
     const elementNode = target.findAncestor('.element', true);
     select(elementNode ? elementNode.id() : null);
   };
@@ -76,6 +78,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
   const drawGuides = (guides: ActiveGuides | null) => {
     const group = guidesRef.current;
     if (!group) return;
+
     group.destroyChildren();
     guides?.vertical.forEach((x) => group.add(createGuideLine([x, 0, x, height], scale)));
     guides?.horizontal.forEach((y) => group.add(createGuideLine([0, y, width, y], scale)));
@@ -106,6 +109,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
     }
     const layer = node.getLayer();
     if (!layer) return;
+
     const box = node.getClientRect({ relativeTo: layer });
     const threshold = guideUtils.getThreshold(scale);
     const snapX = guideUtils.findSnap(guideUtils.getEdgesX(box), targets.vertical, threshold);
@@ -132,12 +136,12 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
     return { x: x.value * scale, y: y.value * scale };
   };
 
-  const startEditing = (id: string) => {
+  const handleStartEditing = (id: string) => {
     select(id);
     setEditingId(id);
   };
 
-  const commitText = (text: string) => {
+  const handleTextCommit = (text: string) => {
     if (editing && text !== editing.text) updateElement(editing.id, { text });
     setEditingId(null);
   };
@@ -173,7 +177,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
                       palette={palette}
                       isEditing={element.id === editing?.id}
                       onChange={updateElement}
-                      onStartEditing={startEditing}
+                      onStartEditing={handleStartEditing}
                     />
                   );
                 })}
@@ -214,7 +218,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
               width={width}
               height={height}
               scale={scale}
-              onCommit={commitText}
+              onCommit={handleTextCommit}
             />
           )}
         </div>

@@ -3,7 +3,7 @@ import { transitionConfig } from '../config/transitionConfig';
 const LOW_END_CORES = 2;
 const LOW_END_MEMORY_GB = 4;
 const SLOW_DEVICE_KEY = 'unmute-studio:slow-device';
-const SLOW_RUNS_KEY = 'unmute-studio:slow-strikes';
+const SLOW_STRIKES_KEY = 'unmute-studio:slow-strikes';
 const SLOW_RUNS_TO_MARK = 2;
 const SLOW_FRAME_MS = 50;
 const PAUSED_FRAME_MS = 250;
@@ -11,6 +11,8 @@ const SLOW_FRAME_SHARE = 0.34;
 const MIN_MEASURED_FRAMES = 8;
 
 type DurationName = 'page' | 'shared' | 'auth' | 'dialog';
+
+type NavigatorWithMemory = Navigator & { deviceMemory?: number };
 
 const DURATIONS: Record<DurationName, number> = {
   page: transitionConfig.pageMs,
@@ -37,8 +39,9 @@ const writeStorage = (key: string, value: string) => {
 
 const detectLowEnd = () => {
   if (transitionConfig.lowEndMode !== 'auto') return transitionConfig.lowEndMode === 'on';
+
   const cores = navigator.hardwareConcurrency ?? LOW_END_CORES + 1;
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const memory = (navigator as NavigatorWithMemory).deviceMemory;
   const isWeakHardware = cores <= LOW_END_CORES || (memory !== undefined && memory <= LOW_END_MEMORY_GB);
   return readStorage(SLOW_DEVICE_KEY) === 'true' || isWeakHardware;
 };
@@ -47,9 +50,9 @@ const isLowEnd = () => document.documentElement.dataset.lowEnd === 'true';
 
 const applyDurations = () => {
   const root = document.documentElement;
-  const lowEnd = detectLowEnd();
-  const speed = lowEnd ? transitionConfig.lowEndSpeed : 1;
-  root.dataset.lowEnd = String(lowEnd);
+  const isLowEndDevice = detectLowEnd();
+  const speed = isLowEndDevice ? transitionConfig.lowEndSpeed : 1;
+  root.dataset.lowEnd = String(isLowEndDevice);
   (Object.keys(DURATIONS) as DurationName[]).forEach((name) => {
     root.style.setProperty(`--vt-${name}`, `${DURATIONS[name] * speed}ms`);
   });
@@ -60,10 +63,11 @@ const getDuration = (name: DurationName) => {
   return Number.isFinite(value) && value > 0 ? value : DURATIONS[name];
 };
 
-const rememberRun = (isSlow: boolean) => {
-  const slowRunsInRow = isSlow ? Number(readStorage(SLOW_RUNS_KEY) ?? 0) + 1 : 0;
-  writeStorage(SLOW_RUNS_KEY, String(slowRunsInRow));
+const recordRunResult = (isSlow: boolean) => {
+  const slowRunsInRow = isSlow ? Number(readStorage(SLOW_STRIKES_KEY) ?? 0) + 1 : 0;
+  writeStorage(SLOW_STRIKES_KEY, String(slowRunsInRow));
   if (slowRunsInRow < SLOW_RUNS_TO_MARK) return;
+
   writeStorage(SLOW_DEVICE_KEY, 'true');
   applyDurations();
 };
@@ -97,10 +101,12 @@ const isSlowRun = (frames: number[]) => {
 
 const measureFrames = async (finished: Promise<unknown>) => {
   if (transitionConfig.lowEndMode !== 'auto' || isLowEnd()) return;
+
   const frames = await recordFrames(finished);
   if (wasPaused(frames)) return;
+
   const measured = frames.slice(1);
-  if (measured.length >= MIN_MEASURED_FRAMES) rememberRun(isSlowRun(measured));
+  if (measured.length >= MIN_MEASURED_FRAMES) recordRunResult(isSlowRun(measured));
 };
 
 const performanceUtils = {

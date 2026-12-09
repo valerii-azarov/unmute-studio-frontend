@@ -19,7 +19,7 @@ const AddElements = () => {
     addElement(element, { index });
   };
 
-  const addPhoto = async (file: File) => {
+  const handlePhotoFile = async (file: File) => {
     try {
       const image = await imageFileUtils.readImage(file);
       add(elementFactory.createImage(image.url, image.width, image.height, document));
@@ -53,7 +53,7 @@ const AddElements = () => {
       <div className={styles.block}>
         <span className={styles.label}>{labels.media}</span>
         <div className={styles.grid}>
-          <FileButton className={styles.button} onFile={addPhoto}>
+          <FileButton className={styles.button} onFile={handlePhotoFile}>
             {labels.photo}
           </FileButton>
           {SHAPE_PRESETS.map((preset) => {

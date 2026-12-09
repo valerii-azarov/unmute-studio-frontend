@@ -20,6 +20,7 @@ const savePhotos = async (designId: string, document: DesignDocument) => {
     const key = photoRefUtils.getPhotoKey(designId, element.id);
     usedKeys.add(key);
     if (savedSources.get(key) === element.src) continue;
+
     const blob = await fetch(element.src).then((response) => response.blob());
     await imageDatabaseUtils.writeBlob(key, blob);
     savedSources.set(key, element.src);
@@ -30,9 +31,11 @@ const savePhotos = async (designId: string, document: DesignDocument) => {
 
 const restoreElement = async (element: DesignElement): Promise<DesignElement> => {
   if (element.type !== 'image' || !photoRefUtils.isPhotoRef(element.src)) return element;
+
   const key = photoRefUtils.getRefKey(element.src);
   const blob = await imageDatabaseUtils.readBlob(key);
   if (!blob) return element;
+
   const url = URL.createObjectURL(blob);
   savedSources.set(key, url);
   return { ...element, src: url };
@@ -45,10 +48,13 @@ const restorePhotos = async (document: DesignDocument): Promise<DesignDocument> 
 
 const copyElement = async (fromId: string, toId: string, element: DesignElement): Promise<DesignElement> => {
   if (element.type !== 'image' || !photoRefUtils.isPhotoRef(element.src)) return element;
+
   const sourceKey = photoRefUtils.getRefKey(element.src);
   if (!sourceKey.startsWith(`${fromId}:`)) return element;
+
   const blob = await imageDatabaseUtils.readBlob(sourceKey);
   if (!blob) return element;
+
   const key = photoRefUtils.getPhotoKey(toId, element.id);
   await imageDatabaseUtils.writeBlob(key, blob);
   return { ...element, src: photoRefUtils.toRef(key) };

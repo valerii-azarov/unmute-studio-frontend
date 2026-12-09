@@ -112,7 +112,7 @@ const FreeEditorContent = ({
   useDeleteShortcut(hasSelection && !editingId, removeSelected);
   useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
 
-  const restart = () => {
+  const handleRestart = () => {
     setIsRestartOpen(false);
     return actions.restart();
   };
@@ -152,7 +152,7 @@ const FreeEditorContent = ({
           text={ui.freeMode.storage.restartText}
           confirmLabel={ui.freeMode.storage.restartConfirm}
           cancelLabel={ui.freeMode.storage.cancel}
-          onConfirm={restart}
+          onConfirm={handleRestart}
           onCancel={closeRestart}
         />
       )}

@@ -2,6 +2,7 @@ import { FORMATS } from '../content/formats';
 import { ui } from '../content/ui';
 import { brandDrawUtils } from '../utils/brandDrawUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
+import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import type {
   BrandElement,
   BrandKind,
@@ -12,7 +13,6 @@ import type {
   ShapeElement,
   TextElement,
 } from './types';
-import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 
 const CASCADE_STEP = 24;
 const CASCADE_LIMIT = 12;

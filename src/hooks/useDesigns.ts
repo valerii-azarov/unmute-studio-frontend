@@ -48,6 +48,7 @@ const useDesigns = () => {
 
   const refresh = useCallback(async () => {
     if (!uid) return;
+
     setStatus('loading');
     const list = await loadDesigns(uid);
     setDesigns(list.designs);
@@ -56,6 +57,7 @@ const useDesigns = () => {
 
   useEffect(() => {
     if (!uid) return;
+
     let isActive = true;
     loadDesigns(uid).then((list) => {
       if (!isActive) return;

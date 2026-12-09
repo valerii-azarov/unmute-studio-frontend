@@ -1,8 +1,8 @@
-import { DEFAULT_STROKE_WIDTH, PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
-import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
+import { DEFAULT_STROKE_WIDTH, PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { ElementPatch, Palette, ShapeElement } from '../../design/types';
+import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
 import { RangeField } from '../RangeField/RangeField';
 
@@ -15,6 +15,14 @@ type ShapePropertiesProps = {
 const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) => {
   const { endCoalesce } = useDesign();
   const props = ui.freeMode.props;
+
+  const handleThicknessChange = (thickness: number) => {
+    const centerY = element.y + element.height / 2;
+    onChange(
+      { height: thickness, strokeWidth: thickness, y: centerY - thickness / 2 },
+      { coalesceKey: `thickness:${element.id}` },
+    );
+  };
 
   if (element.shape === 'line') {
     return (
@@ -31,13 +39,7 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
           value={element.height}
           {...PROPERTY_RANGES.strokeWidth}
           unit="px"
-          onChange={(thickness) => {
-            const centerY = element.y + element.height / 2;
-            onChange(
-              { height: thickness, strokeWidth: thickness, y: centerY - thickness / 2 },
-              { coalesceKey: `thickness:${element.id}` },
-            );
-          }}
+          onChange={handleThicknessChange}
         />
       </>
     );

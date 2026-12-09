@@ -50,6 +50,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
     const node = event.currentTarget as Konva.Group;
     const start = liveRef.current;
     if (element.type !== 'text' || !start || !elementNodeUtils.isSideResize(node)) return;
+
     const size = elementNodeUtils.fitTextWidth(element, start.width * node.scaleX());
     elementNodeUtils.applyLiveTextSize(node, size, start.height);
     liveRef.current = size;

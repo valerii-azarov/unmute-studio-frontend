@@ -80,6 +80,7 @@ const chooseVersion = (uid: string, id: string, cached: CachedDesign | null, rem
     return cached && prefersCache(cached, record) ? fromCache(uid, id, cached, record) : fromRemote(uid, record);
   if (!cached) return null;
   if (!isDeletedElsewhere(remote, cached)) return fromCache(uid, id, cached);
+
   designCacheUtils.remove(uid, id);
   return null;
 };

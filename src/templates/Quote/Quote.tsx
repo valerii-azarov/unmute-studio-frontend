@@ -3,8 +3,8 @@ import { RichText } from '../../brand/RichText/RichText';
 import type { TemplateViewProps } from '../../content/types';
 import { CanvasFooter } from '../CanvasFooter/CanvasFooter';
 import { CanvasHeader } from '../CanvasHeader/CanvasHeader';
-import styles from './Quote.module.scss';
 import { quoteUtils } from './utils/quoteUtils';
+import styles from './Quote.module.scss';
 
 const Quote = ({ values, format }: TemplateViewProps) => {
   const number = values.number.trim();

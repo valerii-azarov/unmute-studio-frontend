@@ -3,8 +3,8 @@ import type { Format } from '../../content/types';
 import { eventUtils } from '../../templates/Event/utils/eventUtils';
 import { textLayoutUtils } from '../../utils/textLayoutUtils';
 import type { DesignDocument, DesignElement } from '../types';
-import type { TemplateInput } from './templateTypes';
 import { templateParts } from './templateParts';
+import type { TemplateInput } from './templateTypes';
 
 const EVENT: Record<
   Format,

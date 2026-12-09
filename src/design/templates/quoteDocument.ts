@@ -3,8 +3,8 @@ import type { Format } from '../../content/types';
 import { quoteUtils } from '../../templates/Quote/utils/quoteUtils';
 import { textLayoutUtils } from '../../utils/textLayoutUtils';
 import type { DesignDocument, DesignElement } from '../types';
-import type { TemplateInput } from './templateTypes';
 import { templateParts } from './templateParts';
+import type { TemplateInput } from './templateTypes';
 
 const QUOTE: Record<Format, { numberSize: number; numberBottom: number; ruleTop: number; ruleBottom: number }> = {
   post: { numberSize: 640, numberBottom: 130, ruleTop: 52, ruleBottom: 48 },

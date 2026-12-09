@@ -21,6 +21,7 @@ const withHistory = (state: HistoryState, action: HistoryAction): HistoryState =
   switch (action.type) {
     case 'undo': {
       if (!state.past.length) return state;
+
       const previous = state.past[state.past.length - 1];
       return {
         past: state.past.slice(0, -1),

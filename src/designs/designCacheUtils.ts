@@ -26,6 +26,7 @@ const getKey = (uid: string, id: string) => `${getPrefix(uid)}${id}`;
 
 const isCachedDesign = (value: unknown): value is CachedDesign => {
   if (!value || typeof value !== 'object') return false;
+
   const cached = value as Partial<CachedDesign>;
   return (
     cached.version === CACHE_VERSION && typeof cached.savedAt === 'number' && Array.isArray(cached.document?.elements)

@@ -15,6 +15,7 @@ const matchRoute = (name: RouteName, path: string): Route | null => {
   const patternParts = splitPath(ROUTES[name].path);
   const pathParts = splitPath(path);
   if (patternParts.length !== pathParts.length) return null;
+
   const params: Record<string, string> = {};
   for (const [index, part] of patternParts.entries()) {
     const value = decodeURIComponent(pathParts[index]);
@@ -49,6 +50,7 @@ const normalizeUrl = () => {
   const source = hash.startsWith('#/') ? hash.slice(1) : pathname;
   const path = toPath(parsePath(source));
   if (path === pathname && !hash.startsWith('#/')) return;
+
   window.history.replaceState(window.history.state, '', `${path}${search}`);
 };
 
@@ -66,20 +68,20 @@ const replace = (route: Route) => {
   notify(false);
 };
 
+const readState = (): RouteState => window.history.state ?? {};
+
 const openFromHome = (route: Route) => {
-  const state = (window.history.state as RouteState | null) ?? {};
+  const state = readState();
   window.history.replaceState({ ...state, scrollY: window.scrollY }, '');
   navigate(route, { fromHome: true });
 };
 
 const restoreScroll = () => {
-  const state = window.history.state as RouteState | null;
-  window.scrollTo(0, state?.scrollY ?? 0);
+  window.scrollTo(0, readState().scrollY ?? 0);
 };
 
 const goHome = () => {
-  const state = window.history.state as RouteState | null;
-  if (state?.fromHome) {
+  if (readState().fromHome) {
     window.history.back();
     return;
   }
@@ -89,6 +91,7 @@ const goHome = () => {
 const sendToLogin = () => {
   const route = getRoute();
   if (ROUTES[route.name].access === 'guest') return;
+
   try {
     sessionStorage.setItem(RETURN_KEY, toPath(route));
   } catch (error) {

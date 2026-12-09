@@ -21,6 +21,7 @@ const getImagePrefixes = (template: TemplateId, format: Format) => {
 
 const isLegacyDesign = (value: unknown, template: TemplateId, format: Format): value is LegacyDesign => {
   if (!value || typeof value !== 'object') return false;
+
   const stored = value as Partial<LegacyDesign>;
   return (
     stored.version === VERSION &&

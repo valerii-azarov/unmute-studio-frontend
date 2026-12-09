@@ -1,7 +1,7 @@
+import { LOCALE } from '../../../content/locale';
 import type { Format } from '../../../content/types';
 import { ui } from '../../../content/ui';
 import type { DesignSummary } from '../../../design/types';
-import { LOCALE } from '../../../content/locale';
 import { numberUtils } from '../../../utils/numberUtils';
 
 type DesignFilter = 'all' | Format;

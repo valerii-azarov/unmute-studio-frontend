@@ -12,6 +12,7 @@ const useOpenedDesign = (uid: string | null, designId: string) => {
 
   useEffect(() => {
     if (!uid) return;
+
     let isActive = true;
     const key = `${uid}:${designId}`;
     if (requestRef.current?.key !== key) {

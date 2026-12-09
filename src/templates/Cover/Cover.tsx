@@ -3,8 +3,8 @@ import { RichText } from '../../brand/RichText/RichText';
 import type { TemplateViewProps } from '../../content/types';
 import { CanvasFooter } from '../CanvasFooter/CanvasFooter';
 import { CanvasHeader } from '../CanvasHeader/CanvasHeader';
-import styles from './Cover.module.scss';
 import { coverUtils } from './utils/coverUtils';
+import styles from './Cover.module.scss';
 
 const Cover = ({ values, format, photo }: TemplateViewProps) => {
   const titleSize = coverUtils.getTitleSize(values.title, format);

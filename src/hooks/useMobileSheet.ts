@@ -11,6 +11,7 @@ const useMobileSheet = (hasSelection: boolean) => {
   useEffect(() => {
     const actions = actionsRef.current;
     if (!actions) return;
+
     const observer = new ResizeObserver(() => setActionsHeight(actions.offsetHeight));
     observer.observe(actions);
     return () => {

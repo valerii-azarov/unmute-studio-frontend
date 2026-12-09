@@ -1,12 +1,12 @@
-import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
-import { useDesign } from '../../hooks/useDesign';
 import type { UpdateOptions } from '../../context/designContext';
+import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
+import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
+import { HistoryButtons } from '../HistoryButtons/HistoryButtons';
 import { ImageProperties } from '../ImageProperties/ImageProperties';
 import { LayerOrder } from '../LayerOrder/LayerOrder';
-import { HistoryButtons } from '../HistoryButtons/HistoryButtons';
 import { RangeField } from '../RangeField/RangeField';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
 import { TextProperties } from '../TextProperties/TextProperties';
@@ -24,23 +24,29 @@ type ElementPropertiesProps = {
 const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, onDone }: ElementPropertiesProps) => {
   const { endCoalesce } = useDesign();
   const props = ui.freeMode.props;
-  const change = (patch: ElementPatch, options?: UpdateOptions) => onChange(element.id, patch, options);
+  const opacityPercent = Math.round(element.opacity * PROPERTY_RANGES.opacityPercent.max);
+
+  const handleChange = (patch: ElementPatch, options?: UpdateOptions) => onChange(element.id, patch, options);
+
+  const handleOpacityChange = (percent: number) => {
+    handleChange({ opacity: percent / PROPERTY_RANGES.opacityPercent.max }, { coalesceKey: `opacity:${element.id}` });
+  };
 
   const renderFields = () => {
     switch (element.type) {
       case 'text':
-        return <TextProperties element={element} palette={palette} onChange={change} />;
+        return <TextProperties element={element} palette={palette} onChange={handleChange} />;
       case 'image':
-        return <ImageProperties element={element} onChange={change} />;
+        return <ImageProperties element={element} onChange={handleChange} />;
       case 'shape':
-        return <ShapeProperties element={element} palette={palette} onChange={change} />;
+        return <ShapeProperties element={element} palette={palette} onChange={handleChange} />;
       case 'brand':
         return (
           <ColorTokenField
             label={props.color}
             value={element.color}
             palette={palette}
-            onChange={(color) => color && change({ color })}
+            onChange={(color) => color && handleChange({ color })}
           />
         );
     }
@@ -64,12 +70,10 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
       <RangeField
         onCommit={endCoalesce}
         label={props.opacity}
-        value={Math.round(element.opacity * PROPERTY_RANGES.opacityPercent.max)}
+        value={opacityPercent}
         {...PROPERTY_RANGES.opacityPercent}
         unit="%"
-        onChange={(value) =>
-          change({ opacity: value / PROPERTY_RANGES.opacityPercent.max }, { coalesceKey: `opacity:${element.id}` })
-        }
+        onChange={handleOpacityChange}
       />
 
       <LayerOrder id={element.id} />

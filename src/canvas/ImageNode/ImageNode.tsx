@@ -2,8 +2,8 @@ import { Group, Image, Rect, Text } from 'react-konva';
 import { ui } from '../../content/ui';
 import { designTokens } from '../../design/designTokens';
 import type { ImageElement } from '../../design/types';
-import { useImageElement } from '../../hooks/useImageElement';
 import { photoRefUtils } from '../../designs/photoRefUtils';
+import { useImageElement } from '../../hooks/useImageElement';
 import { canvasUtils, HIT_FILL } from '../canvasUtils';
 import { imageNodeUtils } from './utils/imageNodeUtils';
 

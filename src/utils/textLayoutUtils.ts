@@ -230,12 +230,15 @@ const layoutText = (style: TextStyle): TextLayout => {
 
   const avoidOrphan = (result: Item[][]) => {
     if (!style.pretty || result.length < 2) return result;
+
     const last = result[result.length - 1];
     const previous = result[result.length - 2];
     if (countWords(last) !== 1 || countWords(previous) < 2) return result;
+
     const spaceIndex = previous.reduce((found, item, index) => (item.isSpace ? index : found), -1);
     if (spaceIndex < 0) return result;
     if (measureItems(previous.slice(0, spaceIndex)) < maxWidth * PRETTY_MIN_FILL) return result;
+
     return [
       ...result.slice(0, -2),
       previous.slice(0, spaceIndex),
@@ -246,6 +249,7 @@ const layoutText = (style: TextStyle): TextLayout => {
   const balanceSegments = (segments: Segment[], isFirst: boolean) => {
     const greedy = avoidOrphan(wrapSegments(segments, maxWidth, isFirst));
     if (!style.balance || greedy.length < 2 || !Number.isFinite(maxWidth)) return greedy;
+
     let low = maxWidth / greedy.length;
     let high = maxWidth;
     let best = greedy;
@@ -331,6 +335,7 @@ const drawLayout = (context: CanvasRenderingContext2D, layout: TextLayout, color
 
     line.runs.forEach((run) => {
       if (run.kind !== 'accent') return;
+
       const padding = ACCENT_PADDING_EM * fontSize;
       const left = Math.max(run.x - padding, 0);
       const right = Math.min(run.x + run.width + padding, layout.width);
@@ -352,6 +357,7 @@ const drawLayout = (context: CanvasRenderingContext2D, layout: TextLayout, color
 
     line.runs.forEach((run) => {
       if (run.kind !== 'mute') return;
+
       const overhang = MUTE_OVERHANG_EM * fontSize;
       const width = run.width + overhang * 2;
       const thickness = Math.max(MUTE_THICKNESS_EM * fontSize, MUTE_MIN_THICKNESS);

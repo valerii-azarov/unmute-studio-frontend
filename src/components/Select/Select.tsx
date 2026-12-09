@@ -32,7 +32,8 @@ const Select = <T extends string>({ label, value, options, onChange }: SelectPro
     if (!isOpen) return;
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
+      const isInside = event.target instanceof Node && rootRef.current?.contains(event.target);
+      if (!isInside) setIsOpen(false);
     };
 
     document.addEventListener('pointerdown', onPointerDown);
@@ -74,6 +75,7 @@ const Select = <T extends string>({ label, value, options, onChange }: SelectPro
 
     const next = selectUtils.getNextIndex(event.key, active, options.length - 1);
     if (next === null) return;
+
     event.preventDefault();
     if (!isOpen) open();
     else setActive(next);

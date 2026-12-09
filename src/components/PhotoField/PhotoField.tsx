@@ -20,7 +20,7 @@ const PhotoField = ({ photo, onChange }: PhotoFieldProps) => {
     onChange({ url: URL.createObjectURL(file), positionY: DEFAULT_POSITION_Y });
   };
 
-  const remove = () => {
+  const handleRemove = () => {
     if (photo) URL.revokeObjectURL(photo.url);
     onChange(null);
     if (inputRef.current) inputRef.current.value = '';
@@ -56,7 +56,7 @@ const PhotoField = ({ photo, onChange }: PhotoFieldProps) => {
               <label htmlFor={id} className={styles.ghostButton}>
                 {ui.photo.replace}
               </label>
-              <button type="button" className={styles.ghostButton} onClick={remove}>
+              <button type="button" className={styles.ghostButton} onClick={handleRemove}>
                 {ui.photo.remove}
               </button>
             </div>
