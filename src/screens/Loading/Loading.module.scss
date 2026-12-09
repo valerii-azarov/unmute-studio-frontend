@@ -1,8 +1,5 @@
 @use '../../styles/tokens' as *;
 
-$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-$ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
 @function intro($time) {
   @return calc(($time) * var(--slowdown, 1));
 }
@@ -29,7 +26,7 @@ $ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: $z-splash;
 }
 
 .leaving {

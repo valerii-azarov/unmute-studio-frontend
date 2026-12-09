@@ -146,23 +146,14 @@
 
 .create,
 .dockButton {
+  @include lime-button;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 56px;
   padding: 0 28px;
-  border: 0;
   border-radius: 999px;
-  background: $lime;
-  color: $ink;
-  font-family: $font-display;
-  font-weight: 600;
   font-size: 16px;
   letter-spacing: -0.02em;
-  cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s $ease-out;
 
   &:active {
     transform: scale(0.97);
@@ -187,7 +178,7 @@
 .dock {
   position: sticky;
   bottom: 0;
-  z-index: 20;
+  z-index: $z-sticky;
   display: flex;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   pointer-events: none;
@@ -249,13 +240,8 @@
 }
 
 .error {
+  @include error-box;
   margin: 0;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 138, 122, 0.4);
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: $error;
 }
 
 .footer {
@@ -284,7 +270,7 @@
 }
 
 .classic {
-  min-height: 44px;
+  min-height: $touch-target;
   padding: 0;
   border: 0;
   background: transparent;

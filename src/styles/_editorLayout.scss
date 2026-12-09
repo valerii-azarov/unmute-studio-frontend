@@ -68,9 +68,9 @@
   grid-area: actions;
   position: sticky;
   bottom: 0;
-  z-index: 20;
+  z-index: $z-sticky;
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: rgba(10, 10, 11, 0.92);
+  background: rgba($ink, 0.92);
   backdrop-filter: blur(12px);
   border-top: 1px solid $line;
 
@@ -81,4 +81,12 @@
     backdrop-filter: none;
     border-right: 1px solid $line;
   }
+}
+
+@mixin editor-loading {
+  align-self: center;
+  margin: 0;
+  padding: 40px 0;
+  font-size: 14px;
+  color: $grey-2;
 }

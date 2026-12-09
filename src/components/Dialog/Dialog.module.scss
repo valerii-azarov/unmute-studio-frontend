@@ -3,7 +3,7 @@
 .layer {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: $z-dialog;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -17,14 +17,12 @@
 .scrim {
   position: absolute;
   inset: 0;
-  background: rgba(10, 10, 11, 0.72);
+  background: rgba($ink, 0.72);
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 
   :global(html[data-low-end='true']) & {
-    background: rgba(10, 10, 11, 0.84);
+    background: rgba($ink, 0.84);
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 

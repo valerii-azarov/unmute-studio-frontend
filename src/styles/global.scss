@@ -14,9 +14,6 @@ body,
 
 html {
   background: url($grain) $ink;
-}
-
-html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
@@ -50,21 +47,16 @@ select {
   outline-offset: 2px;
 }
 
-$vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
-$vt-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
 ::view-transition-old(root) {
-  animation: vt-fade-out var(--vt-page, 280ms) $vt-ease-in-out both;
+  animation: vt-fade-out var(--vt-page, 280ms) $ease-in-out both;
 }
 
 ::view-transition-new(root) {
-  animation: vt-rise-in var(--vt-page, 280ms) $vt-ease both;
+  animation: vt-rise-in var(--vt-page, 280ms) $ease-out both;
 }
 
-$vt-ease-reveal: cubic-bezier(0.7, 0, 0.2, 1);
-
 html[data-transition='auth-in'][data-auth-style='circle']::view-transition-old(root) {
-  animation: vt-recede var(--vt-auth, 700ms) $vt-ease-reveal both;
+  animation: vt-recede var(--vt-auth, 700ms) $ease-reveal both;
 }
 
 html[data-transition='auth-in'][data-auth-style='circle']::view-transition-new(root) {
@@ -78,23 +70,15 @@ html[data-transition='auth-out'][data-auth-style='circle']::view-transition-old(
 
 html[data-transition='auth-out'][data-auth-style='circle']::view-transition-new(root) {
   z-index: 1;
-  animation: vt-emerge var(--vt-auth, 700ms) $vt-ease-reveal both;
+  animation: vt-emerge var(--vt-auth, 700ms) $ease-reveal both;
 }
 
-html[data-transition='auth-in'][data-auth-style='blur']::view-transition-old(root) {
-  animation: vt-blur-away calc(var(--vt-auth, 700ms) * 0.6) $vt-ease-in-out both;
+html[data-transition^='auth'][data-auth-style='blur']::view-transition-old(root) {
+  animation: vt-blur-away calc(var(--vt-auth, 700ms) * 0.6) $ease-in-out both;
 }
 
-html[data-transition='auth-in'][data-auth-style='blur']::view-transition-new(root) {
-  animation: vt-blur-in calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $vt-ease both;
-}
-
-html[data-transition='auth-out'][data-auth-style='blur']::view-transition-old(root) {
-  animation: vt-blur-away calc(var(--vt-auth, 700ms) * 0.6) $vt-ease-in-out both;
-}
-
-html[data-transition='auth-out'][data-auth-style='blur']::view-transition-new(root) {
-  animation: vt-blur-in calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $vt-ease both;
+html[data-transition^='auth'][data-auth-style='blur']::view-transition-new(root) {
+  animation: vt-blur-in calc(var(--vt-auth, 700ms) * 0.7) calc(var(--vt-auth, 700ms) * 0.3) $ease-out both;
 }
 
 html[data-low-end='true'][data-transition^='auth']::view-transition-old(root) {

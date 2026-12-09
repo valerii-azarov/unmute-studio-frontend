@@ -13,9 +13,6 @@
 }
 
 .upload {
-  @include tool-button;
+  @include primary-tool-button;
   width: 100%;
-  border-color: $lime;
-  background: $lime;
-  color: $ink;
 }

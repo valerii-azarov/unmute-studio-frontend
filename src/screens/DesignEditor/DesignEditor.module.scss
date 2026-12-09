@@ -22,9 +22,5 @@
 }
 
 .loading {
-  align-self: center;
-  margin: 0;
-  padding: 40px 0;
-  font-size: 14px;
-  color: $grey-2;
+  @include editor-loading;
 }

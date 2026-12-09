@@ -70,22 +70,13 @@
 }
 
 .button {
+  @include lime-button;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
   width: 100%;
-  min-height: 56px;
   padding: 0 20px;
-  border: 0;
   border-radius: 14px;
-  background: $lime;
-  color: $ink;
-  font-family: $font-display;
-  font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.01em;
-  cursor: pointer;
 
   &:disabled {
     opacity: 0.6;

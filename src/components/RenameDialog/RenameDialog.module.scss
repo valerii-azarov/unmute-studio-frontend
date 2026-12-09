@@ -25,10 +25,8 @@
 }
 
 .error {
+  @include error-text;
   margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: $error;
 }
 
 .buttons {
@@ -43,15 +41,8 @@
 }
 
 .submit {
-  @include tool-button;
-  border-color: $lime;
-  background: $lime;
-  color: $ink;
+  @include primary-tool-button;
   font-weight: 700;
-
-  &:hover {
-    border-color: $lime;
-  }
 
   &:disabled {
     opacity: 0.5;

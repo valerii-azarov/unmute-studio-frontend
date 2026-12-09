@@ -29,13 +29,8 @@
     border-color: $grey-4;
   }
 
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 2px;
-  }
-
   @media (pointer: coarse) {
-    min-height: 44px;
+    min-height: $touch-target;
   }
 }
 

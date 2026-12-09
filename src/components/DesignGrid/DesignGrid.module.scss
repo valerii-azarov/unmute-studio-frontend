@@ -6,7 +6,7 @@
   align-items: start;
   gap: 24px 12px;
 
-  @media (min-width: 640px) {
+  @media (min-width: $bp-tablet) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 

@@ -1,7 +1,5 @@
 @use '../../styles/tokens' as *;
 
-$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
 .card {
   position: relative;
   min-width: 0;
@@ -145,9 +143,8 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   max-width: calc(100% - 64px);
   padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(10, 10, 11, 0.62);
+  background: rgba($ink, 0.62);
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: $paper;
   font-size: 11px;
   font-weight: 600;
@@ -192,8 +189,8 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 .menuButton {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: $touch-target;
+  height: $touch-target;
   padding: 0;
   border: 0;
   background: transparent;
@@ -207,9 +204,8 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(10, 10, 11, 0.62);
+    background: rgba($ink, 0.62);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     transition: background-color 0.2s;
   }
 
@@ -253,7 +249,7 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   position: absolute;
   top: calc(100% - 2px);
   right: 6px;
-  z-index: 30;
+  z-index: $z-menu;
   display: flex;
   flex-direction: column;
   min-width: 184px;
@@ -275,7 +271,7 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
 .menuItem,
 .menuDanger {
-  min-height: 44px;
+  min-height: $touch-target;
   padding: 10px 12px;
   border: 0;
   border-radius: 10px;

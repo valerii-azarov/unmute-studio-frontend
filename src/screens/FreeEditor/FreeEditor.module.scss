@@ -1,21 +1,13 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/editorLayout' as *;
 
 .loading {
-  align-self: center;
-  margin: 0;
-  padding: 40px 0;
-  font-size: 14px;
-  color: $grey-2;
+  @include editor-loading;
 }
 
 .saveError {
+  @include error-box;
   margin: 0 0 20px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 138, 122, 0.4);
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: $error;
 }
 
 .missing {

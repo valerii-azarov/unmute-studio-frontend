@@ -8,15 +8,7 @@
 
 .button {
   @include tool-button;
-
-  &:disabled {
-    color: $grey-4;
-    cursor: default;
-
-    &:hover {
-      border-color: $line;
-    }
-  }
+  @include tool-button-disabled;
 }
 
 .icon {
