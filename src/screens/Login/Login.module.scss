@@ -1,47 +1,194 @@
 @use '../../styles/tokens' as *;
 
+$frame-inset: 12px;
+$corner-size: 18px;
+$wave-height: 72px;
+$wave-height-desktop: 104px;
+$enter-ms: 900ms;
+
+@mixin corner($vertical, $horizontal) {
+  position: absolute;
+  #{$vertical}: $frame-inset;
+  #{$horizontal}: $frame-inset;
+  width: $corner-size;
+  height: $corner-size;
+  border-#{$vertical}: 1px solid $grey-4;
+  border-#{$horizontal}: 1px solid $grey-4;
+  pointer-events: none;
+}
+
+@mixin rise($delay) {
+  animation: rise $enter-ms $ease-out $delay both;
+}
+
 .login {
   --fg: #{$paper};
+  --fg-2: #{$grey-3};
   --lime: #{$lime};
-  --wave: #{$surface-hover};
 
+  position: relative;
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  justify-items: center;
-  gap: 32px;
-  padding: 20px 16px 0;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 24px;
+  padding: 28px 24px 28px;
+  overflow: hidden;
   background: url($grain) $ink;
   color: $paper;
 
   @media (min-width: $bp-desktop) {
-    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
     height: 100dvh;
-    min-height: 420px;
-    gap: 0;
-    padding: 0 40px;
+    min-height: 560px;
+    padding: 36px 48px 40px;
+    gap: 28px;
   }
 }
 
-.content {
-  width: 100%;
-  max-width: 440px;
+.topLeft {
+  @include corner(top, left);
+}
+
+.topRight {
+  @include corner(top, right);
+}
+
+.bottomLeft {
+  @include corner(bottom, left);
+}
+
+.bottomRight {
+  @include corner(bottom, right);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  @include rise(0ms);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  @include rise(150ms);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: $grey-3;
+  transition: color 400ms $ease-out;
+}
+
+.statusOn {
+  @extend .status;
+  color: $paper;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $grey-4;
+  transition: background-color 400ms $ease-out;
+
+  .statusOn & {
+    background: $lime;
+    animation: pulse 1.4s $ease-in-out infinite;
+  }
+}
+
+.hero {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
+  justify-content: center;
+  gap: 20px;
+  min-height: 0;
 
   @media (min-width: $bp-desktop) {
-    grid-row: 2;
-    justify-content: flex-start;
+    gap: 28px;
   }
 }
 
-.body {
+.index {
+  font-size: 11px;
+}
+
+.word {
+  font-size: min(calc((100vw - 48px) / 3.8), 22vh);
+
+  @media (min-width: $bp-tablet) {
+    font-size: min(calc((100vw - 48px) / 5.5), 34vh);
+  }
+
+  @media (min-width: $bp-desktop) {
+    font-size: min(calc((100vw - 96px) / 5.5), 36vh);
+  }
+}
+
+.templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @include rise(900ms);
+}
+
+.template {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-3;
+}
+
+.templateNumber {
+  color: $lime;
+}
+
+.wave {
+  height: $wave-height;
+
+  @media (min-width: $bp-desktop) {
+    height: $wave-height-desktop;
+  }
+
+  @media (max-height: 600px) {
+    display: none;
+  }
+}
+
+.footer {
+  display: grid;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid $line;
+  @include rise(300ms);
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: end;
+    gap: 48px;
+  }
+}
+
+.about {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
 }
 
 .eyebrow {
@@ -50,8 +197,8 @@
 
 .lead {
   margin: 0;
-  max-width: 380px;
-  font-size: 16px;
+  max-width: 420px;
+  font-size: 15px;
   line-height: 1.5;
   color: $grey-2;
 }
@@ -71,12 +218,40 @@
 
 .button {
   @include lime-button;
+  position: relative;
   display: flex;
   width: 100%;
   padding: 0 20px;
-  border-radius: 14px;
+  overflow: hidden;
+  border-radius: 999px;
   font-size: 15px;
   letter-spacing: -0.01em;
+  transition: transform 300ms $ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: $paper;
+    transform: translateX(-101%);
+    transition: transform 500ms $ease-reveal;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    &::before {
+      transform: translateX(0);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 4px;
+  }
 
   &:disabled {
     opacity: 0.6;
@@ -85,6 +260,7 @@
 }
 
 .googleBadge {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -98,28 +274,37 @@
   height: 16px;
 }
 
+.buttonLabel {
+  position: relative;
+}
+
 .note {
   margin: 0;
   font-size: 12px;
+  line-height: 1.4;
   text-align: center;
   color: $grey-3;
 }
 
-.wave {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: clip;
-
-  @media (min-width: $bp-desktop) {
-    grid-row: 3;
-    padding-top: 24px;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
+}
 
-  @media (max-height: 640px) {
-    display: none;
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .index,
+  .templates,
+  .footer,
+  .statusOn .statusDot {
+    animation: none;
   }
 }

@@ -1,0 +1,43 @@
+@use '../../styles/tokens' as *;
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-gap);
+  width: 100%;
+  overflow: hidden;
+  animation: wave-in 900ms $ease-out 400ms both;
+}
+
+.bar {
+  position: relative;
+  flex: none;
+  width: var(--bar-width);
+  height: 100%;
+  border-radius: 999px;
+  background: $surface-hover;
+  transform: scaleY(0.3);
+  transform-origin: center;
+  will-change: transform;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: $lime;
+    opacity: var(--glow, 0);
+  }
+}
+
+@keyframes wave-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+}

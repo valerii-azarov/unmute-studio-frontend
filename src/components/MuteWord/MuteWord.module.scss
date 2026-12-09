@@ -1,0 +1,83 @@
+@use '../../styles/tokens' as *;
+
+$enter-ms: 1100ms;
+$line-delay-ms: 650ms;
+$line-angle: -4deg;
+
+.word {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+
+  @media (min-width: $bp-tablet) {
+    flex-direction: row;
+  }
+}
+
+.part {
+  display: block;
+  color: $surface-hover;
+  transition: color 500ms $ease-out;
+  animation: tracking-in $enter-ms $ease-out both;
+}
+
+.mutedPart {
+  @extend .part;
+  position: relative;
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  left: -0.08em;
+  right: -0.08em;
+  height: 0.08em;
+  margin-top: -0.04em;
+  background: $lime;
+  transform: rotate($line-angle) scaleX(1);
+  transform-origin: left center;
+  transition: transform 600ms $ease-reveal;
+  animation: strike $enter-ms $ease-reveal $line-delay-ms both;
+}
+
+.unmuted {
+  .part,
+  .mutedPart {
+    color: $paper;
+  }
+
+  .line {
+    transform: rotate($line-angle) scaleX(0);
+    transform-origin: right center;
+  }
+}
+
+@keyframes tracking-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.12em;
+    filter: blur(14px);
+  }
+}
+
+@keyframes strike {
+  from {
+    transform: rotate($line-angle) scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part,
+  .mutedPart,
+  .line {
+    animation: none;
+    transition: none;
+  }
+}
