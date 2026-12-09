@@ -11,16 +11,55 @@ const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'line'];
 const BRAND_KINDS: Exclude<BrandKind, 'arrow'>[] = ['logo', 'mic', 'soundWave'];
 const BRAND_SHAPES: ShapePreset[] = ['muteLine', 'plate', 'disc'];
 
+type CreatedElement = ReturnType<typeof elementFactory.createText>;
+
+type AddAction = {
+  key: string;
+  label: string;
+  className: string;
+  create: () => CreatedElement;
+};
+
 const AddElements = () => {
   const { document, addElement } = useDesign();
   const labels = ui.freeMode.add;
 
-  const add = ({ element, index }: ReturnType<typeof elementFactory.createText>) => {
-    addElement(element, { index });
-  };
+  const toShapeAction = (preset: ShapePreset): AddAction => ({
+    key: preset,
+    label: labels[preset],
+    className: styles.button,
+    create: () => elementFactory.createShape(preset, document),
+  });
+
+  const textActions = TEXT_PRESETS.map((preset) => ({
+    key: preset,
+    label: labels[preset],
+    className: styles[`text_${preset}`],
+    create: () => elementFactory.createText(preset, document),
+  }));
+  const shapeActions = SHAPE_PRESETS.map(toShapeAction);
+  const brandActions = [
+    ...BRAND_KINDS.map((kind) => ({
+      key: kind,
+      label: labels[kind],
+      className: styles.button,
+      create: () => elementFactory.createBrand(kind, document),
+    })),
+    ...BRAND_SHAPES.map(toShapeAction),
+  ];
+
+  const add = ({ element, index }: CreatedElement) => addElement(element, { index });
 
   const handleImage = (image: LoadedImage) => {
     add(elementFactory.createImage(image.url, image.width, image.height, document));
+  };
+
+  const renderButtons = (actions: AddAction[]) => {
+    return actions.map(({ key, label, className, create }) => (
+      <button key={key} type="button" className={className} onClick={() => add(create())}>
+        {label}
+      </button>
+    ));
   };
 
   return (
@@ -29,20 +68,7 @@ const AddElements = () => {
 
       <div className={styles.block}>
         <span className={styles.label}>{labels.text}</span>
-        <div className={styles.grid}>
-          {TEXT_PRESETS.map((preset) => {
-            return (
-              <button
-                key={preset}
-                type="button"
-                className={styles[`text_${preset}`]}
-                onClick={() => add(elementFactory.createText(preset, document))}
-              >
-                {labels[preset]}
-              </button>
-            );
-          })}
-        </div>
+        <div className={styles.grid}>{renderButtons(textActions)}</div>
       </div>
 
       <div className={styles.block}>
@@ -51,49 +77,13 @@ const AddElements = () => {
           <FileButton className={styles.button} onImage={handleImage}>
             {labels.photo}
           </FileButton>
-          {SHAPE_PRESETS.map((preset) => {
-            return (
-              <button
-                key={preset}
-                type="button"
-                className={styles.button}
-                onClick={() => add(elementFactory.createShape(preset, document))}
-              >
-                {labels[preset]}
-              </button>
-            );
-          })}
+          {renderButtons(shapeActions)}
         </div>
       </div>
 
       <div className={styles.block}>
         <span className={styles.label}>{labels.brand}</span>
-        <div className={styles.grid}>
-          {BRAND_KINDS.map((kind) => {
-            return (
-              <button
-                key={kind}
-                type="button"
-                className={styles.button}
-                onClick={() => add(elementFactory.createBrand(kind, document))}
-              >
-                {labels[kind]}
-              </button>
-            );
-          })}
-          {BRAND_SHAPES.map((preset) => {
-            return (
-              <button
-                key={preset}
-                type="button"
-                className={styles.button}
-                onClick={() => add(elementFactory.createShape(preset, document))}
-              >
-                {labels[preset]}
-              </button>
-            );
-          })}
-        </div>
+        <div className={styles.grid}>{renderButtons(brandActions)}</div>
       </div>
     </section>
   );

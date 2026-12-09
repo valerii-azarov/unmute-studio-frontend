@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { SoundWave } from '../../brand/SoundWave/SoundWave';
 import { DesignFilter } from '../../components/DesignFilter/DesignFilter';
@@ -11,19 +11,13 @@ import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesigns } from '../../hooks/useDesigns';
 import { useHomeActions } from '../../hooks/useHomeActions';
-import { screens } from '../../routes/screens';
+import { usePreloadEditor } from '../../hooks/usePreloadEditor';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import { authUtils } from '../../utils/authUtils';
-import { prefetchUtils } from '../../utils/prefetchUtils';
 import { homeUtils, type DesignFilter as Filter } from './utils/homeUtils';
 import styles from './Home.module.scss';
 
 const FOOTER_WAVE = { bars: 9, height: 20, barWidth: 3, gap: 3 };
-
-const preloadEditor = () => {
-  const promise = screens.DesignEditor.preload().catch((error: unknown) => console.error(error));
-  prefetchUtils.remember(prefetchUtils.editorKey(), promise);
-};
 
 const Home = () => {
   const { user } = useAuth();
@@ -37,12 +31,14 @@ const Home = () => {
   const firstName = user ? authUtils.getFirstName(user.displayName, user.email) : '';
   const visibleDesigns = homeUtils.applyFilter(designs, filter);
 
-  useEffect(() => {
-    preloadEditor();
-  }, []);
+  usePreloadEditor();
 
-  const createButton = (className: string) => (
-    <button type="button" className={className} onClick={(event) => actions.openCreate(undefined, event.currentTarget)}>
+  const handleCreate = (event: MouseEvent<HTMLButtonElement>) => actions.openCreate(undefined, event.currentTarget);
+
+  const handleOpenClassic = () => routeUtils.openFromHome({ name: 'classic', params: {} });
+
+  const renderCreateButton = (className: string) => (
+    <button type="button" className={className} onClick={handleCreate}>
       <span className={styles.createPlus} aria-hidden="true" />
       {ui.home.create}
     </button>
@@ -71,7 +67,7 @@ const Home = () => {
             <h1 className={styles.title}>{ui.home.title}</h1>
             <p className={styles.stats}>{hasDesigns ? homeUtils.getStats(designs) : ui.home.eyebrow}</p>
           </div>
-          {createButton(styles.create)}
+          {renderCreateButton(styles.create)}
         </section>
 
         {status === 'offline' && (
@@ -126,17 +122,13 @@ const Home = () => {
             <SoundWave {...FOOTER_WAVE} />
             <span className={styles.slogan}>{ui.home.slogan}</span>
           </div>
-          <button
-            type="button"
-            className={styles.classic}
-            onClick={() => routeUtils.openFromHome({ name: 'classic', params: {} })}
-          >
+          <button type="button" className={styles.classic} onClick={handleOpenClassic}>
             {ui.home.classic}
           </button>
         </footer>
       </main>
 
-      <div className={styles.dock}>{createButton(styles.dockButton)}</div>
+      <div className={styles.dock}>{renderCreateButton(styles.dockButton)}</div>
 
       <HomeDialogs
         dialog={actions.dialog}

@@ -1,12 +1,10 @@
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
-import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
-import { useDesign } from '../../hooks/useDesign';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
-import { RangeField } from '../RangeField/RangeField';
+import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './ImageProperties.module.scss';
 
@@ -21,16 +19,15 @@ type ImagePropertiesProps = {
 };
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
-  const { endCoalesce } = useDesign();
-  const isMissing = photoRefUtils.isPhotoRef(element.src);
+  const isPhotoMissing = photoRefUtils.isPhotoRef(element.src);
 
   const handleImage = (image: LoadedImage) => onChange({ src: image.url });
 
   return (
     <>
-      {isMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
-      <FileButton className={isMissing ? styles.upload : styles.replace} onImage={handleImage}>
-        {isMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
+      {isPhotoMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
+      <FileButton className={isPhotoMissing ? styles.upload : styles.replace} onImage={handleImage}>
+        {isPhotoMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
       </FileButton>
       <Segmented
         label={ui.freeMode.props.fit}
@@ -38,13 +35,13 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         options={FIT_OPTIONS}
         onChange={(fit) => onChange({ fit })}
       />
-      <RangeField
-        onCommit={endCoalesce}
+      <ElementRangeField
+        elementId={element.id}
+        property="cornerRadius"
         label={ui.freeMode.props.cornerRadius}
         value={element.cornerRadius}
-        {...PROPERTY_RANGES.cornerRadius}
         unit="px"
-        onChange={(cornerRadius) => onChange({ cornerRadius }, { coalesceKey: `cornerRadius:${element.id}` })}
+        onChange={onChange}
       />
     </>
   );

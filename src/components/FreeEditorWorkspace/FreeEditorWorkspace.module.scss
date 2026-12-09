@@ -1,0 +1,6 @@
+@use '../../styles/tokens' as *;
+
+.saveError {
+  @include error-box;
+  margin: 0 0 20px;
+}

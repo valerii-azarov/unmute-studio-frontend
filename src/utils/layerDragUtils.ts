@@ -22,9 +22,9 @@ const getRowShift = (drag: LayerDrag | null, index: number) => {
   return drag.targetIndex > drag.startIndex ? -drag.step : drag.step;
 };
 
-const layersPanelUtils = {
+const layerDragUtils = {
   getTargetIndex,
   getRowShift,
 };
 
-export { layersPanelUtils, type LayerDrag };
+export { layerDragUtils, type LayerDrag };

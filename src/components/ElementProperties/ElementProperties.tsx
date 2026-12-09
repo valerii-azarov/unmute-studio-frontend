@@ -8,6 +8,7 @@ import { HistoryButtons } from '../HistoryButtons/HistoryButtons';
 import { ImageProperties } from '../ImageProperties/ImageProperties';
 import { LayerOrder } from '../LayerOrder/LayerOrder';
 import { RangeField } from '../RangeField/RangeField';
+import { LineProperties } from '../LineProperties/LineProperties';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
 import { TextProperties } from '../TextProperties/TextProperties';
 import styles from './ElementProperties.module.scss';
@@ -39,7 +40,11 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
       case 'image':
         return <ImageProperties element={element} onChange={handleChange} />;
       case 'shape':
-        return <ShapeProperties element={element} palette={palette} onChange={handleChange} />;
+        return element.shape === 'line' ? (
+          <LineProperties element={element} palette={palette} onChange={handleChange} />
+        ) : (
+          <ShapeProperties element={element} palette={palette} onChange={handleChange} />
+        );
       case 'brand':
         return (
           <ColorTokenField

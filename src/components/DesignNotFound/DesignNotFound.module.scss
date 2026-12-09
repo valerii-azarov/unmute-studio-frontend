@@ -1,14 +1,4 @@
 @use '../../styles/tokens' as *;
-@use '../../styles/editorLayout' as *;
-
-.loading {
-  @include editor-loading;
-}
-
-.saveError {
-  @include error-box;
-  margin: 0 0 20px;
-}
 
 .missing {
   align-self: center;

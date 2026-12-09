@@ -11,38 +11,31 @@ const LayerOrder = ({ id }: LayerOrderProps) => {
   const index = document.elements.findIndex((element) => element.id === id);
   const lastIndex = document.elements.length - 1;
   const labels = ui.freeMode.order;
+  const isFront = index >= lastIndex;
+  const isBack = index <= 0;
+
+  const moves = [
+    { key: 'forward', label: labels.forward, target: index + 1, isDisabled: isFront },
+    { key: 'backward', label: labels.backward, target: index - 1, isDisabled: isBack },
+    { key: 'front', label: labels.front, target: lastIndex, isDisabled: isFront },
+    { key: 'back', label: labels.back, target: 0, isDisabled: isBack },
+  ];
 
   return (
     <div className={styles.field}>
       <span className={styles.label}>{labels.title}</span>
       <div className={styles.grid}>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={index >= lastIndex}
-          onClick={() => moveElement(id, index + 1)}
-        >
-          {labels.forward}
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={index <= 0}
-          onClick={() => moveElement(id, index - 1)}
-        >
-          {labels.backward}
-        </button>
-        <button
-          type="button"
-          className={styles.button}
-          disabled={index >= lastIndex}
-          onClick={() => moveElement(id, lastIndex)}
-        >
-          {labels.front}
-        </button>
-        <button type="button" className={styles.button} disabled={index <= 0} onClick={() => moveElement(id, 0)}>
-          {labels.back}
-        </button>
+        {moves.map(({ key, label, target, isDisabled }) => (
+          <button
+            key={key}
+            type="button"
+            className={styles.button}
+            disabled={isDisabled}
+            onClick={() => moveElement(id, target)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
   );

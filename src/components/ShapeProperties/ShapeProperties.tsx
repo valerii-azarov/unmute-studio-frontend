@@ -1,10 +1,9 @@
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
-import { DEFAULT_STROKE_WIDTH, PROPERTY_RANGES } from '../../design/propertyRanges';
-import type { ElementPatch, Palette, ShapeElement } from '../../design/types';
-import { useDesign } from '../../hooks/useDesign';
+import { DEFAULT_STROKE_WIDTH } from '../../design/propertyRanges';
+import type { ColorToken, ElementPatch, Palette, ShapeElement } from '../../design/types';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
-import { RangeField } from '../RangeField/RangeField';
+import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 
 type ShapePropertiesProps = {
   element: ShapeElement;
@@ -13,37 +12,12 @@ type ShapePropertiesProps = {
 };
 
 const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) => {
-  const { endCoalesce } = useDesign();
   const props = ui.freeMode.props;
 
-  const handleThicknessChange = (thickness: number) => {
-    const centerY = element.y + element.height / 2;
-    onChange(
-      { height: thickness, strokeWidth: thickness, y: centerY - thickness / 2 },
-      { coalesceKey: `thickness:${element.id}` },
-    );
+  const handleStrokeChange = (stroke: ColorToken | null) => {
+    const strokeWidth = stroke && element.strokeWidth === 0 ? DEFAULT_STROKE_WIDTH : element.strokeWidth;
+    onChange({ stroke, strokeWidth });
   };
-
-  if (element.shape === 'line') {
-    return (
-      <>
-        <ColorTokenField
-          label={props.color}
-          value={element.stroke ?? element.fill}
-          palette={palette}
-          onChange={(stroke) => stroke && onChange({ stroke, fill: null })}
-        />
-        <RangeField
-          onCommit={endCoalesce}
-          label={props.thickness}
-          value={element.height}
-          {...PROPERTY_RANGES.strokeWidth}
-          unit="px"
-          onChange={handleThicknessChange}
-        />
-      </>
-    );
-  }
 
   return (
     <>
@@ -59,31 +33,26 @@ const ShapeProperties = ({ element, palette, onChange }: ShapePropertiesProps) =
         value={element.stroke}
         palette={palette}
         allowNone
-        onChange={(stroke) =>
-          onChange({
-            stroke,
-            strokeWidth: stroke && element.strokeWidth === 0 ? DEFAULT_STROKE_WIDTH : element.strokeWidth,
-          })
-        }
+        onChange={handleStrokeChange}
       />
       {element.stroke && (
-        <RangeField
-          onCommit={endCoalesce}
+        <ElementRangeField
+          elementId={element.id}
+          property="strokeWidth"
           label={props.strokeWidth}
           value={element.strokeWidth}
-          {...PROPERTY_RANGES.strokeWidth}
           unit="px"
-          onChange={(strokeWidth) => onChange({ strokeWidth }, { coalesceKey: `strokeWidth:${element.id}` })}
+          onChange={onChange}
         />
       )}
       {element.shape === 'rect' && (
-        <RangeField
-          onCommit={endCoalesce}
+        <ElementRangeField
+          elementId={element.id}
+          property="cornerRadius"
           label={props.cornerRadius}
           value={element.cornerRadius}
-          {...PROPERTY_RANGES.cornerRadius}
           unit="px"
-          onChange={(cornerRadius) => onChange({ cornerRadius }, { coalesceKey: `cornerRadius:${element.id}` })}
+          onChange={onChange}
         />
       )}
     </>

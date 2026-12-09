@@ -2,11 +2,10 @@ import { TEXT_MAX_LENGTH } from '../../content/limits';
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
 import { designTokens } from '../../design/designTokens';
-import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { ElementPatch, FontToken, Palette, TextAlign, TextElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
-import { RangeField } from '../RangeField/RangeField';
+import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
 import { TextField } from '../TextField/TextField';
 import { textPropertiesUtils } from './utils/textPropertiesUtils';
@@ -76,20 +75,20 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
           onChange={handleWeightChange}
         />
       )}
-      <RangeField
-        onCommit={endCoalesce}
+      <ElementRangeField
+        elementId={element.id}
+        property="fontSize"
         label={ui.freeMode.props.size}
         value={element.fontSize}
-        {...PROPERTY_RANGES.fontSize}
         unit="px"
-        onChange={(fontSize) => onChange({ fontSize }, { coalesceKey: `fontSize:${element.id}` })}
+        onChange={onChange}
       />
-      <RangeField
-        onCommit={endCoalesce}
+      <ElementRangeField
+        elementId={element.id}
+        property="lineHeight"
         label={ui.freeMode.props.lineHeight}
         value={element.lineHeight}
-        {...PROPERTY_RANGES.lineHeight}
-        onChange={(lineHeight) => onChange({ lineHeight }, { coalesceKey: `lineHeight:${element.id}` })}
+        onChange={onChange}
       />
       <Segmented
         label={ui.freeMode.props.align}

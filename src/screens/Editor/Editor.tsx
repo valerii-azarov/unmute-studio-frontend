@@ -1,12 +1,12 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Canvas } from '../../components/Canvas/Canvas';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { EditorPanel } from '../../components/EditorPanel/EditorPanel';
 import { Preview } from '../../components/Preview/Preview';
-import { TEMPLATES } from '../../content/templates';
-import type { Format, Photo, TemplateId, TemplateViewProps, Theme, Values } from '../../content/types';
+import type { TemplateId, TemplateViewProps } from '../../content/types';
 import { ui } from '../../content/ui';
+import { useClassicEditor } from '../../hooks/useClassicEditor';
 import { useDownload } from '../../hooks/useDownload';
 import { useOverflowCheck } from '../../hooks/useOverflowCheck';
 import { routeUtils } from '../../routes/utils/routeUtils';
@@ -22,30 +22,13 @@ const TEMPLATE_RENDERERS: Record<TemplateId, (props: TemplateViewProps) => React
   event: (props) => <Event {...props} />,
 };
 
-const INITIAL_VALUES = Object.fromEntries(
-  TEMPLATES.map((template) => [template.id, { ...template.defaults }]),
-) as Record<TemplateId, Values>;
-
 const Editor = () => {
-  const [templateId, setTemplateId] = useState<TemplateId>(TEMPLATES[0].id);
-  const [format, setFormat] = useState<Format>('post');
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [valuesById, setValuesById] = useState(INITIAL_VALUES);
-  const [photo, setPhoto] = useState<Photo | null>(null);
+  const editor = useClassicEditor();
+  const { template, format, theme, values, photo } = editor;
   const canvasRef = useRef<HTMLDivElement>(null);
   const hasOverflow = useOverflowCheck(canvasRef);
-
-  const template = TEMPLATES.find((item) => item.id === templateId) ?? TEMPLATES[0];
-  const values = valuesById[template.id];
   const exporter = useDownload({ template: template.id, format });
-
-  const setValue = (key: string, value: string) => {
-    setValuesById((previous) => ({ ...previous, [template.id]: { ...previous[template.id], [key]: value } }));
-  };
-
-  const handleReset = () => {
-    setValuesById((previous) => ({ ...previous, [template.id]: { ...template.defaults } }));
-  };
+  const templateView = TEMPLATE_RENDERERS[template.id]({ values, format, photo: template.hasPhoto ? photo : null });
 
   const handleDownload = () => {
     const node = canvasRef.current;
@@ -61,7 +44,7 @@ const Editor = () => {
       <section className={styles.stage} aria-label={ui.previewLabel}>
         <Preview format={format}>
           <Canvas ref={canvasRef} format={format} theme={theme}>
-            {TEMPLATE_RENDERERS[template.id]({ values, format, photo: template.hasPhoto ? photo : null })}
+            {templateView}
           </Canvas>
         </Preview>
       </section>
@@ -74,12 +57,12 @@ const Editor = () => {
           theme={theme}
           values={values}
           photo={photo}
-          onTemplateChange={setTemplateId}
-          onFormatChange={setFormat}
-          onThemeChange={setTheme}
-          onValueChange={setValue}
-          onReset={handleReset}
-          onPhotoChange={setPhoto}
+          onTemplateChange={editor.setTemplateId}
+          onFormatChange={editor.setFormat}
+          onThemeChange={editor.setTheme}
+          onValueChange={editor.setValue}
+          onReset={editor.resetValues}
+          onPhotoChange={editor.setPhoto}
         />
       </aside>
 
