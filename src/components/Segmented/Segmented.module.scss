@@ -16,7 +16,7 @@
   padding: 3px;
   background: $surface;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 999px;
 }
 
 .segment,
@@ -30,15 +30,20 @@
     min-height: $touch-target;
   }
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: $grey-2;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background-color 250ms $ease-out,
+    color 250ms $ease-out;
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
 
   &:hover {
     color: $paper;

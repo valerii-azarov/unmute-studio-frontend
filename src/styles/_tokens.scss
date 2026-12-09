@@ -40,14 +40,16 @@ $touch-target: 44px;
   font-weight: 700;
   letter-spacing: $eyebrow-tracking;
   text-transform: uppercase;
-  color: $grey-2;
+  color: $grey-3;
 }
 
 @mixin field-box {
   background: $surface;
   border: 1px solid $line;
-  border-radius: 12px;
-  transition: border-color 0.15s;
+  border-radius: 14px;
+  transition:
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out;
 
   &:hover {
     border-color: $grey-4;
@@ -69,6 +71,23 @@ $touch-target: 44px;
   color: $paper;
   cursor: pointer;
   touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out,
+    transform 200ms $ease-out;
+
+  &:hover {
+    background: $surface-raised;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
 }
 
 @mixin primary-tool-button {
@@ -79,6 +98,7 @@ $touch-target: 44px;
 
   &:hover {
     border-color: $lime;
+    background: $lime;
   }
 }
 
@@ -117,6 +137,55 @@ $touch-target: 44px;
   padding: 10px 12px;
   border: 1px solid rgba($error, 0.4);
   border-radius: 12px;
+}
+
+@mixin ghost-pill-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: $grey-1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $grey-4;
+    color: $paper;
+    outline: none;
+  }
+
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}
+
+@mixin panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: $font-body;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $paper;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: $lime;
+  }
 }
 
 @mixin group-title {

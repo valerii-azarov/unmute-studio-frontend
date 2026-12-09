@@ -25,29 +25,14 @@
 
 .groupHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 
 .groupTitle {
-  margin: 0;
-  font-family: $font-display;
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.02em;
+  @include panel-title;
 }
 
 .link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: $grey-2;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-
-  &:hover {
-    color: $paper;
-  }
+  @include ghost-pill-button;
 }

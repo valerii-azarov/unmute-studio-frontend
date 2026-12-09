@@ -8,15 +8,17 @@
   min-height: 48px;
   padding: 2px;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 14px;
   background: $surface;
   transition:
     transform 0.15s,
-    border-color 0.15s;
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out;
 }
 
 .rowSelected {
   border-color: $lime;
+  background: rgba($lime, 0.06);
 }
 
 .rowDragged {

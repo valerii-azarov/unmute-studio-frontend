@@ -14,18 +14,20 @@
 }
 
 .title {
-  @include group-title;
+  @include panel-title;
 }
 
 .done {
   @include tool-button;
-  padding: 8px 16px;
-  background: $paper;
-  border-color: $paper;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: $lime;
+  border-color: $lime;
   color: $ink;
 
   &:hover {
-    border-color: $paper;
+    border-color: $lime;
+    background: $lime;
   }
 
   @media (min-width: $bp-desktop) {
@@ -52,7 +54,7 @@
   margin: 0;
   padding: 10px 12px;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 13px;
   line-height: 1.4;
   color: $grey-2;

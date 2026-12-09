@@ -14,30 +14,17 @@
 
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   padding-top: 8px;
 }
 
 .title {
-  @include group-title;
+  @include panel-title;
 }
 
 .link {
-  min-height: $touch-target;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: $grey-2;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  touch-action: manipulation;
-
-  &:hover {
-    color: $paper;
-  }
+  @include ghost-pill-button;
 }
 
 .hint {
