@@ -8,7 +8,8 @@ const useClickOutside = (ref: RefObject<HTMLElement | null>, onOutside: () => vo
     if (!isEnabled) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      const isInside = event.target instanceof Node && ref.current?.contains(event.target);
+      const container = ref.current;
+      const isInside = container !== null && event.composedPath().includes(container);
       if (!isInside) onOutsideRef.current();
     };
     document.addEventListener('pointerdown', handlePointerDown);

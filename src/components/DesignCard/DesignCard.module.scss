@@ -57,6 +57,7 @@
 }
 
 .frame {
+  @include hud-brackets;
   position: relative;
   display: block;
   overflow: hidden;
@@ -73,8 +74,13 @@
     aspect-ratio: 9 / 16;
   }
 
+  &[data-theme='light'] {
+    --bracket: #{$ink};
+  }
+
   @media (hover: hover) {
     .open:hover & {
+      @include hud-brackets-shown;
       transform: translateY(-4px);
       border-color: $grey-4;
     }

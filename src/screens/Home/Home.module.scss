@@ -2,6 +2,7 @@
 
 .home {
   --fg: #{$paper};
+  --fg-2: #{$grey-3};
   --lime: #{$lime};
 
   min-height: 100dvh;
@@ -10,17 +11,36 @@
 }
 
 .topbar {
-  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: $z-menu;
+  border-bottom: 1px solid transparent;
+  background: rgba($ink, 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 300ms $ease-out,
+    border-color 300ms $ease-out,
+    backdrop-filter 300ms $ease-out;
+
+  &[data-scrolled='true'] {
+    border-bottom-color: $line;
+    background: rgba($ink, 0.72);
+    backdrop-filter: blur(16px);
+  }
+}
+
+.topbarInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 16px 16px 12px;
+  padding: 10px 16px;
 
   @media (min-width: $bp-desktop) {
-    padding: 24px 40px 20px;
+    padding: 14px 40px;
   }
 }
 
@@ -44,8 +64,60 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  gap: 28px;
+  margin: 0 -8px;
+  padding: 28px 20px 20px;
+  overflow: clip;
+
+  @media (min-width: $bp-desktop) {
+    gap: 36px;
+    margin: 0 -16px;
+    padding: 36px 36px 28px;
+  }
+}
+
+.meta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.index {
+  @include hud-caption;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  @include hud-caption;
+  white-space: nowrap;
+}
+
+.statusOn {
+  @extend .status;
+  color: $paper;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $grey-4;
+
+  .statusOn & {
+    background: $lime;
+    animation: pulse 1.6s $ease-in-out infinite;
+  }
+}
+
+.heroBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  overflow-x: clip;
 
   @media (min-width: $bp-desktop) {
     flex-direction: row;
@@ -56,22 +128,31 @@
 
 .heroNumber {
   position: absolute;
-  top: -0.14em;
-  right: -0.05em;
+  top: -0.12em;
+  right: -0.04em;
   font-family: $font-display;
   font-weight: 800;
-  font-size: 200px;
+  font-size: 180px;
   line-height: 0.8;
   letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px $line;
+  color: $surface-hover;
   pointer-events: none;
   user-select: none;
+  animation: tracking-in 1100ms $ease-out both;
 
   @media (min-width: $bp-desktop) {
-    top: -0.2em;
-    right: 240px;
+    top: -0.22em;
+    right: 260px;
     font-size: 300px;
+  }
+}
+
+.wave {
+  position: relative;
+  height: 40px;
+
+  @media (min-width: $bp-desktop) {
+    height: 56px;
   }
 }
 
@@ -101,12 +182,12 @@
   margin: 0;
   font-family: $font-display;
   font-weight: 800;
-  font-size: 46px;
-  line-height: 0.92;
+  font-size: min(14vw, 64px);
+  line-height: 0.9;
   letter-spacing: -0.045em;
 
   @media (min-width: $bp-desktop) {
-    font-size: 88px;
+    font-size: min(9vw, 112px);
   }
 }
 
@@ -130,8 +211,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
+  gap: 12px 20px;
+}
+
+.rule {
+  flex: 1 1 40px;
+  height: 1px;
+  background: $line;
 }
 
 .eyebrow {
@@ -146,23 +232,16 @@
 
 .create,
 .dockButton {
-  @include lime-button;
+  @include sweep-button;
   display: inline-flex;
   padding: 0 28px;
-  border-radius: 999px;
   font-size: 16px;
   letter-spacing: -0.02em;
   touch-action: manipulation;
-  transition: transform 0.2s $ease-out;
+}
 
-  &:active {
-    transform: scale(0.97);
-  }
-
-  &:focus-visible {
-    outline: 2px solid $paper;
-    outline-offset: 3px;
-  }
+.createLabel {
+  position: relative;
 }
 
 .create {
@@ -246,27 +325,96 @@
 
 .footer {
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: auto;
+  padding-top: 32px;
+  border-top: 1px solid $line;
+
+  @media (min-width: $bp-desktop) {
+    padding-top: 48px;
+  }
+}
+
+.slogan {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: min(9vw, 40px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: $grey-4;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 56px;
+  }
+}
+
+.sloganAccent {
+  color: $paper;
+  white-space: nowrap;
+}
+
+.footerRow {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-top: auto;
-  padding-top: 20px;
-  border-top: 1px solid $line;
 }
 
-.signature {
-  display: flex;
+.instagram {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-height: $touch-target;
+  padding: 6px 18px 6px 14px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  color: $paper;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    border-color 250ms $ease-out,
+    background-color 250ms $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $lime;
+    background: $surface;
+    outline: none;
+  }
 }
 
-.slogan {
+.instagramText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.instagramLabel {
+  @include hud-caption;
+  font-size: 10px;
+}
+
+.instagramHandle {
   font-family: $font-display;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: -0.01em;
-  color: $grey-1;
+}
+
+.instagramArrow {
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-top: 1.5px solid $lime;
+  border-right: 1.5px solid $lime;
+  transition: transform 300ms $ease-out;
+
+  .instagram:hover & {
+    transform: translate(2px, -2px);
+  }
 }
 
 .classic {
@@ -283,5 +431,26 @@
 
   &:hover {
     color: $paper;
+  }
+}
+
+@keyframes tracking-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.08em;
+    filter: blur(14px);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroNumber,
+  .statusOn .statusDot {
+    animation: none;
   }
 }

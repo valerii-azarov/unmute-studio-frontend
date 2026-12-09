@@ -4,13 +4,16 @@ import { SoundWave } from '../../brand/SoundWave/SoundWave';
 import { DesignFilter } from '../../components/DesignFilter/DesignFilter';
 import { DesignGrid } from '../../components/DesignGrid/DesignGrid';
 import { HomeDialogs } from '../../components/HomeDialogs/HomeDialogs';
+import { HudFrame } from '../../components/HudFrame/HudFrame';
+import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
 import { TemplateRail } from '../../components/TemplateRail/TemplateRail';
 import { Topbar } from '../../components/Topbar/Topbar';
 import { UserMenu } from '../../components/UserMenu/UserMenu';
 import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
-import { useDesigns } from '../../hooks/useDesigns';
+import { useDesigns, type DesignsStatus } from '../../hooks/useDesigns';
 import { useHomeActions } from '../../hooks/useHomeActions';
+import { useIsScrolled } from '../../hooks/useIsScrolled';
 import { usePreloadEditor } from '../../hooks/usePreloadEditor';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import { authUtils } from '../../utils/authUtils';
@@ -18,6 +21,12 @@ import { homeUtils, type DesignFilter as Filter } from './utils/homeUtils';
 import styles from './Home.module.scss';
 
 const FOOTER_WAVE = { bars: 9, height: 20, barWidth: 3, gap: 3 };
+const HERO_WAVE = { barWidth: 3, gap: 7 };
+const STATUS_TEXT: Record<DesignsStatus, string> = {
+  loading: ui.home.statusSyncing,
+  ready: ui.home.statusCloud,
+  offline: ui.home.statusOffline,
+};
 
 const Home = () => {
   const { user } = useAuth();
@@ -25,11 +34,13 @@ const Home = () => {
   const { status, designs, refresh } = library;
   const actions = useHomeActions(library);
   const [filter, setFilter] = useState<Filter>('all');
+  const isScrolled = useIsScrolled();
   const [isEntering] = useState(status === 'loading');
   const isLoading = status === 'loading';
   const hasDesigns = !isLoading && designs.length > 0;
   const firstName = user ? authUtils.getFirstName(user.displayName, user.email) : '';
   const visibleDesigns = homeUtils.applyFilter(designs, filter);
+  const statusClassName = status === 'ready' ? styles.statusOn : styles.status;
 
   usePreloadEditor();
 
@@ -40,34 +51,47 @@ const Home = () => {
   const renderCreateButton = (className: string) => (
     <button type="button" className={className} onClick={handleCreate}>
       <span className={styles.createPlus} aria-hidden="true" />
-      {ui.home.create}
+      <span className={styles.createLabel}>{ui.home.create}</span>
     </button>
   );
 
   return (
     <div className={styles.home} data-screen="home">
-      <header className={styles.topbar}>
-        <Topbar />
-        <UserMenu />
+      <header className={styles.topbar} data-scrolled={isScrolled}>
+        <div className={styles.topbarInner}>
+          <Topbar />
+          <UserMenu />
+        </div>
       </header>
 
       <main className={styles.main}>
         <section className={styles.hero}>
-          {hasDesigns && (
-            <span className={styles.heroNumber} aria-hidden="true">
-              {homeUtils.getCountLabel(designs.length)}
+          <HudFrame />
+          <div className={styles.meta}>
+            <span className={styles.index}>{ui.home.index}</span>
+            <span className={statusClassName} role="status">
+              <span className={styles.statusDot} aria-hidden="true" />
+              {STATUS_TEXT[status]}
             </span>
-          )}
-          <div className={styles.heading}>
-            {firstName && (
-              <p className={styles.greeting}>
-                {ui.home.greeting}, {firstName}
-              </p>
-            )}
-            <h1 className={styles.title}>{ui.home.title}</h1>
-            <p className={styles.stats}>{hasDesigns ? homeUtils.getStats(designs) : ui.home.eyebrow}</p>
           </div>
-          {renderCreateButton(styles.create)}
+          <div className={styles.heroBody}>
+            {hasDesigns && (
+              <span className={styles.heroNumber} aria-hidden="true">
+                {homeUtils.getCountLabel(designs.length)}
+              </span>
+            )}
+            <div className={styles.heading}>
+              {firstName && (
+                <p className={styles.greeting}>
+                  {ui.home.greeting}, {firstName}
+                </p>
+              )}
+              <h1 className={styles.title}>{ui.home.title}</h1>
+              <p className={styles.stats}>{hasDesigns ? homeUtils.getStats(designs) : ui.home.eyebrow}</p>
+            </div>
+            {renderCreateButton(styles.create)}
+          </div>
+          <ReactiveWave {...HERO_WAVE} className={styles.wave} />
         </section>
 
         {status === 'offline' && (
@@ -90,6 +114,7 @@ const Home = () => {
             <Eyebrow marked className={styles.eyebrow}>
               {ui.home.startEyebrow}
             </Eyebrow>
+            <span className={styles.rule} aria-hidden="true" />
             <p className={styles.sectionHint}>{ui.home.startHint}</p>
           </div>
           <TemplateRail onSelect={actions.openCreate} />
@@ -100,6 +125,7 @@ const Home = () => {
             <Eyebrow marked className={styles.eyebrow}>
               {ui.home.libraryEyebrow}
             </Eyebrow>
+            <span className={styles.rule} aria-hidden="true" />
             {hasDesigns && (
               <DesignFilter value={filter} counts={homeUtils.getFilterCounts(designs)} onChange={setFilter} />
             )}
@@ -118,13 +144,22 @@ const Home = () => {
         </section>
 
         <footer className={styles.footer}>
-          <div className={styles.signature}>
-            <SoundWave {...FOOTER_WAVE} />
-            <span className={styles.slogan}>{ui.home.slogan}</span>
+          <p className={styles.slogan}>
+            {ui.home.sloganLead} <span className={styles.sloganAccent}>{ui.home.sloganAccent}</span>
+          </p>
+          <div className={styles.footerRow}>
+            <a className={styles.instagram} href={ui.instagramUrl} target="_blank" rel="noreferrer">
+              <SoundWave {...FOOTER_WAVE} />
+              <span className={styles.instagramText}>
+                <span className={styles.instagramLabel}>{ui.home.followLabel}</span>
+                <span className={styles.instagramHandle}>{ui.instagram}</span>
+              </span>
+              <span className={styles.instagramArrow} aria-hidden="true" />
+            </a>
+            <button type="button" className={styles.classic} onClick={handleOpenClassic}>
+              {ui.home.classic}
+            </button>
           </div>
-          <button type="button" className={styles.classic} onClick={handleOpenClassic}>
-            {ui.home.classic}
-          </button>
         </footer>
       </main>
 

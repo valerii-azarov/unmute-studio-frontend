@@ -126,3 +126,95 @@ $touch-target: 44px;
   font-size: 16px;
   letter-spacing: -0.02em;
 }
+
+@mixin hud-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-3;
+}
+
+@mixin sweep-button {
+  @include lime-button;
+  position: relative;
+  overflow: hidden;
+  border-radius: 999px;
+  transition: transform 300ms $ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: $paper;
+    transform: translateX(-101%);
+    transition: transform 500ms $ease-reveal;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    &::before {
+      transform: translateX(0);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 4px;
+  }
+}
+
+@mixin hud-brackets($inset: 10px, $size: 14px, $shift: 6px, $is-mirrored: false) {
+  $first-side: left;
+  $second-side: right;
+  $first-shift: $shift;
+
+  @if $is-mirrored {
+    $first-side: right;
+    $second-side: left;
+    $first-shift: -$shift;
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: $size;
+    height: $size;
+    border: 0 solid var(--bracket, #{$lime});
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 250ms $ease-out,
+      transform 450ms $ease-out;
+  }
+
+  &::before {
+    top: $inset;
+    #{$first-side}: $inset;
+    border-top-width: 1.5px;
+    border-#{$first-side}-width: 1.5px;
+    transform: translate($first-shift, $shift);
+  }
+
+  &::after {
+    #{$second-side}: $inset;
+    bottom: $inset;
+    border-#{$second-side}-width: 1.5px;
+    border-bottom-width: 1.5px;
+    transform: translate(-$first-shift, -$shift);
+  }
+}
+
+@mixin hud-brackets-shown {
+  &::before,
+  &::after {
+    opacity: 1;
+    transform: none;
+  }
+}

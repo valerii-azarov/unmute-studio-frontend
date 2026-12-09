@@ -1,64 +1,163 @@
 @use '../../styles/tokens' as *;
 
+$trigger-border: 1px;
+$avatar-inset: 4px;
+$avatar-size: $touch-target - 2 * ($trigger-border + $avatar-inset);
+$avatar-large-size: 44px;
+
 .menu {
-  display: flex;
+  position: relative;
   flex: none;
-  align-items: center;
-  gap: 10px;
+  justify-self: end;
 }
 
-.user {
+.trigger {
   display: flex;
-  flex: none;
   align-items: center;
+  gap: 10px;
+  height: $touch-target;
+  padding: 0 14px 0 $avatar-inset;
+  border: $trigger-border solid $line;
+  border-radius: 999px;
+  background: rgba($surface, 0.6);
+  color: $paper;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 250ms $ease-out,
+    background-color 250ms $ease-out;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: $grey-4;
+    background: $surface-raised;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
+  }
 }
 
 .avatar,
-.initials {
+.avatarLarge {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-}
-
-.avatar {
-  object-fit: cover;
-  background: $surface;
-}
-
-.initials {
   display: grid;
   place-items: center;
-  background: $lime;
-  color: $ink;
+  width: $avatar-size;
+  height: $avatar-size;
+  border-radius: 50%;
+  object-fit: cover;
+  background: $surface;
   font-size: 11px;
   font-weight: 700;
+
+  &[data-initials='true'] {
+    background: $lime;
+    color: $ink;
+  }
+}
+
+.avatarLarge {
+  width: $avatar-large-size;
+  height: $avatar-large-size;
+  font-size: 14px;
 }
 
 .name {
+  display: none;
+  font-size: 13px;
+  font-weight: 600;
+
+  @media (min-width: $bp-tablet) {
+    display: inline;
+  }
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 2px;
+  border-right: 1.5px solid $grey-3;
+  border-bottom: 1.5px solid $grey-3;
+  transform: rotate(45deg);
+  transition: transform 300ms $ease-out;
+
+  [aria-expanded='true'] > & {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+  }
+}
+
+.panel {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: $z-menu;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $surface-raised;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  transform-origin: top right;
+  animation: panel-in 220ms $ease-out;
+}
+
+.label {
+  @include hud-caption;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fullName {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.email {
   overflow: hidden;
-  clip-path: inset(50%);
+  font-size: 12px;
+  color: $grey-3;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.signOut {
-  flex: none;
-  padding: 6px 10px;
-  border: 1px solid $line;
-  border-radius: 8px;
-  background: transparent;
+.note {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid $line;
   font-size: 12px;
+  line-height: 1.45;
   color: $grey-2;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
+}
 
-  &:hover {
-    border-color: $grey-3;
-    color: $paper;
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
   }
 }

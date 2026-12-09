@@ -16,14 +16,6 @@ $check-share: 60;
   initial-value: 0;
 }
 
-@mixin hud-caption {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: $eyebrow-tracking;
-  text-transform: uppercase;
-  color: $grey-3;
-}
-
 .loading {
   position: relative;
   overflow: hidden;

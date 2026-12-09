@@ -50,12 +50,8 @@ $enter-ms: 900ms;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: $eyebrow-tracking;
-  text-transform: uppercase;
+  @include hud-caption;
   white-space: nowrap;
-  color: $grey-3;
   transition: color 400ms $ease-out;
 }
 
@@ -188,41 +184,12 @@ $enter-ms: 900ms;
 }
 
 .button {
-  @include lime-button;
-  position: relative;
+  @include sweep-button;
   display: flex;
   width: 100%;
   padding: 0 20px;
-  overflow: hidden;
-  border-radius: 999px;
   font-size: 15px;
   letter-spacing: -0.01em;
-  transition: transform 300ms $ease-out;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: $paper;
-    transform: translateX(-101%);
-    transition: transform 500ms $ease-reveal;
-  }
-
-  &:hover:not(:disabled),
-  &:focus-visible {
-    &::before {
-      transform: translateX(0);
-    }
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.98);
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 4px;
-  }
 
   &:disabled {
     opacity: 0.6;
