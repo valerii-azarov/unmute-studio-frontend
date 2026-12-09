@@ -23,12 +23,34 @@ const LOGO_WORD_SIZE_EM = 0.6;
 const LOGO_WORD_WEIGHT = 600;
 const LOGO_WORD_TRACKING = 0.02;
 
-let micPath: Path2D | null = null;
-let arrowPath: Path2D | null = null;
+const paths = new Map<string, Path2D>();
 
-const getMicPath = () => {
-  if (!micPath) micPath = new Path2D(MIC_PATH);
-  return micPath;
+type StrokeOptions = {
+  path: string;
+  scaleX: number;
+  scaleY: number;
+  lineWidth: number;
+  color: string;
+};
+
+const getPath = (path: string) => {
+  const cached = paths.get(path);
+  if (cached) return cached;
+
+  const created = new Path2D(path);
+  paths.set(path, created);
+  return created;
+};
+
+const strokePath = (context: CanvasRenderingContext2D, { path, scaleX, scaleY, lineWidth, color }: StrokeOptions) => {
+  context.save();
+  context.scale(scaleX, scaleY);
+  context.strokeStyle = color;
+  context.lineWidth = lineWidth;
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.stroke(getPath(path));
+  context.restore();
 };
 
 const getMicWidth = (height: number) => {
@@ -37,26 +59,13 @@ const getMicWidth = (height: number) => {
 
 const drawMic = (context: CanvasRenderingContext2D, height: number, color: string) => {
   const scale = height / MIC_VIEWBOX_HEIGHT;
-  context.save();
-  context.scale(scale, scale);
-  context.strokeStyle = color;
-  context.lineWidth = MIC_STROKE;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.stroke(getMicPath());
-  context.restore();
+  strokePath(context, { path: MIC_PATH, scaleX: scale, scaleY: scale, lineWidth: MIC_STROKE, color });
 };
 
 const drawArrow = (context: CanvasRenderingContext2D, width: number, height: number, color: string) => {
-  if (!arrowPath) arrowPath = new Path2D(ARROW_PATH);
-  context.save();
-  context.scale(width / ARROW_VIEWBOX, height / ARROW_VIEWBOX);
-  context.strokeStyle = color;
-  context.lineWidth = ARROW_STROKE;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.stroke(arrowPath);
-  context.restore();
+  const scaleX = width / ARROW_VIEWBOX;
+  const scaleY = height / ARROW_VIEWBOX;
+  strokePath(context, { path: ARROW_PATH, scaleX, scaleY, lineWidth: ARROW_STROKE, color });
 };
 
 const getLogoParts = (size: number) => {
@@ -101,12 +110,15 @@ const drawLogo = (context: CanvasRenderingContext2D, width: number, height: numb
 
   const wordX = barX + parts.barWidth + parts.gap;
   context.font = textLayoutUtils.getFont(parts.wordStyle);
-  const metrics = context.measureText(LOGO_WORD);
-  const ascent = metrics.fontBoundingBoxAscent ?? parts.wordStyle.fontSize * 0.9;
-  const descent = metrics.fontBoundingBoxDescent ?? parts.wordStyle.fontSize * 0.25;
+  const { ascent, descent } = textLayoutUtils.getFontMetrics(context, parts.wordStyle.fontSize);
   const baseline = (height - (ascent + descent)) / 2 + ascent;
   context.textBaseline = 'alphabetic';
-  textLayoutUtils.fillSpacedText(context, LOGO_WORD, wordX, baseline, parts.letterSpacing);
+  textLayoutUtils.fillSpacedText(context, {
+    text: LOGO_WORD,
+    x: wordX,
+    y: baseline,
+    letterSpacing: parts.letterSpacing,
+  });
 
   context.restore();
 };
