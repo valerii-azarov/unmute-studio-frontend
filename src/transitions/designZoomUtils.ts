@@ -1,5 +1,6 @@
 import { layoutConfig } from '../config/layoutConfig';
 import { transitionConfig } from '../config/transitionConfig';
+import { FORMAT_RATIOS } from '../content/formats';
 import { routeUtils } from '../routes/utils/routeUtils';
 import { asyncUtils } from '../utils/asyncUtils';
 import { easings } from './easings';
@@ -19,10 +20,8 @@ const CARD_RADIUS = 12;
 const GHOST_SHADOW = '0 28px 70px rgba(0, 0, 0, 0.5)';
 const GHOST_FADE_MS = 100;
 const HOME_RECEDE_SCALE = 0.96;
-const CLOSE_SPEED = 0.8;
 const RETARGET_MIN_SHARE = 0.45;
 const RETARGET_THRESHOLD_PX = 1.5;
-const FORMAT_RATIO: Record<string, number> = { post: 1350 / 1080, story: 1920 / 1080 };
 const OPEN_SHARES = { homeRecede: 0.55, editorFadeIn: 0.4, snapshotFadeIn: 0.25 };
 const CLOSE_SHARES = { editorFadeOut: 0.2, homeFadeIn: 0.45, cardFadeIn: 0.35, cardFadeDelay: 0.55 };
 const DESKTOP_LAYOUT = { panel: 420, padding: 40, sizeLabel: 34 };
@@ -59,7 +58,9 @@ const estimateStage = (ratio: number): Box => {
   return { left: (width - frameWidth) / 2, top: header + stageTop, width: frameWidth, height: frameHeight };
 };
 
-const getFormatRatio = (card: HTMLElement) => FORMAT_RATIO[card.dataset.format ?? ''] ?? FORMAT_RATIO.post;
+const getFormatRatio = (card: HTMLElement) => {
+  return card.dataset.format === 'story' ? FORMAT_RATIOS.story : FORMAT_RATIOS.post;
+};
 
 const isSameBox = (first: Box, second: Box) => {
   return (['left', 'top', 'width'] as const).every((key) => Math.abs(first[key] - second[key]) < RETARGET_THRESHOLD_PX);
@@ -224,7 +225,7 @@ const close = async ({ cardId, duration: openDuration, isLowEnd, apply }: Design
     switchScreen(apply);
     return;
   }
-  const duration = openDuration * CLOSE_SPEED;
+  const duration = openDuration * transitionConfig.closeSpeed;
   const base = toBox(stage);
   const ghost = createGhost(snapshotStage(stage), base, 0, isLowEnd);
   await screenMotionUtils.fadeOut(transitionTargets.findScreen('design'), duration * CLOSE_SHARES.editorFadeOut);

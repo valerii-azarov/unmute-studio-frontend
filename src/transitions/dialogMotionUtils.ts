@@ -1,11 +1,11 @@
 import { layoutConfig } from '../config/layoutConfig';
+import { transitionConfig } from '../config/transitionConfig';
 import { deviceUtils } from './deviceUtils';
 import { easings } from './easings';
 import { performanceUtils } from './performanceUtils';
 
 const RADIUS_STEPS = 16;
 const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
-const CLOSE_SPEED = 0.8;
 const SCRIM_SHARE = 0.6;
 const LAYER_FADE_SHARE = 0.35;
 const LAYER_SWAP_SHARE = 0.32;
@@ -29,7 +29,7 @@ type DialogParts = {
 
 type Corners = number[];
 
-const isDesktop = () => window.matchMedia(`(min-width: ${layoutConfig.desktopMinWidth}px)`).matches;
+const isDesktop = () => window.matchMedia(layoutConfig.desktopQuery).matches;
 
 const canMorph = (origin: HTMLElement | null): origin is HTMLElement => {
   return Boolean(origin?.isConnected) && origin?.getClientRects().length !== 0;
@@ -198,7 +198,7 @@ const open = ({ scrim, panel, surface, content, origin }: DialogParts) => {
 };
 
 const close = async ({ scrim, panel, surface, content, origin }: DialogParts) => {
-  const duration = performanceUtils.getDuration('dialog') * CLOSE_SPEED;
+  const duration = performanceUtils.getDuration('dialog') * transitionConfig.closeSpeed;
   const isLowEnd = performanceUtils.isLowEnd();
   fade(scrim, false, { duration: duration * SCRIM_SHARE, fill: 'forwards' });
   if (deviceUtils.prefersReducedMotion()) {

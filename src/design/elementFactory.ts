@@ -12,9 +12,8 @@ import type {
   ShapeElement,
   TextElement,
 } from './types';
+import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 
-const STORY_SAFE_TOP = 190;
-const STORY_SAFE_BOTTOM = 250;
 const CASCADE_STEP = 24;
 const CASCADE_LIMIT = 12;
 const SAME_CENTER_TOLERANCE_PX = 2;
@@ -22,7 +21,6 @@ const IMAGE_MAX_SIDE = 600;
 const MIC_HEIGHT = 200;
 const LOGO_HEIGHT = 80;
 const WAVE_HEIGHT = 80;
-const WAVE_BARS = 14;
 const WAVE_BASE_HEIGHT = 48;
 
 type TextPreset = 'heading' | 'body' | 'script';
@@ -95,7 +93,8 @@ const createId = () => {
 const getSafeCenter = (document: DesignDocument) => {
   const { width, height } = FORMATS[document.format];
   if (document.format === 'story') {
-    return { x: width / 2, y: STORY_SAFE_TOP + (height - STORY_SAFE_TOP - STORY_SAFE_BOTTOM) / 2 };
+    const { top, bottom } = FRAMES.story;
+    return { x: width / 2, y: top + (height - top - bottom) / 2 };
   }
   return { x: width / 2, y: height / 2 };
 };
@@ -186,8 +185,8 @@ const BRAND_PRESETS: Record<AddableBrand, BrandPreset> = {
   },
   soundWave: {
     height: WAVE_HEIGHT,
-    getWidth: () => brandDrawUtils.getSoundWaveWidth(WAVE_BARS, WAVE_HEIGHT / WAVE_BASE_HEIGHT),
-    style: { brand: 'soundWave', bars: WAVE_BARS, color: 'wave' },
+    getWidth: () => brandDrawUtils.getSoundWaveWidth(BRAND_WAVE_BARS, WAVE_HEIGHT / WAVE_BASE_HEIGHT),
+    style: { brand: 'soundWave', bars: BRAND_WAVE_BARS, color: 'wave' },
   },
 };
 

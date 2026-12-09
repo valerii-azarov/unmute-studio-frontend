@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { FORMATS } from '../../content/formats';
+import { FORMAT_OPTIONS } from '../../content/options';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, TemplateId } from '../../content/types';
 import { ui } from '../../content/ui';
+import { numberUtils } from '../../utils/numberUtils';
 import { Dialog } from '../Dialog/Dialog';
 import { DialogCloseButton } from '../DialogCloseButton/DialogCloseButton';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './NewDesignDialog.module.scss';
-
-const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.id, label: format.label }));
 
 type NewDesignDialogProps = {
   initialTemplate?: TemplateId;
@@ -29,7 +28,7 @@ const NewDesignDialog = ({ initialTemplate, origin, error, isCreating, onCreate,
         <div className={styles.field}>
           <span className={styles.label}>{ui.home.createDialog.template}</span>
           <div className={styles.templates} role="radiogroup" aria-label={ui.home.createDialog.template}>
-            {TEMPLATES.map((item, index) => {
+            {TEMPLATES.map((item) => {
               const isActive = item.id === template;
               return (
                 <button
@@ -40,7 +39,7 @@ const NewDesignDialog = ({ initialTemplate, origin, error, isCreating, onCreate,
                   className={isActive ? styles.templateActive : styles.template}
                   onClick={() => setTemplate(item.id)}
                 >
-                  <span className={styles.templateNumber}>{String(index + 1).padStart(2, '0')}</span>
+                  <span className={styles.templateNumber}>{numberUtils.getTemplateNumber(item.id)}</span>
                   <span className={styles.templateText}>
                     <span className={styles.templateName}>{ui.freeMode.templates[item.id]}</span>
                     <span className={styles.templateDescription}>{item.description}</span>

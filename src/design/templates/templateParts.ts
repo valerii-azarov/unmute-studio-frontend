@@ -3,18 +3,13 @@ import type { Format } from '../../content/types';
 import { ui } from '../../content/ui';
 import { brandDrawUtils } from '../../utils/brandDrawUtils';
 import { textLayoutUtils } from '../../utils/textLayoutUtils';
+import { BRAND_WAVE_BARS, FRAMES } from '../frameConstants';
 import type { ColorToken, DesignElement, ShapeElement, TextElement } from '../types';
-
-const FRAMES: Record<Format, { top: number; bottom: number; side: number; logo: number; wave: number }> = {
-  post: { top: 72, bottom: 72, side: 80, logo: 50, wave: 48 },
-  story: { top: 190, bottom: 250, side: 80, logo: 56, wave: 56 },
-};
 
 const MAIN_PADDING_TOP = 56;
 const FOOTER_MARGIN = 56;
 const FOOTER_PADDING = 32;
 const FOOTER_LINE = 2;
-const WAVE_BARS = 14;
 
 const EYEBROW_STYLE = {
   font: 'body',
@@ -123,7 +118,7 @@ const buildFooter = (prefix: string, format: Format, text: string) => {
   const rowHeight = Math.max(EYEBROW_HEIGHT, frame.wave);
   const rowTop = height - frame.bottom - rowHeight;
   const lineTop = rowTop - FOOTER_PADDING - FOOTER_LINE;
-  const waveWidth = brandDrawUtils.getSoundWaveWidth(WAVE_BARS);
+  const waveWidth = brandDrawUtils.getSoundWaveWidth(BRAND_WAVE_BARS);
 
   const elements: DesignElement[] = [
     createRect(`${prefix}-footer-line`, frame.side, lineTop, contentWidth, FOOTER_LINE, 'line'),
@@ -137,7 +132,7 @@ const buildFooter = (prefix: string, format: Format, text: string) => {
     id: `${prefix}-wave`,
     type: 'brand',
     brand: 'soundWave',
-    bars: WAVE_BARS,
+    bars: BRAND_WAVE_BARS,
     color: 'wave',
     x: width - frame.side - waveWidth,
     y: rowTop + (rowHeight - frame.wave) / 2,

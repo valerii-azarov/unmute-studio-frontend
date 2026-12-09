@@ -120,7 +120,6 @@ const ui = {
       outline: 'Контур',
       wave: 'Хвиля',
     },
-    textMaxLength: 300,
     templates: {
       cover: 'Обкладинка',
       quote: 'Цитата',

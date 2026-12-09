@@ -1,4 +1,5 @@
 import { getFontEmbedCSS, toPng } from 'html-to-image';
+import { layoutConfig } from '../config/layoutConfig';
 import { fontUtils } from './fontUtils';
 
 const REVOKE_URL_DELAY_MS = 10_000;
@@ -63,7 +64,7 @@ const renderPng = async (node: HTMLElement, { width, height }: Size) => {
 };
 
 const isTouchDevice = () => {
-  return window.matchMedia('(pointer: coarse)').matches;
+  return window.matchMedia(layoutConfig.coarsePointerQuery).matches;
 };
 
 const shareFile = async (file: File) => {
@@ -104,4 +105,4 @@ const exportUtils = {
   saveBlob,
 };
 
-export { exportUtils };
+export { exportUtils, type ExportOptions, type Size };

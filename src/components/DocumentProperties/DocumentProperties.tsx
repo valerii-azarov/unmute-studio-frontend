@@ -1,15 +1,8 @@
-import { FORMATS } from '../../content/formats';
+import { FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
 import type { Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './DocumentProperties.module.scss';
-
-const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.id, label: format.label }));
-
-const THEME_OPTIONS: { value: Theme; label: string }[] = [
-  { value: 'dark', label: ui.themes.dark },
-  { value: 'light', label: ui.themes.light },
-];
 
 type DocumentPropertiesProps = {
   format: Format;

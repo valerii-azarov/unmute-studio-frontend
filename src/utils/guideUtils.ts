@@ -1,12 +1,9 @@
 import type Konva from 'konva';
 import { FORMATS } from '../content/formats';
 import type { Format } from '../content/types';
+import { FRAMES } from '../design/frameConstants';
 
 const SNAP_SCREEN_PX = 6;
-const FRAME_SIDE = 80;
-const POST_FRAME_Y = 72;
-const STORY_SAFE_TOP = 190;
-const STORY_SAFE_BOTTOM = 250;
 const ROTATION_TOLERANCE = 0.5;
 const FULL_TURN_DEGREES = 360;
 const MIN_SCALE = 0.01;
@@ -35,10 +32,9 @@ type ActiveGuides = {
 
 const getCanvasTargets = (format: Format): GuideTargets => {
   const { width, height } = FORMATS[format];
-  const top = format === 'story' ? STORY_SAFE_TOP : POST_FRAME_Y;
-  const bottom = format === 'story' ? STORY_SAFE_BOTTOM : POST_FRAME_Y;
+  const { top, bottom, side } = FRAMES[format];
   return {
-    vertical: [0, FRAME_SIDE, width / 2, width - FRAME_SIDE, width],
+    vertical: [0, side, width / 2, width - side, width],
     horizontal: [0, top, height / 2, height - bottom, height],
   };
 };

@@ -1,6 +1,8 @@
 import type { Format } from '../../../content/types';
 import { ui } from '../../../content/ui';
 import type { DesignSummary } from '../../../design/types';
+import { LOCALE } from '../../../content/locale';
+import { numberUtils } from '../../../utils/numberUtils';
 
 type DesignFilter = 'all' | Format;
 
@@ -10,7 +12,7 @@ type PluralForms = {
   many: string;
 };
 
-const pluralRules = new Intl.PluralRules('uk');
+const pluralRules = new Intl.PluralRules(LOCALE);
 
 const pluralize = (count: number, forms: PluralForms) => {
   const rule = pluralRules.select(count);
@@ -45,7 +47,7 @@ const applyFilter = (designs: DesignSummary[], filter: DesignFilter) => {
   return filter === 'all' ? designs : designs.filter((design) => design.format === filter);
 };
 
-const getCountLabel = (count: number) => String(count).padStart(2, '0');
+const getCountLabel = (count: number) => numberUtils.toTwoDigits(count);
 
 const homeUtils = {
   getStats,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ui } from '../../content/ui';
 import type { DesignSummary } from '../../design/types';
+import { numberUtils } from '../../utils/numberUtils';
 import { designCardUtils } from './utils/designCardUtils';
 import styles from './DesignCard.module.scss';
 
@@ -58,7 +59,7 @@ const DesignCard = ({ design, isBusy, enterIndex, onOpen, onRename, onDuplicate,
             <img className={styles.preview} src={design.preview} alt="" />
           ) : (
             <span className={styles.art} aria-hidden="true">
-              <span className={styles.artNumber}>{designCardUtils.getTemplateNumber(design.template)}</span>
+              <span className={styles.artNumber}>{numberUtils.getTemplateNumber(design.template)}</span>
               <span className={styles.artName}>{ui.freeMode.templates[design.template]}</span>
             </span>
           )}

@@ -1,6 +1,7 @@
 import type Konva from 'konva';
 import { Shape } from 'react-konva';
 import { textLayoutUtils, type TextColors, type TextLayout } from '../../utils/textLayoutUtils';
+import { canvasUtils } from '../canvasUtils';
 
 type RichTextNodeProps = {
   layout: TextLayout;
@@ -12,14 +13,15 @@ const RichTextNode = ({ layout, colors }: RichTextNodeProps) => {
     textLayoutUtils.drawLayout(context._context, layout, colors);
   };
 
-  const drawHit = (context: Konva.Context, shape: Konva.Shape) => {
-    context.beginPath();
-    context.rect(0, 0, shape.width(), shape.height());
-    context.closePath();
-    context.fillStrokeShape(shape);
-  };
-
-  return <Shape name="content" width={layout.width} height={layout.height} sceneFunc={drawScene} hitFunc={drawHit} />;
+  return (
+    <Shape
+      name="content"
+      width={layout.width}
+      height={layout.height}
+      sceneFunc={drawScene}
+      hitFunc={canvasUtils.drawRectHit}
+    />
+  );
 };
 
 export { RichTextNode };

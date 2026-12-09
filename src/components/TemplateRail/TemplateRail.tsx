@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { TEMPLATES } from '../../content/templates';
 import type { TemplateId } from '../../content/types';
 import { ui } from '../../content/ui';
-import { designCardUtils } from '../DesignCard/utils/designCardUtils';
+import { numberUtils } from '../../utils/numberUtils';
 import styles from './TemplateRail.module.scss';
 
 type TemplateRailProps = {
@@ -65,7 +65,7 @@ const TemplateRail = ({ onSelect }: TemplateRailProps) => {
                 <span className={styles.plus} />
               </span>
               <span className={styles.caption}>
-                <span className={styles.number}>{designCardUtils.getTemplateNumber(template.id)}</span>
+                <span className={styles.number}>{numberUtils.getTemplateNumber(template.id)}</span>
                 <span className={styles.name}>{name}</span>
               </span>
               <span className={styles.description}>{template.description}</span>

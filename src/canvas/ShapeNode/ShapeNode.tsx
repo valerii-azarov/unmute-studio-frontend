@@ -1,7 +1,7 @@
 import { Ellipse, Line, Rect } from 'react-konva';
 import type { ShapeElement } from '../../design/types';
+import { canvasUtils, HIT_FILL } from '../canvasUtils';
 
-const HIT_FILL = 'rgba(0, 0, 0, 0)';
 const MIN_LINE_HIT = 24;
 
 type ShapeNodeProps = {
@@ -30,8 +30,9 @@ const ShapeNode = ({ shape, width, height, fill, stroke, strokeWidth, cornerRadi
     );
   }
 
+  const inset = hasStroke ? strokeWidth / 2 : 0;
+
   if (shape === 'ellipse') {
-    const inset = hasStroke ? strokeWidth / 2 : 0;
     return (
       <Ellipse
         name="content"
@@ -45,7 +46,6 @@ const ShapeNode = ({ shape, width, height, fill, stroke, strokeWidth, cornerRadi
     );
   }
 
-  const inset = hasStroke ? strokeWidth / 2 : 0;
   return (
     <Rect
       name="content"
@@ -53,7 +53,7 @@ const ShapeNode = ({ shape, width, height, fill, stroke, strokeWidth, cornerRadi
       y={inset}
       width={Math.max(width - inset * 2, 0)}
       height={Math.max(height - inset * 2, 0)}
-      cornerRadius={Math.max(0, Math.min(cornerRadius, width / 2, height / 2) - inset)}
+      cornerRadius={Math.max(0, canvasUtils.clampRadius(cornerRadius, width, height) - inset)}
       fill={fill ?? HIT_FILL}
       {...strokeProps}
     />

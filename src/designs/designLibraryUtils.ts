@@ -1,16 +1,15 @@
 import { FORMAT_IDS, TEMPLATE_IDS } from '../content/ids';
 import type { TemplateId } from '../content/types';
 import { ui } from '../content/ui';
+import { TITLE_MAX_LENGTH } from '../content/limits';
+import { LOCALE } from '../content/locale';
 import type { DesignDocument, DesignSummary } from '../design/types';
 import { asyncUtils } from '../utils/asyncUtils';
 import { designCacheUtils, type CachedDesign, type CachedEntry } from './designCacheUtils';
-import { designCloudUtils } from './designCloudUtils';
+import { designCloudUtils, REMOTE_TIMEOUT_MS } from './designCloudUtils';
 import { designPhotoUtils } from './designPhotoUtils';
 import { legacyDesignUtils } from './legacyDesignUtils';
 import { photoRefUtils } from './photoRefUtils';
-
-const REMOTE_TIMEOUT_MS = 5000;
-const TITLE_MAX_LENGTH = 80;
 
 type DesignList = {
   designs: DesignSummary[];
@@ -20,7 +19,7 @@ type DesignList = {
 const normalizeTitle = (title: string) => title.trim().slice(0, TITLE_MAX_LENGTH);
 
 const createTitle = (template: TemplateId) => {
-  const date = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+  const date = new Date().toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
   return [ui.freeMode.templates[template], date].join(ui.designs.titleSeparator);
 };
 

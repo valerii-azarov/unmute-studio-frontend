@@ -5,4 +5,9 @@ const FORMATS: Record<Format, FormatData> = {
   story: { id: 'story', label: 'Сторіс', width: 1080, height: 1920 },
 };
 
-export { FORMATS };
+const FORMAT_RATIOS: Record<Format, number> = {
+  post: FORMATS.post.height / FORMATS.post.width,
+  story: FORMATS.story.height / FORMATS.story.width,
+};
+
+export { FORMATS, FORMAT_RATIOS };

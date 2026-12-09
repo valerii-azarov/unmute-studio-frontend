@@ -4,9 +4,9 @@ import { designTokens } from '../../design/designTokens';
 import type { ImageElement } from '../../design/types';
 import { useImageElement } from '../../hooks/useImageElement';
 import { photoRefUtils } from '../../designs/photoRefUtils';
+import { canvasUtils, HIT_FILL } from '../canvasUtils';
 import { imageNodeUtils } from './utils/imageNodeUtils';
 
-const HIT_FILL = 'rgba(0, 0, 0, 0)';
 const MISSING_FONT_RATIO = 0.08;
 const MISSING_FONT_MIN = 26;
 const MISSING_FONT_MAX = 48;
@@ -29,7 +29,7 @@ type ImageNodeProps = {
 const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder, textColor }: ImageNodeProps) => {
   const isMissing = photoRefUtils.isPhotoRef(src);
   const image = useImageElement(isMissing ? '' : src);
-  const radius = imageNodeUtils.clampRadius(cornerRadius, width, height);
+  const radius = canvasUtils.clampRadius(cornerRadius, width, height);
 
   if (isMissing) {
     const fontSize = Math.min(
@@ -80,7 +80,7 @@ const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder,
           y={rect.y}
           width={rect.width}
           height={rect.height}
-          cornerRadius={imageNodeUtils.clampRadius(cornerRadius, rect.width, rect.height)}
+          cornerRadius={canvasUtils.clampRadius(cornerRadius, rect.width, rect.height)}
         />
       </Group>
     );

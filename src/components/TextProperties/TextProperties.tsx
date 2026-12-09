@@ -1,5 +1,6 @@
 import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import { ui } from '../../content/ui';
+import { TEXT_MAX_LENGTH } from '../../content/limits';
 import { useDesign } from '../../hooks/useDesign';
 import { designTokens } from '../../design/designTokens';
 import type { FontToken, FontWeight, Palette, TextAlign, TextElement } from '../../design/types';
@@ -26,7 +27,7 @@ const TEXT_FIELD = {
   key: 'text',
   label: ui.freeMode.props.text,
   kind: 'textarea' as const,
-  maxLength: ui.freeMode.textMaxLength,
+  maxLength: TEXT_MAX_LENGTH,
   rows: 3,
   hint: ui.markupHint,
 };

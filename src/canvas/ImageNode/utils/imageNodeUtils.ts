@@ -21,14 +21,9 @@ const getContainRect = (image: HTMLImageElement, width: number, height: number) 
   return { x: (width - drawWidth) / 2, y: (height - drawHeight) / 2, width: drawWidth, height: drawHeight };
 };
 
-const clampRadius = (radius: number, width: number, height: number) => {
-  return Math.max(0, Math.min(radius, width / 2, height / 2));
-};
-
 const imageNodeUtils = {
   getCoverCrop,
   getContainRect,
-  clampRadius,
 };
 
 export { imageNodeUtils };

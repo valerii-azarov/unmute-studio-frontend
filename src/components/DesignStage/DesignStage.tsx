@@ -3,6 +3,7 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Box } from 'konva/lib/shapes/Transformer';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
+import { layoutConfig } from '../../config/layoutConfig';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
 import { elementNodeUtils } from '../../canvas/ElementNode/utils/elementNodeUtils';
 import { FORMATS } from '../../content/formats';
@@ -13,7 +14,7 @@ import { guideUtils, type ActiveGuides, type GuideTargets } from '../../utils/gu
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import styles from './DesignStage.module.scss';
 
-const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia(layoutConfig.coarsePointerQuery).matches;
 const ANCHOR_SIZE = IS_TOUCH ? 22 : 11;
 const MIN_BOX = 12;
 const ROTATION_SNAPS = [0, 90, 180, 270];

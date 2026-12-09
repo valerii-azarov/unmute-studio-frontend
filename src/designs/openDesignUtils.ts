@@ -2,10 +2,8 @@ import type { DesignDocument, DesignRecord, DesignSession } from '../design/type
 import { asyncUtils } from '../utils/asyncUtils';
 import { prefetchUtils } from '../utils/prefetchUtils';
 import { designCacheUtils, type CachedDesign } from './designCacheUtils';
-import { designCloudUtils } from './designCloudUtils';
+import { designCloudUtils, REMOTE_TIMEOUT_MS } from './designCloudUtils';
 import { designPhotoUtils } from './designPhotoUtils';
-
-const REMOTE_TIMEOUT_MS = 5000;
 
 type OpenedDesign = {
   session: DesignSession;

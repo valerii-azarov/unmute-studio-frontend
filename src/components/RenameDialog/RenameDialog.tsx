@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ui } from '../../content/ui';
+import { TITLE_MAX_LENGTH } from '../../content/limits';
 import { Dialog } from '../Dialog/Dialog';
 import { DialogCloseButton } from '../DialogCloseButton/DialogCloseButton';
 import styles from './RenameDialog.module.scss';
-
-const TITLE_MAX_LENGTH = 80;
 
 type RenameDialogProps = {
   title: string;

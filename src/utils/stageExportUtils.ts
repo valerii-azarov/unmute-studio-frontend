@@ -1,15 +1,6 @@
 import Konva from 'konva';
-import { exportUtils } from './exportUtils';
+import { exportUtils, type ExportOptions, type Size } from './exportUtils';
 import { fontUtils } from './fontUtils';
-
-type Size = {
-  width: number;
-  height: number;
-};
-
-type ExportOptions = Size & {
-  filename: string;
-};
 
 const waitForStageImages = async (stage: Konva.Stage) => {
   const nodes = stage.find<Konva.Image>('Image');

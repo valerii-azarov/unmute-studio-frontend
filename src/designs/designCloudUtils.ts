@@ -18,6 +18,7 @@ import { firestore } from '../firebase/firestore';
 import { FORMAT_IDS, TEMPLATE_IDS, THEME_IDS } from '../content/ids';
 
 const SCHEMA_VERSION = 1;
+const REMOTE_TIMEOUT_MS = 5000;
 const NETWORK_CODES = ['unavailable', 'deadline-exceeded'];
 const FETCH_FAILURE_PATTERN = /failed to fetch|load failed|networkerror|network request failed/i;
 
@@ -166,4 +167,4 @@ const designCloudUtils = {
   isNotFound,
 };
 
-export { designCloudUtils };
+export { designCloudUtils, REMOTE_TIMEOUT_MS };

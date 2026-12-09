@@ -1,4 +1,4 @@
-import { FORMATS } from '../../content/formats';
+import { FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateContent, TemplateId, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
@@ -13,13 +13,6 @@ const TEMPLATE_OPTIONS = TEMPLATES.map((template) => ({
   label: template.name,
   description: template.description,
 }));
-
-const FORMAT_OPTIONS = Object.values(FORMATS).map((format) => ({ value: format.id, label: format.label }));
-
-const THEME_OPTIONS: { value: Theme; label: string }[] = [
-  { value: 'dark', label: ui.themes.dark },
-  { value: 'light', label: ui.themes.light },
-];
 
 type EditorPanelProps = {
   template: TemplateContent;

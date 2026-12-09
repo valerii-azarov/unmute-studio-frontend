@@ -1,3 +1,4 @@
+import { layoutConfig } from '../../config/layoutConfig';
 import { ui } from '../../content/ui';
 import type { DesignSummary } from '../../design/types';
 import { useColumnCount, type ColumnBreakpoint } from '../../hooks/useColumnCount';
@@ -8,8 +9,8 @@ import styles from './DesignGrid.module.scss';
 const SKELETON_COUNT = 4;
 const MOBILE_COLUMNS = 2;
 const COLUMN_BREAKPOINTS: ColumnBreakpoint[] = [
-  { minWidth: 900, columns: 4 },
-  { minWidth: 640, columns: 3 },
+  { minWidth: layoutConfig.desktopMinWidth, columns: 4 },
+  { minWidth: layoutConfig.tabletMinWidth, columns: 3 },
 ];
 
 type DesignGridProps = {
