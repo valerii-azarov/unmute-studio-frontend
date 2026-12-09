@@ -57,8 +57,22 @@
 }
 
 .size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 12px;
+  @include hud-caption;
+  font-size: 10px;
   font-variant-numeric: tabular-nums;
   color: $grey-4;
+}
+
+.sizeFormat {
+  color: $grey-2;
+}
+
+.sizeDivider {
+  width: 14px;
+  height: 1px;
+  background: $grey-4;
 }

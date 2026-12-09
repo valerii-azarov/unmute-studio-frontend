@@ -1,4 +1,9 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/editorLayout' as *;
+
+.stageFrame {
+  @include editor-stage-frame;
+}
 
 .saveError {
   @include error-box;

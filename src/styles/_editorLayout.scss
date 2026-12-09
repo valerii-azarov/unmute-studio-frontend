@@ -38,14 +38,23 @@
 
 @mixin editor-stage {
   grid-area: stage;
+  position: relative;
   display: flex;
   justify-content: center;
   padding: 4px 16px 20px;
 
   @media (min-width: $bp-desktop) {
     min-height: 0;
-    padding: 40px;
-    background: #111113;
+    padding: 56px 56px 32px;
+    background: url($grain) $surface;
+  }
+}
+
+@mixin editor-stage-frame {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    display: block;
   }
 }
 

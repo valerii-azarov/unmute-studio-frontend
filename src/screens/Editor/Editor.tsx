@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Canvas } from '../../components/Canvas/Canvas';
 import { DownloadBar } from '../../components/DownloadBar/DownloadBar';
+import { HudFrame } from '../../components/HudFrame/HudFrame';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { EditorPanel } from '../../components/EditorPanel/EditorPanel';
 import { Preview } from '../../components/Preview/Preview';
@@ -42,6 +43,7 @@ const Editor = () => {
       </header>
 
       <section className={styles.stage} aria-label={ui.previewLabel}>
+        <HudFrame className={styles.stageFrame} />
         <Preview format={format}>
           <Canvas ref={canvasRef} format={format} theme={theme}>
             {templateView}

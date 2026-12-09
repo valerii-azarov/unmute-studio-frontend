@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { DesignStage } from '../DesignStage/DesignStage';
 import { DownloadBar } from '../DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
+import { HudFrame } from '../HudFrame/HudFrame';
 import styles from './FreeEditorWorkspace.module.scss';
 
 type EditorClassNames = {
@@ -30,6 +31,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
   return (
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
+        <HudFrame className={styles.stageFrame} />
         <DesignStage stageRef={workspace.stageRef} isCompact={sheet.isCompact} />
       </section>
 

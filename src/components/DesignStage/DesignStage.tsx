@@ -156,7 +156,9 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
         </div>
       </div>
       <p className={styles.size}>
-        {width}×{height}
+        <span className={styles.sizeFormat}>{FORMATS[document.format].label}</span>
+        <span className={styles.sizeDivider} aria-hidden="true" />
+        {width} × {height}
       </p>
     </div>
   );

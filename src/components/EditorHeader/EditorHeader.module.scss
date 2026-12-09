@@ -11,27 +11,27 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: $touch-target;
+  height: $touch-target;
   padding: 0;
   border: 1px solid $line;
-  border-radius: 12px;
-  background: $surface;
+  border-radius: 50%;
+  background: transparent;
   color: $paper;
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color 250ms $ease-out,
+    background-color 250ms $ease-out;
 
   &:hover {
     border-color: $grey-4;
-    background: $surface-hover;
+    background: $surface;
   }
 
-  @media (pointer: coarse) {
-    width: $touch-target;
-    height: $touch-target;
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
   }
 }
 
@@ -43,12 +43,17 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform 300ms $ease-out;
+
+  .back:hover & {
+    transform: translateX(-2px);
+  }
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -56,9 +61,9 @@
   overflow: hidden;
   font-family: $font-display;
   font-weight: 600;
-  font-size: 15px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -66,20 +71,19 @@
 .meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 16px;
-  font-size: 12px;
+  @include hud-caption;
+  font-size: 10px;
   line-height: 16px;
-  color: $grey-3;
   white-space: nowrap;
 }
 
 .beta {
-  color: $lime;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: $eyebrow-tracking;
-  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: $lime;
+  color: $ink;
 }
 
 .note {
@@ -113,11 +117,12 @@
 
   .status[data-status='saved'] & {
     background: $lime;
+    box-shadow: 0 0 0 3px rgba($lime, 0.15);
   }
 
   .status[data-status='saving'] & {
-    background: $grey-2;
-    animation: pulse 1s ease-in-out infinite alternate;
+    background: $lime;
+    animation: pulse 0.8s ease-in-out infinite alternate;
   }
 
   .status[data-status='offline'] &,
@@ -134,5 +139,11 @@
 
   to {
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot {
+    animation: none;
   }
 }
