@@ -33,6 +33,18 @@
   color: $grey-2;
 }
 
+.saveTemplate {
+  @include tool-button;
+  width: 100%;
+}
+
+.notice {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $lime;
+}
+
 .restart {
   @include tool-button;
   align-self: flex-start;

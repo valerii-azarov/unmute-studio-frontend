@@ -1,20 +1,33 @@
+import { useRef, useState } from 'react';
 import { ui } from '../../content/ui';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { useDesign } from '../../hooks/useDesign';
+import type { ExportKind } from '../../utils/stageExportUtils';
+import { DownloadMenu } from '../DownloadMenu/DownloadMenu';
 import styles from './EditorActions.module.scss';
 
 type EditorActionsProps = {
   hasError: boolean;
   isExporting: boolean;
-  onDownload: () => void;
+  onDownload: (kind: ExportKind) => void;
 };
 
 const EditorActions = ({ hasError, isExporting, onDownload }: EditorActionsProps) => {
   const { canUndo, canRedo, undo, redo, pageCount } = useDesign();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const texts = ui.editorActions;
   const isAllPages = pageCount > 1;
   const idleText = isAllPages ? texts.downloadAll : texts.download;
   const downloadText = isExporting ? ui.download.busy : idleText;
   const downloadLabel = isAllPages ? `${texts.downloadAllLabel}: ${pageCount}` : texts.downloadLabel;
+
+  useClickOutside(menuRef, () => setIsMenuOpen(false), isMenuOpen);
+
+  const handleSelect = (kind: ExportKind) => {
+    setIsMenuOpen(false);
+    onDownload(kind);
+  };
 
   return (
     <div className={styles.actions}>
@@ -46,20 +59,25 @@ const EditorActions = ({ hasError, isExporting, onDownload }: EditorActionsProps
           </svg>
         </button>
       </div>
-      <button
-        type="button"
-        className={styles.download}
-        onClick={onDownload}
-        disabled={isExporting}
-        data-busy={isExporting}
-        aria-label={downloadLabel}
-      >
-        <svg className={styles.downloadIcon} viewBox="0 0 16 16" aria-hidden="true">
-          <path className={styles.arrow} d="M8 2v8M4.5 6.5 8 10l3.5-3.5" />
-          <path d="M2.5 11.5v2h11v-2" />
-        </svg>
-        <span className={styles.downloadText}>{downloadText}</span>
-      </button>
+      <div ref={menuRef} className={styles.downloadWrap}>
+        <button
+          type="button"
+          className={styles.download}
+          onClick={() => setIsMenuOpen((isOpen) => !isOpen)}
+          disabled={isExporting}
+          data-busy={isExporting}
+          aria-label={downloadLabel}
+          aria-haspopup="menu"
+          aria-expanded={isMenuOpen}
+        >
+          <svg className={styles.downloadIcon} viewBox="0 0 16 16" aria-hidden="true">
+            <path className={styles.arrow} d="M8 2v8M4.5 6.5 8 10l3.5-3.5" />
+            <path d="M2.5 11.5v2h11v-2" />
+          </svg>
+          <span className={styles.downloadText}>{downloadText}</span>
+        </button>
+        {isMenuOpen && <DownloadMenu pageCount={pageCount} onSelect={handleSelect} />}
+      </div>
       {hasError && (
         <p className={styles.error} role="alert">
           {ui.download.error}

@@ -11,6 +11,8 @@ type DocumentPropertiesProps = {
   onThemeChange: (theme: Theme) => void;
   onReset: () => void;
   onRestart: () => void;
+  onSaveTemplate: () => void;
+  templateNotice: string | null;
 };
 
 const DocumentProperties = ({
@@ -20,6 +22,8 @@ const DocumentProperties = ({
   onThemeChange,
   onReset,
   onRestart,
+  onSaveTemplate,
+  templateNotice,
 }: DocumentPropertiesProps) => {
   return (
     <section className={styles.group}>
@@ -34,6 +38,14 @@ const DocumentProperties = ({
         </button>
       </div>
       <p className={styles.hint}>{ui.freeMode.hint}</p>
+      <button type="button" className={styles.saveTemplate} onClick={onSaveTemplate}>
+        {ui.freeMode.userTemplate.save}
+      </button>
+      {templateNotice && (
+        <p className={styles.notice} role="status">
+          {templateNotice}
+        </p>
+      )}
       <button type="button" className={styles.restart} onClick={onRestart}>
         {ui.freeMode.storage.restartButton}
       </button>

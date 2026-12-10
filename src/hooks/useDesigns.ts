@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Format, TemplateId, Theme } from '../content/types';
 import { buildTemplateDocument, getDefaultValues } from '../design/templates/templateBuilders';
-import type { DesignSummary } from '../design/types';
+import type { DesignDocument, DesignSummary } from '../design/types';
 import { designLibraryUtils, type DesignList } from '../designs/designLibraryUtils';
 import { openDesignUtils } from '../designs/openDesignUtils';
 import { fontUtils } from '../utils/fontUtils';
@@ -87,6 +87,15 @@ const useDesigns = () => {
     [requireUid, addDesign],
   );
 
+  const createFromDocument = useCallback(
+    async (document: DesignDocument, title: string) => {
+      const created = await designLibraryUtils.create(requireUid(), document, title);
+      addDesign(created);
+      return created;
+    },
+    [requireUid, addDesign],
+  );
+
   const open = useCallback((id: string) => openDesignUtils.open(requireUid(), id), [requireUid]);
 
   const rename = useCallback(
@@ -124,7 +133,7 @@ const useDesigns = () => {
     [uid],
   );
 
-  return { status, designs, refresh, open, prefetch, create, rename, duplicate, remove };
+  return { status, designs, refresh, open, prefetch, create, createFromDocument, rename, duplicate, remove };
 };
 
 export { useDesigns, type CreateOptions, type DesignsStatus };

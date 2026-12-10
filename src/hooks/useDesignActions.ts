@@ -1,6 +1,7 @@
 import { useMemo, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { Theme } from '../content/types';
 import type { ReplaceOptions, UpdateOptions } from '../context/designContext';
+import type { ColorSwap } from '../design/colorUtils';
 import { elementFactory } from '../design/elementFactory';
 import type { HistoryAction } from '../design/history';
 import { pageUtils, type PagesResult } from '../design/pageUtils';
@@ -168,6 +169,8 @@ const useDesignActions = (options: DesignActionsOptions) => {
 
     const setTheme = (theme: Theme) => dispatch({ type: 'setTheme', theme });
 
+    const replaceColor = (colors: ColorSwap) => dispatch({ type: 'replaceColor', colors });
+
     const moveElement = (id: string, toIndex: number) => dispatch({ type: 'moveElement', id, toIndex });
 
     const undo = () => {
@@ -200,6 +203,7 @@ const useDesignActions = (options: DesignActionsOptions) => {
       groupElements,
       ungroupElements,
       setTheme,
+      replaceColor,
       moveElement,
       setPageIndex: showPage,
       addPage,

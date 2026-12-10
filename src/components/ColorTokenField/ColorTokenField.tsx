@@ -9,10 +9,12 @@ type ColorTokenFieldProps = {
   value: ColorToken | null;
   palette: Palette;
   allowNone?: boolean;
+  tokens?: ColorToken[];
   onChange: (value: ColorToken | null) => void;
 };
 
-const ColorTokenField = ({ label, value, palette, allowNone = false, onChange }: ColorTokenFieldProps) => {
+const ColorTokenField = (props: ColorTokenFieldProps) => {
+  const { label, value, palette, allowNone = false, tokens = DEFAULT_TOKENS, onChange } = props;
   return (
     <div className={styles.field}>
       <span className={styles.label}>{label}</span>
@@ -30,7 +32,7 @@ const ColorTokenField = ({ label, value, palette, allowNone = false, onChange }:
             <span className={styles.none} />
           </button>
         )}
-        {DEFAULT_TOKENS.map((token) => {
+        {tokens.map((token) => {
           return (
             <button
               key={token}

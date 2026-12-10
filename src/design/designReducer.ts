@@ -1,4 +1,5 @@
 import type { Theme } from '../content/types';
+import { colorUtils, type ColorSwap } from './colorUtils';
 import { elementBoxUtils } from './elementBoxUtils';
 import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from './types';
 
@@ -12,6 +13,7 @@ type DesignAction =
   | { type: 'updateElements'; updates: ElementUpdate[]; coalesceKey?: string }
   | { type: 'replaceElements'; elements: DesignElement[]; coalesceKey?: string }
   | { type: 'setPages'; elements: DesignElement[]; pageCount: number }
+  | { type: 'replaceColor'; colors: ColorSwap }
   | { type: 'setTheme'; theme: Theme };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
@@ -84,6 +86,8 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return { ...state, elements: action.elements };
     case 'setPages':
       return { ...state, elements: action.elements, pageCount: action.pageCount };
+    case 'replaceColor':
+      return colorUtils.replaceColor(state, action.colors);
     case 'setTheme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
   }

@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { AddElements } from '../AddElements/AddElements';
+import { ColorReplaceFields } from '../ColorReplaceFields/ColorReplaceFields';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DocumentProperties } from '../DocumentProperties/DocumentProperties';
 import { ElementProperties } from '../ElementProperties/ElementProperties';
@@ -18,10 +19,13 @@ type FreeEditorPanelProps = {
   onThemeChange: (theme: Theme) => void;
   onReset: () => void;
   onRestart: () => void;
+  onSaveTemplate: () => void;
+  templateNotice: string | null;
 };
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onThemeChange, onReset, onRestart } = props;
+  const { onSaveTemplate, templateNotice } = props;
   const { document, selected, selection, select, updateElement, duplicateElements, removeElements } = useDesign();
   const texts = ui.editorTabs;
 
@@ -37,8 +41,10 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
               onThemeChange={onThemeChange}
               onReset={onReset}
               onRestart={onRestart}
+              onSaveTemplate={onSaveTemplate}
+              templateNotice={templateNotice}
             />
-            <ComingSoon items={['templates']} />
+            <ColorReplaceFields />
           </>
         );
       case 'elements':

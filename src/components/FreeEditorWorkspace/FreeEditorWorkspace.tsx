@@ -9,6 +9,7 @@ import { EditorTabs } from '../EditorTabs/EditorTabs';
 import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
 import { HudFrame } from '../HudFrame/HudFrame';
 import { PhotoEditor } from '../PhotoEditor/PhotoEditor';
+import { RenameDialog } from '../RenameDialog/RenameDialog';
 import styles from './FreeEditorWorkspace.module.scss';
 
 type EditorClassNames = {
@@ -28,7 +29,9 @@ type FreeEditorWorkspaceProps = {
 const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProps) => {
   const { setTheme } = useDesign();
   const workspace = useFreeEditorWorkspace(options);
-  const { autosave, actions, panel, exporter } = workspace;
+  const { autosave, actions, panel, exporter, template } = workspace;
+  const templateTexts = ui.freeMode.userTemplate;
+  const templateNotice = template.isSaved ? templateTexts.saved : null;
   const storageTexts = ui.freeMode.storage;
   const cloudError = autosave.status === 'error' ? storageTexts.cloudError : null;
   const saveError = autosave.hasLocalError ? storageTexts.saveError : cloudError;
@@ -58,6 +61,8 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           onThemeChange={setTheme}
           onReset={actions.reset}
           onRestart={workspace.openRestart}
+          onSaveTemplate={template.openDialog}
+          templateNotice={templateNotice}
         />
       </aside>
 
@@ -75,6 +80,18 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           element={workspace.editedPhoto}
           onDone={workspace.finishPhotoEditing}
           onCancel={workspace.cancelPhotoEditing}
+        />
+      )}
+
+      {template.isDialogOpen && (
+        <RenameDialog
+          title={template.initialTitle}
+          texts={templateTexts.dialog}
+          hint={templateTexts.dialogHint}
+          error={template.error}
+          isSaving={template.isSaving}
+          onSave={template.save}
+          onClose={template.closeDialog}
         />
       )}
 

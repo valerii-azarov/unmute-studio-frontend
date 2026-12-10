@@ -165,6 +165,16 @@ type DesignSummary = {
   isLocalOnly?: boolean;
 };
 
+type UserTemplate = {
+  id: string;
+  title: string;
+  format: Format;
+  theme: Theme;
+  preview: string | null;
+  createdAt: number | null;
+  document: DesignDocument;
+};
+
 type DesignRecord = DesignSummary & {
   revision: string;
   document: DesignDocument;
@@ -192,6 +202,7 @@ export type {
   DesignRecord,
   DesignSession,
   DesignSummary,
+  UserTemplate,
   ElementPatch,
   ElementUpdate,
   FontToken,

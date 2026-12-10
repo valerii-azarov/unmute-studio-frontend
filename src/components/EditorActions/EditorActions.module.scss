@@ -51,6 +51,10 @@
   stroke-linejoin: round;
 }
 
+.downloadWrap {
+  position: relative;
+}
+
 .download {
   @include sweep-button;
   display: flex;

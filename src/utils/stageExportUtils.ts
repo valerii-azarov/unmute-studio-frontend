@@ -1,6 +1,47 @@
 import Konva from 'konva';
 import { exportUtils, type ExportOptions, type Size } from './exportUtils';
 import { fontUtils } from './fontUtils';
+import { pdfUtils } from './pdfUtils';
+
+const PREVIEW_WIDTH = 300;
+const PREVIEW_MAX_CHARS = 50 * 1024;
+const PREVIEW_QUALITIES = [0.7, 0.5, 0.35];
+const THUMBNAIL_WIDTH = 160;
+const THUMBNAIL_QUALITY = 0.6;
+const JPEG_QUALITY = 0.92;
+const PNG_EXTENSION = /\.png$/;
+const PAGE_NUMBER_LENGTH = 2;
+const EXPORT_HIDDEN = '.missingPhoto, .frameHint';
+const EXPORT_HIDDEN_TRANSPARENT = `${EXPORT_HIDDEN}, .background`;
+
+type ExportKind = 'png' | 'transparent' | 'jpg' | 'pdf';
+
+type FileFormat = {
+  extension: string;
+  mimeType: string;
+  quality?: number;
+};
+
+type ExportPages = {
+  indexes: number[];
+  isNumbered: boolean;
+  kind: ExportKind;
+};
+
+type ExportStageOptions = Size & {
+  isTransparent?: boolean;
+};
+
+type ExportStageRun<T> = (exportStage: Konva.Stage, showPage: (index: number) => void) => T;
+
+const PNG_FORMAT: FileFormat = { extension: 'png', mimeType: 'image/png' };
+const JPEG_FORMAT: FileFormat = { extension: 'jpg', mimeType: 'image/jpeg', quality: JPEG_QUALITY };
+
+const FILE_FORMATS: Record<Exclude<ExportKind, 'pdf'>, FileFormat> = {
+  png: PNG_FORMAT,
+  transparent: PNG_FORMAT,
+  jpg: JPEG_FORMAT,
+};
 
 const waitForStageImages = async (stage: Konva.Stage) => {
   const nodes = stage.find<Konva.Image>('Image');
@@ -12,28 +53,15 @@ const waitForStageImages = async (stage: Konva.Stage) => {
   );
 };
 
-const canvasToBlob = (canvas: HTMLCanvasElement) => {
+const canvasToBlob = (canvas: HTMLCanvasElement, { mimeType, quality }: FileFormat) => {
   return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Canvas export failed'))), 'image/png');
+    const handleBlob = (blob: Blob | null) => (blob ? resolve(blob) : reject(new Error('Canvas export failed')));
+    canvas.toBlob(handleBlob, mimeType, quality);
   });
 };
 
-const PREVIEW_WIDTH = 300;
-const PREVIEW_MAX_CHARS = 50 * 1024;
-const PREVIEW_QUALITIES = [0.7, 0.5, 0.35];
-const THUMBNAIL_WIDTH = 160;
-const THUMBNAIL_QUALITY = 0.6;
-const PNG_EXTENSION = /\.png$/;
-const PAGE_NUMBER_LENGTH = 2;
-
-type ExportPages = {
-  indexes: number[];
-  isNumbered: boolean;
-};
-
-type ExportStageRun<T> = (exportStage: Konva.Stage, showPage: (index: number) => void) => T;
-
-const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: ExportStageRun<T>) => {
+const withExportStage = <T>(stage: Konva.Stage, options: ExportStageOptions, run: ExportStageRun<T>) => {
+  const { width, height, isTransparent = false } = options;
   const container = document.createElement('div');
   const exportStage = new Konva.Stage({ container, width, height });
   const showPage = (index: number) => exportStage.getLayers().forEach((layer) => layer.x(-index * width));
@@ -42,23 +70,22 @@ const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: Ex
       .getLayers()
       .filter((layer) => !layer.hasName('ui'))
       .forEach((layer) => exportStage.add(layer.clone()));
-    exportStage.find('.missingPhoto, .frameHint').forEach((node) => node.destroy());
+    exportStage.find(isTransparent ? EXPORT_HIDDEN_TRANSPARENT : EXPORT_HIDDEN).forEach((node) => node.destroy());
     return run(exportStage, showPage);
   } finally {
     exportStage.destroy();
   }
 };
 
-const renderPagePngs = async (stage: Konva.Stage, size: Size, indexes: number[]) => {
+const renderPageCanvases = async (stage: Konva.Stage, options: ExportStageOptions, indexes: number[]) => {
   await fontUtils.loadFonts();
   await waitForStageImages(stage);
-  const canvases = withExportStage(stage, size, (exportStage, showPage) => {
+  return withExportStage(stage, options, (exportStage, showPage) => {
     return indexes.map((index) => {
       showPage(index);
-      return exportStage.toCanvas({ x: 0, y: 0, width: size.width, height: size.height, pixelRatio: 1 });
+      return exportStage.toCanvas({ x: 0, y: 0, width: options.width, height: options.height, pixelRatio: 1 });
     });
   });
-  return Promise.all(canvases.map(canvasToBlob));
 };
 
 const renderPreview = (stage: Konva.Stage, size: Size) => {
@@ -97,18 +124,43 @@ const renderThumbnails = (stage: Konva.Stage, size: Size, pageCount: number) => 
   });
 };
 
-const getPageFilename = (filename: string, index: number) => {
+const withExtension = (filename: string, extension: string) => filename.replace(PNG_EXTENSION, `.${extension}`);
+
+const getPageFilename = (filename: string, index: number, extension: string) => {
   const number = String(index + 1).padStart(PAGE_NUMBER_LENGTH, '0');
-  return filename.replace(PNG_EXTENSION, `-${number}.png`);
+  return filename.replace(PNG_EXTENSION, `-${number}.${extension}`);
 };
 
-const exportPages = async (stage: Konva.Stage, options: ExportOptions, { indexes, isNumbered }: ExportPages) => {
-  const blobs = await renderPagePngs(stage, options, indexes);
-  const files = blobs.map((blob, position) => {
-    const name = isNumbered ? getPageFilename(options.filename, indexes[position]) : options.filename;
-    return new File([blob], name, { type: 'image/png' });
+const createPdfFile = async (canvases: HTMLCanvasElement[], filename: string) => {
+  const pages = await Promise.all(
+    canvases.map(async (canvas) => {
+      const jpeg = new Uint8Array(await (await canvasToBlob(canvas, JPEG_FORMAT)).arrayBuffer());
+      return { jpeg, width: canvas.width, height: canvas.height };
+    }),
+  );
+  return new File([pdfUtils.createPdf(pages)], withExtension(filename, 'pdf'), { type: 'application/pdf' });
+};
+
+const createImageFiles = async (canvases: HTMLCanvasElement[], options: ExportOptions, pages: ExportPages) => {
+  const format = pages.kind === 'pdf' ? JPEG_FORMAT : FILE_FORMATS[pages.kind];
+  const blobs = await Promise.all(canvases.map((canvas) => canvasToBlob(canvas, format)));
+  return blobs.map((blob, position) => {
+    const index = pages.indexes[position];
+    const name = pages.isNumbered
+      ? getPageFilename(options.filename, index, format.extension)
+      : withExtension(options.filename, format.extension);
+    return new File([blob], name, { type: format.mimeType });
   });
-  await exportUtils.saveFiles(files, options.filename.replace(PNG_EXTENSION, '.zip'));
+};
+
+const exportPages = async (stage: Konva.Stage, options: ExportOptions, pages: ExportPages) => {
+  const isTransparent = pages.kind === 'transparent';
+  const canvases = await renderPageCanvases(stage, { ...options, isTransparent }, pages.indexes);
+  const files =
+    pages.kind === 'pdf'
+      ? [await createPdfFile(canvases, options.filename)]
+      : await createImageFiles(canvases, options, pages);
+  await exportUtils.saveFiles(files, withExtension(options.filename, 'zip'));
 };
 
 const stageExportUtils = {
@@ -117,4 +169,4 @@ const stageExportUtils = {
   exportPages,
 };
 
-export { stageExportUtils };
+export { stageExportUtils, type ExportKind };

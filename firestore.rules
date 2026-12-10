@@ -29,6 +29,23 @@ service cloud.firestore {
         && hasValidPreview(data);
     }
 
+    function isValidTemplate(data) {
+      return data.keys().hasOnly(['title', 'format', 'theme', 'schemaVersion', 'content', 'preview', 'createdAt'])
+        && data.keys().hasAll(['title', 'format', 'theme', 'schemaVersion', 'content', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.format in ['post', 'square', 'story']
+        && data.theme in ['dark', 'light']
+        && data.schemaVersion is int
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 300000
+        && data.createdAt == request.time
+        && hasValidPreview(data);
+    }
+
+    match /users/{uid}/templates/{templateId} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidTemplate(request.resource.data);
+    }
+
     match /users/{uid}/designs/{designId} {
       allow read, delete: if isOwner(uid);
       allow create: if isOwner(uid)

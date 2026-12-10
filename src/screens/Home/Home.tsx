@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { SoundWave } from '../../brand/SoundWave/SoundWave';
+import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog';
 import { DesignFilter } from '../../components/DesignFilter/DesignFilter';
 import { DesignGrid } from '../../components/DesignGrid/DesignGrid';
 import { HomeDialogs } from '../../components/HomeDialogs/HomeDialogs';
@@ -9,12 +10,14 @@ import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
 import { TemplateRail } from '../../components/TemplateRail/TemplateRail';
 import { Topbar } from '../../components/Topbar/Topbar';
 import { UserMenu } from '../../components/UserMenu/UserMenu';
+import { UserTemplateRail } from '../../components/UserTemplateRail/UserTemplateRail';
 import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesigns, type DesignsStatus } from '../../hooks/useDesigns';
 import { useHomeActions } from '../../hooks/useHomeActions';
 import { useIsScrolled } from '../../hooks/useIsScrolled';
 import { usePreloadEditor } from '../../hooks/usePreloadEditor';
+import { useUserTemplateActions } from '../../hooks/useUserTemplateActions';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import { authUtils } from '../../utils/authUtils';
 import { homeUtils, type DesignFilter as Filter } from './utils/homeUtils';
@@ -33,6 +36,14 @@ const Home = () => {
   const library = useDesigns();
   const { status, designs, refresh } = library;
   const actions = useHomeActions(library);
+  const userTemplates = useUserTemplateActions({
+    createFromDocument: library.createFromDocument,
+    openDesign: actions.openDesign,
+  });
+  const templateTexts = ui.home.userTemplates;
+  const hasUserTemplates = userTemplates.templates.length > 0;
+  const actionError = actions.actionError ?? userTemplates.error;
+  const libraryEyebrow = hasUserTemplates ? ui.home.libraryEyebrowAfterTemplates : ui.home.libraryEyebrow;
   const [filter, setFilter] = useState<Filter>('all');
   const isScrolled = useIsScrolled();
   const [isEntering] = useState(status === 'loading');
@@ -103,9 +114,9 @@ const Home = () => {
           </div>
         )}
 
-        {actions.actionError && (
+        {actionError && (
           <p className={styles.error} role="alert">
-            {actions.actionError}
+            {actionError}
           </p>
         )}
 
@@ -120,10 +131,28 @@ const Home = () => {
           <TemplateRail onSelect={actions.openCreate} />
         </section>
 
+        {hasUserTemplates && (
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <Eyebrow marked className={styles.eyebrow}>
+                {templateTexts.eyebrow}
+              </Eyebrow>
+              <span className={styles.rule} aria-hidden="true" />
+              <p className={styles.sectionHint}>{templateTexts.hint}</p>
+            </div>
+            <UserTemplateRail
+              templates={userTemplates.templates}
+              busyId={userTemplates.busyId}
+              onUse={userTemplates.createFromTemplate}
+              onRemove={userTemplates.startRemove}
+            />
+          </section>
+        )}
+
         <section className={styles.section}>
           <div className={styles.sectionHeader}>
             <Eyebrow marked className={styles.eyebrow}>
-              {ui.home.libraryEyebrow}
+              {libraryEyebrow}
             </Eyebrow>
             <span className={styles.rule} aria-hidden="true" />
             {hasDesigns && (
@@ -174,6 +203,17 @@ const Home = () => {
         onRemove={actions.confirmRemove}
         onClose={actions.closeDialog}
       />
+
+      {userTemplates.removing && (
+        <ConfirmDialog
+          title={templateTexts.removeTitle}
+          text={templateTexts.removeText}
+          confirmLabel={templateTexts.removeConfirm}
+          cancelLabel={ui.home.cancel}
+          onConfirm={userTemplates.confirmRemove}
+          onCancel={userTemplates.cancelRemove}
+        />
+      )}
     </div>
   );
 };
