@@ -1,6 +1,6 @@
 import type Konva from 'konva';
 import { textStyles } from '../../../design/textStyles';
-import type { DesignElement, ImageElement, Palette, TextElement } from '../../../design/types';
+import type { BrandKind, DesignElement, ImageElement, Palette, TextElement } from '../../../design/types';
 import { photoRefUtils } from '../../../designs/photoRefUtils';
 import { textEffectUtils, type TextEffectStyle } from '../../../utils/textEffectUtils';
 import { textLayoutUtils, type TextColors } from '../../../utils/textLayoutUtils';
@@ -9,6 +9,7 @@ const TEXT_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'm
 const CORNER_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 const ALL_ANCHORS = [...CORNER_ANCHORS, 'top-center', 'bottom-center', 'middle-left', 'middle-right'];
 const SIDE_ANCHORS = ['middle-left', 'middle-right'];
+const CORNER_ONLY_BRANDS: BrandKind[] = ['logo', 'mic', 'arrow'];
 const MIN_SIZE = 8;
 const MIN_TEXT_WIDTH = 40;
 const SCALE_EPSILON = 0.001;
@@ -51,7 +52,9 @@ const getTextEffect = (element: TextElement, palette: Palette): TextEffectStyle 
 
 const getAnchors = (element: DesignElement) => {
   if (element.type === 'text') return element.curve ? CORNER_ANCHORS : TEXT_ANCHORS;
-  if (element.type === 'brand' && element.brand !== 'soundWave') return CORNER_ANCHORS;
+  if (element.type === 'qr') return CORNER_ANCHORS;
+  if (element.type === 'table') return SIDE_ANCHORS;
+  if (element.type === 'brand' && CORNER_ONLY_BRANDS.includes(element.brand)) return CORNER_ANCHORS;
   if (element.type === 'shape' && element.shape === 'line') return SIDE_ANCHORS;
   return ALL_ANCHORS;
 };

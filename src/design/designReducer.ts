@@ -1,5 +1,5 @@
 import type { Theme } from '../content/types';
-import { textBoxUtils } from './textBoxUtils';
+import { elementBoxUtils } from './elementBoxUtils';
 import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from './types';
 
 type DesignAction =
@@ -15,7 +15,7 @@ type DesignAction =
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
   const patched = { ...element, ...patch, id: element.id, type: element.type } as DesignElement;
-  return textBoxUtils.syncTextBox(element, patched);
+  return elementBoxUtils.syncBox(element, patched);
 };
 
 const hasChanges = (element: DesignElement, patch: ElementPatch) => {

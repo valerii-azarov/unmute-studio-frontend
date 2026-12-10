@@ -45,7 +45,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return (
           <>
             <AddElements group="elements" />
-            <ComingSoon items={['shapes', 'qr']} />
+            <ComingSoon items={['charts']} />
           </>
         );
       case 'text':

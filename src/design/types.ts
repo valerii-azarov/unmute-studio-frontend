@@ -9,7 +9,9 @@ type FontWeight = 400 | 500 | 600 | 700 | 800;
 
 type TextAlign = 'left' | 'center' | 'right';
 
-type ShapeKind = 'rect' | 'ellipse' | 'line';
+type ShapeKind = 'rect' | 'ellipse' | 'line' | 'triangle' | 'polygon' | 'star' | 'arrow' | 'bubble' | 'badge';
+
+type LineDash = 'solid' | 'dashed' | 'dotted';
 
 type TextEffect = 'shadow' | 'plate' | 'glow' | 'echo';
 
@@ -70,21 +72,56 @@ type ShapeElement = ElementBase & {
   stroke: ColorToken | null;
   strokeWidth: number;
   cornerRadius: number;
+  sides?: number;
+  dash?: LineDash;
+  arrowStart?: boolean;
+  arrowEnd?: boolean;
+  bend?: number;
 };
 
 type BrandElement = ElementBase & {
   type: 'brand';
   color: ColorToken;
-} & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'arrow' } | { brand: 'soundWave'; bars: number });
+} & (
+    | { brand: 'logo' }
+    | { brand: 'mic' }
+    | { brand: 'arrow' }
+    | { brand: 'soundWave'; bars: number }
+    | { brand: 'scribbleCircle' }
+    | { brand: 'scribbleUnderline' }
+    | { brand: 'curlyArrow' }
+    | { brand: 'corners' }
+    | { brand: 'equalizer' }
+  );
 
 type BrandKind = BrandElement['brand'];
 
-type DesignElement = TextElement | ImageElement | ShapeElement | BrandElement;
+type QrElement = ElementBase & {
+  type: 'qr';
+  value: string;
+  color: ColorToken;
+  background: ColorToken | null;
+};
+
+type TableElement = ElementBase & {
+  type: 'table';
+  text: string;
+  fontSize: number;
+  color: ColorToken;
+  lineColor: ColorToken;
+  hasHeader: boolean;
+};
+
+type DesignElement = TextElement | ImageElement | ShapeElement | BrandElement | QrElement | TableElement;
 
 type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
   Partial<Omit<ImageElement, 'id' | 'type'>> &
-  Partial<Omit<ShapeElement, 'id' | 'type' | 'fill'>> & {
+  Partial<Omit<ShapeElement, 'id' | 'type' | 'fill'>> &
+  Partial<Omit<QrElement, 'id' | 'type' | 'value' | 'background'>> &
+  Partial<Omit<TableElement, 'id' | 'type'>> & {
     fill?: ColorToken | null;
+    value?: string;
+    background?: ColorToken | null;
   };
 
 type ElementUpdate = {
@@ -144,9 +181,13 @@ export type {
   FontToken,
   FontWeight,
   ImageElement,
+  LineDash,
   Palette,
+  QrElement,
   SaveStatus,
   ShapeElement,
+  ShapeKind,
+  TableElement,
   TextAlign,
   TextEffect,
   TextElement,

@@ -1,0 +1,27 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.toggle,
+.toggleActive {
+  @include tool-button;
+}
+
+.toggleActive {
+  border-color: $lime;
+  color: $lime;
+}

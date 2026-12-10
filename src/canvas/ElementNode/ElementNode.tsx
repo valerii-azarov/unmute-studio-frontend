@@ -5,8 +5,10 @@ import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import { useLiveTextSize } from '../../hooks/useLiveTextSize';
 import { BrandNode } from '../BrandNode/BrandNode';
 import { ImageNode } from '../ImageNode/ImageNode';
+import { QrNode } from '../QrNode/QrNode';
 import { RichTextNode } from '../RichTextNode/RichTextNode';
 import { ShapeNode } from '../ShapeNode/ShapeNode';
+import { TableNode } from '../TableNode/TableNode';
 import { elementNodeUtils } from './utils/elementNodeUtils';
 
 type ElementNodeProps = {
@@ -80,17 +82,34 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
       case 'shape':
         return (
           <ShapeNode
-            shape={element.shape}
+            element={element}
             width={width}
             height={height}
             fill={element.fill ? palette[element.fill] : null}
             stroke={element.stroke ? palette[element.stroke] : null}
-            strokeWidth={element.strokeWidth}
-            cornerRadius={element.cornerRadius}
           />
         );
       case 'brand':
         return <BrandNode element={element} width={width} height={height} color={palette[element.color]} />;
+      case 'qr':
+        return (
+          <QrNode
+            value={element.value}
+            width={width}
+            height={height}
+            color={palette[element.color]}
+            background={element.background ? palette[element.background] : null}
+          />
+        );
+      case 'table':
+        return (
+          <TableNode
+            element={element}
+            width={width}
+            color={palette[element.color]}
+            lineColor={palette[element.lineColor]}
+          />
+        );
     }
   };
 

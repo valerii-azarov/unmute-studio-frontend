@@ -1,15 +1,16 @@
 import { ui } from '../../content/ui';
-import { elementFactory, type ShapePreset } from '../../design/elementFactory';
+import { elementFactory, type AddableBrand, type ShapePreset } from '../../design/elementFactory';
 import { textStyles } from '../../design/textStyles';
-import type { BrandKind } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import styles from './AddElements.module.scss';
 
-const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'line'];
-const BRAND_KINDS: Exclude<BrandKind, 'arrow'>[] = ['logo', 'mic', 'soundWave'];
-const BRAND_SHAPES: ShapePreset[] = ['muteLine', 'plate', 'disc'];
+const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'bubble', 'badge'];
+const LINE_PRESETS: ShapePreset[] = ['line', 'dashedLine', 'dottedLine', 'arrowLine', 'bentLine', 'muteLine'];
+const BRAND_KINDS: AddableBrand[] = ['logo', 'mic', 'soundWave', 'equalizer', 'corners'];
+const BRAND_SHAPES: ShapePreset[] = ['plate', 'disc'];
+const MARK_KINDS: AddableBrand[] = ['scribbleCircle', 'scribbleUnderline', 'curlyArrow'];
 
 type CreatedElement = ReturnType<typeof elementFactory.createText>;
 
@@ -41,15 +42,35 @@ const AddElements = ({ group }: AddElementsProps) => {
     className: styles[`text_${preset}`],
     create: () => elementFactory.createText(preset, document),
   }));
-  const shapeActions = SHAPE_PRESETS.map(toShapeAction);
-  const brandActions = [
-    ...BRAND_KINDS.map((kind) => ({
-      key: kind,
-      label: labels[kind],
-      className: styles.button,
-      create: () => elementFactory.createBrand(kind, document),
-    })),
-    ...BRAND_SHAPES.map(toShapeAction),
+  const toBrandAction = (kind: AddableBrand): AddAction => ({
+    key: kind,
+    label: labels[kind],
+    className: styles.button,
+    create: () => elementFactory.createBrand(kind, document),
+  });
+
+  const sections = [
+    { key: 'shapes', label: labels.shapes, actions: SHAPE_PRESETS.map(toShapeAction) },
+    { key: 'lines', label: labels.lines, actions: LINE_PRESETS.map(toShapeAction) },
+    {
+      key: 'brand',
+      label: labels.brand,
+      actions: [...BRAND_KINDS.map(toBrandAction), ...BRAND_SHAPES.map(toShapeAction)],
+    },
+    { key: 'marks', label: labels.marks, actions: MARK_KINDS.map(toBrandAction) },
+    {
+      key: 'more',
+      label: labels.more,
+      actions: [
+        { key: 'qr', label: labels.qr, className: styles.button, create: () => elementFactory.createQr(document) },
+        {
+          key: 'table',
+          label: labels.table,
+          className: styles.button,
+          create: () => elementFactory.createTable(document),
+        },
+      ],
+    },
   ];
 
   const add = ({ element, index }: CreatedElement) => addElement(element, { index });
@@ -88,14 +109,12 @@ const AddElements = ({ group }: AddElementsProps) => {
 
   return (
     <div className={styles.group}>
-      <div className={styles.block}>
-        <span className={styles.label}>{labels.shapes}</span>
-        <div className={styles.grid}>{renderButtons(shapeActions)}</div>
-      </div>
-      <div className={styles.block}>
-        <span className={styles.label}>{labels.brand}</span>
-        <div className={styles.grid}>{renderButtons(brandActions)}</div>
-      </div>
+      {sections.map(({ key, label, actions }) => (
+        <div key={key} className={styles.block}>
+          <span className={styles.label}>{label}</span>
+          <div className={styles.grid}>{renderButtons(actions)}</div>
+        </div>
+      ))}
     </div>
   );
 };

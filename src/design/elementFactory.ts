@@ -2,17 +2,19 @@ import { FORMATS } from '../content/formats';
 import { ui } from '../content/ui';
 import { brandDrawUtils } from '../utils/brandDrawUtils';
 import type { LoadedImage } from '../utils/imageFileUtils';
+import { tableLayoutUtils } from '../utils/tableLayoutUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import { textStyles, type TextPreset } from './textStyles';
 import type {
   BrandElement,
   BrandKind,
-  ColorToken,
   DesignDocument,
   DesignElement,
   ImageElement,
+  QrElement,
   ShapeElement,
+  TableElement,
   TextElement,
 } from './types';
 
@@ -25,8 +27,28 @@ const MIC_HEIGHT = 200;
 const LOGO_HEIGHT = 80;
 const WAVE_HEIGHT = 80;
 const WAVE_BASE_HEIGHT = 48;
+const QR_SIZE = 320;
+const QR_DEFAULT_VALUE = 'https://instagram.com/unmute.ua';
+const TABLE_WIDTH = 820;
+const TABLE_FONT_SIZE = 30;
 
-type ShapePreset = 'rect' | 'ellipse' | 'line' | 'muteLine' | 'plate' | 'disc';
+type ShapePreset =
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'triangle'
+  | 'polygon'
+  | 'star'
+  | 'arrow'
+  | 'bubble'
+  | 'badge'
+  | 'dashedLine'
+  | 'dottedLine'
+  | 'arrowLine'
+  | 'bentLine'
+  | 'muteLine'
+  | 'plate'
+  | 'disc';
 
 type CreatedElement = {
   element: DesignElement;
@@ -40,7 +62,11 @@ type Point = {
 
 type AddableBrand = Exclude<BrandKind, 'arrow'>;
 
-type BrandStyle = { color: ColorToken } & ({ brand: 'logo' } | { brand: 'mic' } | { brand: 'soundWave'; bars: number });
+type BrandStyle = BrandElement extends infer Brand
+  ? Brand extends BrandElement
+    ? Omit<Brand, keyof ElementGeometry | 'id' | 'type'>
+    : never
+  : never;
 
 type BrandPreset = {
   height: number;
@@ -122,9 +148,10 @@ const createImage = (image: LoadedImage, document: DesignDocument): CreatedEleme
 type ShapePresetValues = Pick<
   ShapeElement,
   'shape' | 'fill' | 'stroke' | 'strokeWidth' | 'cornerRadius' | 'width' | 'height' | 'rotation'
-> & {
-  isBackdrop?: boolean;
-};
+> &
+  Partial<Pick<ShapeElement, 'sides' | 'dash' | 'arrowEnd' | 'bend'>> & {
+    isBackdrop?: boolean;
+  };
 
 const SHAPE_DEFAULTS = { stroke: null, strokeWidth: 4, cornerRadius: 0, rotation: 0 } as const;
 
@@ -132,6 +159,16 @@ const SHAPE_PRESETS: Record<ShapePreset, ShapePresetValues> = {
   rect: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'line', cornerRadius: 32, width: 480, height: 320 },
   ellipse: { ...SHAPE_DEFAULTS, shape: 'ellipse', fill: 'line', width: 360, height: 360 },
   line: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'fg', width: 600, height: 4 },
+  triangle: { ...SHAPE_DEFAULTS, shape: 'triangle', fill: 'line', cornerRadius: 12, width: 360, height: 320 },
+  polygon: { ...SHAPE_DEFAULTS, shape: 'polygon', fill: 'line', cornerRadius: 12, width: 360, height: 360, sides: 6 },
+  star: { ...SHAPE_DEFAULTS, shape: 'star', fill: 'lime', cornerRadius: 6, width: 360, height: 360, sides: 5 },
+  arrow: { ...SHAPE_DEFAULTS, shape: 'arrow', fill: 'lime', cornerRadius: 6, width: 420, height: 200 },
+  bubble: { ...SHAPE_DEFAULTS, shape: 'bubble', fill: 'fg', cornerRadius: 36, width: 480, height: 300 },
+  badge: { ...SHAPE_DEFAULTS, shape: 'badge', fill: 'lime', width: 300, height: 300, sides: 18 },
+  dashedLine: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'fg', width: 600, height: 4, dash: 'dashed' },
+  dottedLine: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'fg', width: 600, height: 8, dash: 'dotted' },
+  arrowLine: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'lime', width: 500, height: 6, arrowEnd: true },
+  bentLine: { ...SHAPE_DEFAULTS, shape: 'line', fill: null, stroke: 'fg', width: 500, height: 126, bend: 120 },
   muteLine: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'lime', width: 420, height: 12, rotation: -4 },
   plate: { ...SHAPE_DEFAULTS, shape: 'rect', fill: 'lime', width: 440, height: 130, isBackdrop: true },
   disc: { ...SHAPE_DEFAULTS, shape: 'ellipse', fill: 'lime', width: 560, height: 560, isBackdrop: true },
@@ -153,6 +190,11 @@ const BRAND_PRESETS: Record<AddableBrand, BrandPreset> = {
     getWidth: () => brandDrawUtils.getSoundWaveWidth(BRAND_WAVE_BARS, WAVE_HEIGHT / WAVE_BASE_HEIGHT),
     style: { brand: 'soundWave', bars: BRAND_WAVE_BARS, color: 'wave' },
   },
+  scribbleCircle: { height: 260, getWidth: () => 420, style: { brand: 'scribbleCircle', color: 'lime' } },
+  scribbleUnderline: { height: 60, getWidth: () => 420, style: { brand: 'scribbleUnderline', color: 'lime' } },
+  curlyArrow: { height: 220, getWidth: () => 300, style: { brand: 'curlyArrow', color: 'lime' } },
+  corners: { height: 420, getWidth: () => 420, style: { brand: 'corners', color: 'lime' } },
+  equalizer: { height: 160, getWidth: () => 240, style: { brand: 'equalizer', color: 'lime' } },
 };
 
 const createShape = (preset: ShapePreset, document: DesignDocument): CreatedElement => {
@@ -173,12 +215,45 @@ const createBrand = (kind: AddableBrand, document: DesignDocument): CreatedEleme
   return { element };
 };
 
+const createQr = (document: DesignDocument): CreatedElement => {
+  const element: QrElement = {
+    ...place(document, QR_SIZE, QR_SIZE),
+    type: 'qr',
+    id: createId(),
+    value: QR_DEFAULT_VALUE,
+    color: 'bg',
+    background: 'fg',
+  };
+  return { element };
+};
+
+const createTable = (document: DesignDocument): CreatedElement => {
+  const source = {
+    text: ui.freeMode.elementsMore.tableSample,
+    fontSize: TABLE_FONT_SIZE,
+    width: TABLE_WIDTH,
+    hasHeader: true,
+  };
+  const height = tableLayoutUtils.layoutTable(source).height;
+  const element: TableElement = {
+    ...place(document, TABLE_WIDTH, height),
+    ...source,
+    type: 'table',
+    id: createId(),
+    color: 'fg',
+    lineColor: 'fg-3',
+  };
+  return { element };
+};
+
 const elementFactory = {
   createId,
   createText,
   createImage,
   createShape,
   createBrand,
+  createQr,
+  createTable,
 };
 
-export { elementFactory, type ShapePreset };
+export { elementFactory, type AddableBrand, type ShapePreset };

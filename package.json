@@ -19,6 +19,7 @@
     "heic-to": "^1.6.7",
     "html-to-image": "^1.11.13",
     "konva": "^10.11.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-konva": "^19.3.2"
