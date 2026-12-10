@@ -15,6 +15,7 @@ import { useScaleToFit } from '../../hooks/useScaleToFit';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { usePhotoDrop } from '../../hooks/usePhotoDrop';
 import { usePageThumbnails } from '../../hooks/usePageThumbnails';
+import { useStableCallback } from '../../hooks/useStableCallback';
 import { useStageFileDrop } from '../../hooks/useStageFileDrop';
 import { useStageGuides } from '../../hooks/useStageGuides';
 import { useStageSelection } from '../../hooks/useStageSelection';
@@ -74,7 +75,7 @@ type DesignStageProps = {
 
 const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
-  const { selectOnly, framingId, endCoalesce, pageOffset, pageCount } = useDesign();
+  const { selectOnly, framingId, endCoalesce, pageIndex, pageOffset, pageCount } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const gestureRef = useRef(0);
@@ -139,15 +140,15 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
     guides.prepareTargets(selectedIds);
   };
 
-  const handleElementChange = (id: string, patch: ElementPatch) => {
+  const handleElementChange = useStableCallback((id: string, patch: ElementPatch) => {
     updateElement(id, patch, { coalesceKey: `gesture:${gestureRef.current}` });
-  };
+  });
 
-  const handleFocusChange = (id: string, patch: FocusPatch) => {
+  const handleFocusChange = useStableCallback((id: string, patch: FocusPatch) => {
     updateElement(id, patch, { coalesceKey: `framing:${id}` });
-  };
+  });
 
-  const handleStartEditing = (id: string) => {
+  const handleStartEditing = useStableCallback((id: string) => {
     const element = document.elements.find((candidate) => candidate.id === id);
     const isGroupSelected = Boolean(element?.groupId) && selection.length > 1 && selectedIds.includes(id);
     if (isGroupSelected) return selectOnly(id);
@@ -155,7 +156,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
 
     selectOnly(id);
     setEditingId(id);
-  };
+  });
 
   const handleTextCommit = (text: string) => {
     if (editing && text !== editing.text) updateElement(editing.id, { text });
@@ -194,7 +195,12 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
                 <Rect name="background" width={width * pageCount} height={height} fill={palette[document.background]} />
                 {document.elements.map((element) => {
                   return (
-                    <Group key={element.id} {...pageUtils.getClip(element, document)}>
+                    <Group
+                      key={element.id}
+                      name={pageUtils.getNodeNames(element, document)}
+                      visible={pageUtils.isOnPage(element, pageIndex, document)}
+                      {...pageUtils.getClip(element, document)}
+                    >
                       <ElementNode
                         element={element}
                         palette={palette}

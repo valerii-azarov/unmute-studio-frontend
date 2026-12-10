@@ -1,5 +1,6 @@
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
+import { memo } from 'react';
 import { Group } from 'react-konva';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
@@ -23,7 +24,7 @@ type ElementNodeProps = {
   onStartEditing: (id: string) => void;
 };
 
-const ElementNode = (props: ElementNodeProps) => {
+const ElementNode = memo((props: ElementNodeProps) => {
   const { element, palette, isEditing, isFraming, onChange, onFocusChange, onFocusEnd, onStartEditing } = props;
   const { layout, width, height, committedHeight, startResize, updateResize, finishResize } = useLiveTextSize(element);
 
@@ -150,6 +151,6 @@ const ElementNode = (props: ElementNodeProps) => {
       <Group {...flip}>{renderContent()}</Group>
     </Group>
   );
-};
+});
 
 export { ElementNode };

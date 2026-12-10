@@ -4,6 +4,7 @@ import type { DesignDocument, DesignElement, ImageElement } from './types';
 
 const MAX_PAGES = 10;
 const PANORAMA_PAGES = 2;
+const PAGE_NODE_NAME = 'page';
 
 type PagesResult = {
   elements: DesignElement[];
@@ -31,6 +32,17 @@ const isOnPage = (element: DesignElement, index: number, document: DesignDocumen
 
   const width = getPageWidth(document);
   return element.x < (index + 1) * width && element.x + element.width > index * width;
+};
+
+const getPagesOf = (element: DesignElement, document: DesignDocument) => {
+  const pages = Array.from({ length: getPageCount(document) }, (_, index) => index);
+  return pages.filter((index) => isOnPage(element, index, document));
+};
+
+const getPageNodeName = (index: number) => `${PAGE_NODE_NAME}-${index}`;
+
+const getNodeNames = (element: DesignElement, document: DesignDocument) => {
+  return [PAGE_NODE_NAME, ...getPagesOf(element, document).map(getPageNodeName)].join(' ');
 };
 
 const shiftElements = (elements: DesignElement[], deltaX: number) => {
@@ -107,6 +119,8 @@ const pageUtils = {
   getPageWidth,
   getPageOf,
   isOnPage,
+  getPageNodeName,
+  getNodeNames,
   shiftElements,
   canAddPage,
   insertPage,
@@ -117,4 +131,4 @@ const pageUtils = {
   getClip,
 };
 
-export { pageUtils, type PagesResult };
+export { pageUtils, PAGE_NODE_NAME, type PagesResult };

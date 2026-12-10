@@ -1,6 +1,5 @@
 import type Konva from 'konva';
 import { useCallback, useRef, useState } from 'react';
-import { FORMATS } from '../content/formats';
 import type { DesignSession, SaveStatus } from '../design/types';
 import type { PhotoEdits } from '../photo/photoTypes';
 import { stageExportUtils, type ExportKind } from '../utils/stageExportUtils';
@@ -9,6 +8,7 @@ import { useDesign } from './useDesign';
 import { useDownload } from './useDownload';
 import { useEditorHost } from './useEditorHost';
 import { useHistoryShortcuts } from './useHistoryShortcuts';
+import { usePagePreview } from './usePagePreview';
 import { useSaveTemplate } from './useSaveTemplate';
 import { useSelectionShortcuts } from './useSelectionShortcuts';
 import { useEditorPanel } from './useEditorPanel';
@@ -28,10 +28,7 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
   const [isRestartOpen, setIsRestartOpen] = useState(false);
   const [exportKind, setExportKind] = useState<ExportKind>('png');
 
-  const getPreview = () => {
-    const stage = stageRef.current;
-    return stage ? stageExportUtils.renderPreview(stage, FORMATS[document.format]) : null;
-  };
+  const getPreview = usePagePreview(stageRef, document);
 
   const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
   const actions = useTemplateActions({ document, sessionRef, load, flush: autosave.flush });
