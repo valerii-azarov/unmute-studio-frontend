@@ -22,6 +22,9 @@ type ElementBase = {
   locked?: boolean;
   hidden?: boolean;
   fromTemplate?: boolean;
+  groupId?: string;
+  flipX?: boolean;
+  flipY?: boolean;
 };
 
 type TextElement = ElementBase & {
@@ -75,6 +78,11 @@ type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
     fill?: ColorToken | null;
   };
 
+type ElementUpdate = {
+  id: string;
+  patch: ElementPatch;
+};
+
 type DesignDocument = {
   template: TemplateId;
   format: Format;
@@ -123,6 +131,7 @@ export type {
   DesignSession,
   DesignSummary,
   ElementPatch,
+  ElementUpdate,
   FontToken,
   FontWeight,
   ImageElement,

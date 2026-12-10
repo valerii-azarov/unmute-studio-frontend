@@ -5,20 +5,23 @@ import type { DesignDocument } from '../design/types';
 type TransformerAttachOptions = {
   transformerRef: RefObject<Konva.Transformer | null>;
   stageRef: RefObject<Konva.Stage | null>;
-  nodeId: string | null;
+  nodeIds: string[];
   document: DesignDocument;
   scale: number;
 };
 
-const useTransformerAttach = ({ transformerRef, stageRef, nodeId, document, scale }: TransformerAttachOptions) => {
+const useTransformerAttach = ({ transformerRef, stageRef, nodeIds, document, scale }: TransformerAttachOptions) => {
+  const nodeKey = nodeIds.join(' ');
+
   useEffect(() => {
     const transformer = transformerRef.current;
-    if (!transformer) return;
+    const stage = stageRef.current;
+    if (!transformer || !stage) return;
 
-    const node = nodeId ? stageRef.current?.findOne(`#${nodeId}`) : null;
-    transformer.nodes(node ? [node] : []);
+    const nodes = nodeKey ? nodeKey.split(' ').flatMap((id) => stage.findOne(`#${id}`) ?? []) : [];
+    transformer.nodes(nodes);
     transformer.getLayer()?.batchDraw();
-  }, [transformerRef, stageRef, nodeId, document, scale]);
+  }, [transformerRef, stageRef, nodeKey, document, scale]);
 };
 
 export { useTransformerAttach };

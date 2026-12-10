@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 import type { Theme } from '../content/types';
-import type { DesignDocument, DesignElement, ElementPatch } from '../design/types';
+import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from '../design/types';
 
 type UpdateOptions = {
   coalesceKey?: string;
@@ -12,17 +12,27 @@ type AddOptions = {
 
 type DesignContextValue = {
   document: DesignDocument;
+  selectedIds: string[];
+  selection: DesignElement[];
   selectedId: string | null;
   selected: DesignElement | null;
+  selectionKey: string | null;
   editingId: string | null;
   select: (id: string | null) => void;
+  selectOnly: (id: string) => void;
+  selectIds: (ids: string[]) => void;
+  toggleSelect: (id: string) => void;
   setEditingId: (id: string | null) => void;
   load: (document: DesignDocument) => void;
   addElement: (element: DesignElement, options?: AddOptions) => void;
-  removeElement: (id: string) => void;
-  duplicateElement: (id: string) => void;
+  addElements: (elements: DesignElement[]) => void;
+  removeElements: (ids: string[]) => void;
+  duplicateElements: (ids: string[]) => void;
   moveElement: (id: string, toIndex: number) => void;
   updateElement: (id: string, patch: ElementPatch, options?: UpdateOptions) => void;
+  updateElements: (updates: ElementUpdate[], options?: UpdateOptions) => void;
+  groupElements: (ids: string[]) => void;
+  ungroupElements: (ids: string[]) => void;
   setTheme: (theme: Theme) => void;
   loadId: number;
   canUndo: boolean;

@@ -1,0 +1,80 @@
+@use '../../styles/tokens' as *;
+
+.properties {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.done {
+  @include tool-button;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: $lime;
+  border-color: $lime;
+  color: $ink;
+
+  &:hover {
+    border-color: $lime;
+    background: $lime;
+  }
+
+  @media (min-width: $bp-desktop) {
+    display: none;
+  }
+}
+
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $grey-2;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.button,
+.danger,
+.groupButton {
+  @include tool-button;
+  @include tool-button-disabled;
+}
+
+.danger {
+  color: $error;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $grey-3;
+}

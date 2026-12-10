@@ -40,7 +40,8 @@ const applyEdit = (state: HistoryState, action: DesignAction): HistoryState => {
   const next = designReducer(state.present, action);
   if (next === state.present) return state;
 
-  const coalesceKey = action.type === 'updateElement' ? (action.coalesceKey ?? null) : null;
+  const isUpdate = action.type === 'updateElement' || action.type === 'updateElements';
+  const coalesceKey = isUpdate ? (action.coalesceKey ?? null) : null;
   if (coalesceKey && coalesceKey === state.coalesceKey) return { ...state, present: next, future: [] };
 
   return {

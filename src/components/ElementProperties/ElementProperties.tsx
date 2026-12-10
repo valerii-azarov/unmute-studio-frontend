@@ -1,6 +1,7 @@
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
 import { PROPERTY_RANGES } from '../../design/propertyRanges';
+import type { Format } from '../../content/types';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
@@ -8,6 +9,7 @@ import { ImageProperties } from '../ImageProperties/ImageProperties';
 import { LayerOrder } from '../LayerOrder/LayerOrder';
 import { RangeField } from '../RangeField/RangeField';
 import { LineProperties } from '../LineProperties/LineProperties';
+import { PositionFields } from '../PositionFields/PositionFields';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
 import { TextProperties } from '../TextProperties/TextProperties';
 import styles from './ElementProperties.module.scss';
@@ -15,15 +17,17 @@ import styles from './ElementProperties.module.scss';
 type ElementPropertiesProps = {
   element: DesignElement;
   palette: Palette;
+  format: Format;
   onChange: (id: string, patch: ElementPatch, options?: UpdateOptions) => void;
   onDuplicate: (id: string) => void;
   onRemove: (id: string) => void;
   onDone: () => void;
 };
 
-const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, onDone }: ElementPropertiesProps) => {
+const ElementProperties = (props: ElementPropertiesProps) => {
+  const { element, palette, format, onChange, onDuplicate, onRemove, onDone } = props;
   const { endCoalesce } = useDesign();
-  const props = ui.freeMode.props;
+  const labels = ui.freeMode.props;
   const opacityPercent = Math.round(element.opacity * PROPERTY_RANGES.opacityPercent.max);
 
   const handleChange = (patch: ElementPatch, options?: UpdateOptions) => onChange(element.id, patch, options);
@@ -47,7 +51,7 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
       case 'brand':
         return (
           <ColorTokenField
-            label={props.color}
+            label={labels.color}
             value={element.color}
             palette={palette}
             onChange={(color) => color && handleChange({ color })}
@@ -61,7 +65,7 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
       <div className={styles.head}>
         <h2 className={styles.title}>{ui.freeMode.elementTitles[element.type]}</h2>
         <button type="button" className={styles.done} onClick={onDone}>
-          {props.done}
+          {labels.done}
         </button>
       </div>
 
@@ -71,21 +75,23 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
 
       <RangeField
         onCommit={endCoalesce}
-        label={props.opacity}
+        label={labels.opacity}
         value={opacityPercent}
         {...PROPERTY_RANGES.opacityPercent}
         unit="%"
         onChange={handleOpacityChange}
       />
 
+      <PositionFields element={element} format={format} onChange={handleChange} />
+
       <LayerOrder id={element.id} />
 
       <div className={styles.actions}>
         <button type="button" className={styles.action} onClick={() => onDuplicate(element.id)}>
-          {props.duplicate}
+          {labels.duplicate}
         </button>
         <button type="button" className={styles.actionDanger} onClick={() => onRemove(element.id)}>
-          {props.remove}
+          {labels.remove}
         </button>
       </div>
     </section>

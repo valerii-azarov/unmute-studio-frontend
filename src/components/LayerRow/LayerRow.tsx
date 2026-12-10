@@ -1,4 +1,4 @@
-import type { PointerEvent, ReactNode } from 'react';
+import type { MouseEvent, PointerEvent, ReactNode } from 'react';
 import { ui } from '../../content/ui';
 import type { DesignElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
@@ -23,9 +23,9 @@ type LayerRowProps = {
 };
 
 const LayerRow = ({ element, isDragged, shiftY, onDragStart, onDragMove, onDragEnd }: LayerRowProps) => {
-  const { selectedId, select, updateElement } = useDesign();
+  const { selectedIds, select, toggleSelect, updateElement } = useDesign();
   const labels = ui.freeMode.layers;
-  const isSelected = element.id === selectedId;
+  const isSelected = selectedIds.includes(element.id);
   const isHidden = Boolean(element.hidden);
   const isLocked = Boolean(element.locked);
   const className = classNameUtils.join(
@@ -34,6 +34,12 @@ const LayerRow = ({ element, isDragged, shiftY, onDragStart, onDragMove, onDragE
     isDragged && styles.rowDragged,
     isHidden && styles.rowHidden,
   );
+
+  const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.shiftKey || event.metaKey || event.ctrlKey) return toggleSelect(element.id);
+
+    select(element.id);
+  };
 
   const renderToggle = ({ isActive, label, icon, onToggle }: ToggleOptions) => (
     <button
@@ -76,7 +82,7 @@ const LayerRow = ({ element, isDragged, shiftY, onDragStart, onDragMove, onDragE
       >
         <span className={styles.grip} aria-hidden="true" />
       </button>
-      <button type="button" className={styles.name} aria-pressed={isSelected} onClick={() => select(element.id)}>
+      <button type="button" className={styles.name} aria-pressed={isSelected} onClick={handleSelect}>
         {layerUtils.getLayerName(element)}
       </button>
       {renderToggle({

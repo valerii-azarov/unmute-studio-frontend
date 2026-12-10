@@ -7,30 +7,30 @@ const DESKTOP_TAB: EditorTab = 'design';
 
 const getInitialTab = () => (window.matchMedia(layoutConfig.desktopQuery).matches ? DESKTOP_TAB : null);
 
-const useSettledSelection = (selectedId: string | null) => {
-  const [settledId, setSettledId] = useState<string | null>(null);
+const useSettledSelection = (selectionKey: string | null) => {
+  const [settledKey, setSettledKey] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSettledId(selectedId), selectedId ? SETTLE_DELAY_MS : 0);
+    const timer = window.setTimeout(() => setSettledKey(selectionKey), selectionKey ? SETTLE_DELAY_MS : 0);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [selectedId]);
+  }, [selectionKey]);
 
-  return selectedId !== null && settledId === selectedId;
+  return selectionKey !== null && settledKey !== null;
 };
 
-const useEditorPanel = (selectedId: string | null) => {
+const useEditorPanel = (selectionKey: string | null) => {
   const [tab, setTab] = useState<EditorTab | null>(getInitialTab);
   const [tabPickedFor, setTabPickedFor] = useState<string | null>(null);
-  const isSettled = useSettledSelection(selectedId);
-  const isTabOverSelection = selectedId !== null && tabPickedFor === selectedId;
-  const isPropertiesOpen = selectedId !== null && !isTabOverSelection && (tab !== null || isSettled);
+  const isSettled = useSettledSelection(selectionKey);
+  const isTabOverSelection = selectionKey !== null && tabPickedFor === selectionKey;
+  const isPropertiesOpen = selectionKey !== null && !isTabOverSelection && (tab !== null || isSettled);
   const activeTab = isPropertiesOpen ? null : tab;
 
   const openTab = (next: EditorTab) => {
-    if (selectedId && !isTabOverSelection) {
-      setTabPickedFor(selectedId);
+    if (selectionKey && !isTabOverSelection) {
+      setTabPickedFor(selectionKey);
       setTab(next);
       return;
     }

@@ -1,6 +1,6 @@
 import type Konva from 'konva';
-import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Box } from 'konva/lib/shapes/Transformer';
+import type { ElementPatch } from '../../design/types';
 import { useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
@@ -11,6 +11,7 @@ import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { useStageGuides } from '../../hooks/useStageGuides';
+import { useStageSelection } from '../../hooks/useStageSelection';
 import { useTransformerAttach } from '../../hooks/useTransformerAttach';
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import styles from './DesignStage.module.scss';
@@ -18,6 +19,17 @@ import styles from './DesignStage.module.scss';
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia(layoutConfig.coarsePointerQuery).matches;
 const ANCHOR_SIZE = IS_TOUCH ? 22 : 11;
 const MIN_BOX = 12;
+const DRAG_DISTANCE = IS_TOUCH ? 6 : 3;
+const MULTI_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+const MARQUEE_STYLE = {
+  fill: designTokens.PALETTES.dark.lime,
+  opacity: 0.12,
+  stroke: designTokens.PALETTES.dark.lime,
+  strokeScaleEnabled: false,
+  strokeWidth: 1,
+  visible: false,
+  listening: false,
+};
 
 const TRANSFORMER_STYLE = {
   flipEnabled: false,
@@ -44,16 +56,23 @@ type DesignStageProps = {
 };
 
 const DesignStage = ({ stageRef }: DesignStageProps) => {
-  const { document, selectedId, selected, editingId, select, setEditingId, updateElement } = useDesign();
+  const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
+  const { selectOnly } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
+  const gestureRef = useRef(0);
+  const isDraggingRef = useRef(false);
   const { width, height } = FORMATS[document.format];
   const scale = useScaleToFit(boxRef, width, height);
   const palette = designTokens.PALETTES[document.theme];
   const editing = selected?.type === 'text' && editingId === selected.id ? selected : null;
-  const anchors = selected && !selected.locked ? elementNodeUtils.getAnchors(selected) : [];
+  const isMultiple = selection.length > 1;
+  const isLocked = selection.some((element) => element.locked);
+  const singleAnchors = selected ? elementNodeUtils.getAnchors(selected) : [];
+  const anchors = isLocked ? [] : isMultiple ? MULTI_ANCHORS : singleAnchors;
   const keepRatio = selected ? elementNodeUtils.keepsRatio(selected) : true;
-  const isAttachable = Boolean(selectedId) && !editingId && !selected?.hidden;
+  const attachedIds = editingId ? [] : selection.filter((element) => !element.hidden).map((element) => element.id);
+  const stageSelection = useStageSelection({ stageRef, scale });
   const guides = useStageGuides({
     stageRef,
     transformerRef,
@@ -62,25 +81,44 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
     height,
     scale,
     rotation: selected?.rotation ?? 0,
+    selectedIds,
   });
 
-  useTransformerAttach({ transformerRef, stageRef, nodeId: isAttachable ? selectedId : null, document, scale });
+  useTransformerAttach({ transformerRef, stageRef, nodeIds: attachedIds, document, scale });
 
-  const handlePointerDown = (event: KonvaEventObject<PointerEvent>) => {
-    if (editingId && window.document.activeElement instanceof HTMLElement) window.document.activeElement.blur();
-    const target = event.target;
-    if (target.findAncestor('Transformer', true)) return;
+  const startGesture = () => {
+    gestureRef.current += 1;
+  };
 
-    const elementNode = target.findAncestor('.element', true);
-    select(elementNode ? elementNode.id() : null);
+  const handleDragStart: typeof guides.handleDragStart = (event) => {
+    stageSelection.cancelLongPress();
+    if (event.target.hasName('element') && !isDraggingRef.current) {
+      isDraggingRef.current = true;
+      startGesture();
+    }
+    guides.handleDragStart(event);
+  };
+
+  const handleDragEnd = () => {
+    isDraggingRef.current = false;
+    guides.clearGuides();
   };
 
   const handleTransformStart = () => {
-    if (selectedId) guides.prepareTargets(selectedId);
+    startGesture();
+    guides.prepareTargets(selectedIds);
+  };
+
+  const handleElementChange = (id: string, patch: ElementPatch) => {
+    updateElement(id, patch, { coalesceKey: `gesture:${gestureRef.current}` });
   };
 
   const handleStartEditing = (id: string) => {
-    select(id);
+    const element = document.elements.find((candidate) => candidate.id === id);
+    const isGroupSelected = Boolean(element?.groupId) && selection.length > 1 && selectedIds.includes(id);
+    if (isGroupSelected) return selectOnly(id);
+
+    selectOnly(id);
     setEditingId(id);
   };
 
@@ -101,10 +139,14 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               height={height * scale}
               scaleX={scale}
               scaleY={scale}
-              onPointerDown={handlePointerDown}
-              onDragStart={guides.handleDragStart}
+              dragDistance={DRAG_DISTANCE}
+              onPointerDown={stageSelection.handlePointerDown}
+              onPointerUp={stageSelection.cancelLongPress}
+              onClick={stageSelection.handleClick}
+              onTap={stageSelection.handleClick}
+              onDragStart={handleDragStart}
               onDragMove={guides.handleDragMove}
-              onDragEnd={guides.clearGuides}
+              onDragEnd={handleDragEnd}
             >
               <Layer>
                 <Rect name="background" width={width} height={height} fill={palette[document.background]} />
@@ -115,7 +157,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
                       element={element}
                       palette={palette}
                       isEditing={element.id === editing?.id}
-                      onChange={updateElement}
+                      onChange={handleElementChange}
                       onStartEditing={handleStartEditing}
                     />
                   );
@@ -123,11 +165,12 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               </Layer>
               <Layer name="ui">
                 <Group ref={guides.guidesRef} listening={false} />
+                <Rect ref={stageSelection.marqueeRef} {...MARQUEE_STYLE} />
                 <Transformer
                   {...TRANSFORMER_STYLE}
                   ref={transformerRef}
                   enabledAnchors={anchors}
-                  rotateEnabled={!selected?.locked}
+                  rotateEnabled={!isLocked}
                   keepRatio={keepRatio}
                   anchorDragBoundFunc={guides.snapAnchor}
                   onTransformStart={handleTransformStart}

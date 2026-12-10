@@ -7,6 +7,7 @@ import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DocumentProperties } from '../DocumentProperties/DocumentProperties';
 import { ElementProperties } from '../ElementProperties/ElementProperties';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
+import { SelectionProperties } from '../SelectionProperties/SelectionProperties';
 import styles from './FreeEditorPanel.module.scss';
 
 type FreeEditorPanelProps = {
@@ -21,7 +22,7 @@ type FreeEditorPanelProps = {
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onThemeChange, onReset, onRestart } = props;
-  const { document, selected, select, updateElement, duplicateElement, removeElement } = useDesign();
+  const { document, selected, selection, select, updateElement, duplicateElements, removeElements } = useDesign();
   const texts = ui.editorTabs;
 
   const renderTab = (tab: EditorTab) => {
@@ -66,14 +67,18 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
     }
   };
 
+  if (isPropertiesOpen && selection.length > 1)
+    return <SelectionProperties selection={selection} onDone={() => select(null)} />;
+
   if (isPropertiesOpen && selected) {
     return (
       <ElementProperties
         element={selected}
         palette={designTokens.PALETTES[document.theme]}
         onChange={updateElement}
-        onDuplicate={duplicateElement}
-        onRemove={removeElement}
+        format={document.format}
+        onDuplicate={(id) => duplicateElements([id])}
+        onRemove={(id) => removeElements([id])}
         onDone={() => select(null)}
       />
     );

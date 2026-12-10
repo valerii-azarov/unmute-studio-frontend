@@ -1,15 +1,15 @@
 import type { Theme } from '../content/types';
-import type { DesignDocument, DesignElement, ElementPatch } from './types';
-
-const DUPLICATE_OFFSET = 32;
+import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from './types';
 
 type DesignAction =
   | { type: 'load'; document: DesignDocument }
   | { type: 'addElement'; element: DesignElement; index?: number }
-  | { type: 'removeElement'; id: string }
-  | { type: 'duplicateElement'; id: string; newId: string }
+  | { type: 'addElements'; elements: DesignElement[]; index?: number }
+  | { type: 'removeElements'; ids: string[] }
   | { type: 'moveElement'; id: string; toIndex: number }
   | { type: 'updateElement'; id: string; patch: ElementPatch; coalesceKey?: string }
+  | { type: 'updateElements'; updates: ElementUpdate[]; coalesceKey?: string }
+  | { type: 'replaceElements'; elements: DesignElement[] }
   | { type: 'setTheme'; theme: Theme };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
@@ -21,28 +21,13 @@ const hasChanges = (element: DesignElement, patch: ElementPatch) => {
   return Object.entries(patch).some(([key, value]) => current[key] !== value);
 };
 
-const insertAt = (elements: DesignElement[], element: DesignElement, index = elements.length) => {
+const insertAt = (elements: DesignElement[], added: DesignElement[], index = elements.length) => {
   const next = [...elements];
-  next.splice(Math.max(0, Math.min(index, next.length)), 0, element);
+  next.splice(Math.max(0, Math.min(index, next.length)), 0, ...added);
   return next;
 };
 
 const findIndex = (elements: DesignElement[], id: string) => elements.findIndex((element) => element.id === id);
-
-const duplicateElement = (state: DesignDocument, id: string, newId: string) => {
-  const index = findIndex(state.elements, id);
-  if (index < 0) return state;
-
-  const source = state.elements[index];
-  const copy: DesignElement = {
-    ...source,
-    id: newId,
-    x: source.x + DUPLICATE_OFFSET,
-    y: source.y + DUPLICATE_OFFSET,
-    fromTemplate: false,
-  };
-  return { ...state, elements: insertAt(state.elements, copy, index + 1) };
-};
 
 const moveElement = (state: DesignDocument, id: string, toIndex: number) => {
   const index = findIndex(state.elements, id);
@@ -55,12 +40,23 @@ const moveElement = (state: DesignDocument, id: string, toIndex: number) => {
   return { ...state, elements };
 };
 
-const updateElement = (state: DesignDocument, id: string, patch: ElementPatch) => {
-  const target = state.elements.find((element) => element.id === id);
-  if (!target || !hasChanges(target, patch)) return state;
+const updateElements = (state: DesignDocument, updates: ElementUpdate[]) => {
+  const patches = new Map(updates.map(({ id, patch }) => [id, patch]));
+  let isChanged = false;
+  const elements = state.elements.map((element) => {
+    const patch = patches.get(element.id);
+    if (!patch || !hasChanges(element, patch)) return element;
 
-  const elements = state.elements.map((element) => (element.id === id ? applyPatch(element, patch) : element));
-  return { ...state, elements };
+    isChanged = true;
+    return applyPatch(element, patch);
+  });
+  return isChanged ? { ...state, elements } : state;
+};
+
+const removeElements = (state: DesignDocument, ids: string[]) => {
+  const removed = new Set(ids);
+  const elements = state.elements.filter((element) => !removed.has(element.id));
+  return elements.length === state.elements.length ? state : { ...state, elements };
 };
 
 const designReducer = (state: DesignDocument, action: DesignAction): DesignDocument => {
@@ -68,15 +64,21 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
     case 'load':
       return action.document;
     case 'addElement':
-      return { ...state, elements: insertAt(state.elements, action.element, action.index) };
-    case 'removeElement':
-      return { ...state, elements: state.elements.filter((element) => element.id !== action.id) };
-    case 'duplicateElement':
-      return duplicateElement(state, action.id, action.newId);
+      return { ...state, elements: insertAt(state.elements, [action.element], action.index) };
+    case 'addElements':
+      return action.elements.length
+        ? { ...state, elements: insertAt(state.elements, action.elements, action.index) }
+        : state;
+    case 'removeElements':
+      return removeElements(state, action.ids);
     case 'moveElement':
       return moveElement(state, action.id, action.toIndex);
     case 'updateElement':
-      return updateElement(state, action.id, action.patch);
+      return updateElements(state, [{ id: action.id, patch: action.patch }]);
+    case 'updateElements':
+      return updateElements(state, action.updates);
+    case 'replaceElements':
+      return { ...state, elements: action.elements };
     case 'setTheme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
   }

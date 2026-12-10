@@ -1,0 +1,51 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  @include field-label;
+}
+
+.box {
+  @include field-box;
+  display: flex;
+  align-items: center;
+  min-height: $touch-target;
+  padding: 0 12px;
+
+  &:focus-within {
+    border-color: $lime;
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $paper;
+  outline: none;
+
+  &:disabled {
+    color: $grey-4;
+  }
+
+  @media (pointer: coarse) {
+    font-size: 16px;
+  }
+}
+
+.unit {
+  font-size: 12px;
+  color: $grey-3;
+}

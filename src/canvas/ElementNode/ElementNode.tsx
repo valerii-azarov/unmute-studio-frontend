@@ -86,6 +86,13 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
     }
   };
 
+  const flip = {
+    x: element.flipX ? width : 0,
+    y: element.flipY ? height : 0,
+    scaleX: element.flipX ? -1 : 1,
+    scaleY: element.flipY ? -1 : 1,
+  };
+
   return (
     <Group
       id={element.id}
@@ -106,7 +113,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
       onTransform={handleTransform}
       onTransformEnd={handleTransformEnd}
     >
-      {renderContent()}
+      <Group {...flip}>{renderContent()}</Group>
     </Group>
   );
 };

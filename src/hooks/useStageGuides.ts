@@ -3,10 +3,12 @@ import type { KonvaEventObject } from 'konva/lib/Node';
 import { useRef, type RefObject } from 'react';
 import type { Format } from '../content/types';
 import { designTokens } from '../design/designTokens';
-import { guideUtils, type ActiveGuides, type GuideTargets } from '../utils/guideUtils';
+import { guideUtils, type ActiveGuides, type GapMark, type GuideTargets } from '../utils/guideUtils';
 
 const GUIDE_STROKE = 1;
 const GUIDE_DASH = [6, 4];
+const GAP_TICK_PX = 5;
+const NO_GUIDES: ActiveGuides = { vertical: [], horizontal: [], gaps: [] };
 
 type StageGuidesOptions = {
   stageRef: RefObject<Konva.Stage | null>;
@@ -16,60 +18,86 @@ type StageGuidesOptions = {
   height: number;
   scale: number;
   rotation: number;
+  selectedIds: string[];
 };
 
-const createGuideLine = (points: number[], scale: number) => {
+const createLine = (points: number[], scale: number, isDashed: boolean) => {
   return new Konva.Line({
     points,
     stroke: designTokens.PALETTES.dark.lime,
     strokeWidth: GUIDE_STROKE / scale,
-    dash: GUIDE_DASH.map((length) => length / scale),
+    dash: isDashed ? GUIDE_DASH.map((length) => length / scale) : undefined,
     listening: false,
   });
 };
 
-const useStageGuides = ({ stageRef, transformerRef, format, width, height, scale, rotation }: StageGuidesOptions) => {
+const getGapPoints = ({ axis, from, to, at }: GapMark, tick: number) => {
+  if (axis === 'x') return [from, at - tick, from, at + tick, from, at, to, at, to, at - tick, to, at + tick];
+  return [at - tick, from, at + tick, from, at, from, at, to, at - tick, to, at + tick, to];
+};
+
+const useStageGuides = (options: StageGuidesOptions) => {
+  const { stageRef, transformerRef, format, width, height, scale, rotation, selectedIds } = options;
   const guidesRef = useRef<Konva.Group>(null);
   const targetsRef = useRef<GuideTargets | null>(null);
+  const leadRef = useRef<Konva.Node | null>(null);
 
-  const drawGuides = (guides: ActiveGuides | null) => {
+  const drawGuides = (guides: ActiveGuides) => {
     const group = guidesRef.current;
     if (!group) return;
 
     group.destroyChildren();
-    guides?.vertical.forEach((x) => group.add(createGuideLine([x, 0, x, height], scale)));
-    guides?.horizontal.forEach((y) => group.add(createGuideLine([0, y, width, y], scale)));
+    guides.vertical.forEach((x) => group.add(createLine([x, 0, x, height], scale, true)));
+    guides.horizontal.forEach((y) => group.add(createLine([0, y, width, y], scale, true)));
+    guides.gaps.forEach((gap) => group.add(createLine(getGapPoints(gap, GAP_TICK_PX / scale), scale, false)));
     group.getLayer()?.batchDraw();
   };
 
-  const prepareTargets = (id: string) => {
+  const prepareTargets = (ids: string[]) => {
     const stage = stageRef.current;
-    targetsRef.current = stage ? guideUtils.collectTargets(stage, format, id) : null;
+    targetsRef.current = stage ? guideUtils.collectTargets(stage, format, ids) : null;
   };
 
   const clearGuides = () => {
     targetsRef.current = null;
-    drawGuides(null);
+    leadRef.current = null;
+    drawGuides(NO_GUIDES);
+  };
+
+  const getMovedNodes = (node: Konva.Node) => {
+    const stage = stageRef.current;
+    if (!stage || !selectedIds.includes(node.id())) return [node];
+
+    return selectedIds.flatMap((id) => stage.findOne(`#${id}`) ?? []);
   };
 
   const handleDragStart = (event: KonvaEventObject<DragEvent>) => {
-    if (event.target.hasName('element')) prepareTargets(event.target.id());
+    const node = event.target;
+    if (!node.hasName('element') || leadRef.current) return;
+
+    leadRef.current = node;
+    prepareTargets(getMovedNodes(node).map((moved) => moved.id()));
   };
 
   const handleDragMove = (event: KonvaEventObject<DragEvent>) => {
     const node = event.target;
     const targets = targetsRef.current;
     const layer = node.getLayer();
-    if (!node.hasName('element') || !targets || !layer) return;
-    if (event.evt?.altKey) return drawGuides(null);
+    if (node !== leadRef.current || !targets || !layer) return;
+    if (event.evt?.altKey) return drawGuides(NO_GUIDES);
 
-    const box = node.getClientRect({ relativeTo: layer });
+    const nodes = getMovedNodes(node);
+    const box = guideUtils.getUnion(nodes.map((moved) => moved.getClientRect({ relativeTo: layer })));
     const threshold = guideUtils.getThreshold(scale);
-    const snapX = guideUtils.findSnap(guideUtils.getEdgesX(box), targets.vertical, threshold);
-    const snapY = guideUtils.findSnap(guideUtils.getEdgesY(box), targets.horizontal, threshold);
-    if (snapX) node.x(node.x() + snapX.delta);
-    if (snapY) node.y(node.y() + snapY.delta);
-    drawGuides({ vertical: snapX ? [snapX.line] : [], horizontal: snapY ? [snapY.line] : [] });
+    const snapX = guideUtils.findAxisSnap('x', box, targets, threshold);
+    const snapY = guideUtils.findAxisSnap('y', box, targets, threshold);
+    const shift = { x: snapX?.delta ?? 0, y: snapY?.delta ?? 0 };
+    nodes.forEach((moved) => moved.position({ x: moved.x() + shift.x, y: moved.y() + shift.y }));
+    drawGuides({
+      vertical: snapX?.lines ?? [],
+      horizontal: snapY?.lines ?? [],
+      gaps: [...(snapX?.gaps ?? []), ...(snapY?.gaps ?? [])],
+    });
   };
 
   const snapAnchor = (_previous: Konva.Vector2d, position: Konva.Vector2d, event?: MouseEvent) => {
@@ -77,7 +105,7 @@ const useStageGuides = ({ stageRef, transformerRef, format, width, height, scale
     const anchor = transformerRef.current?.getActiveAnchor() ?? '';
     const hasRotation = anchor === 'rotater' || guideUtils.isRotated(rotation);
     if (!targets || hasRotation || event?.altKey) {
-      drawGuides(null);
+      drawGuides(NO_GUIDES);
       return position;
     }
 
@@ -86,7 +114,7 @@ const useStageGuides = ({ stageRef, transformerRef, format, width, height, scale
     const horizontalTargets = guideUtils.movesY(anchor) ? targets.horizontal : [];
     const x = guideUtils.snapValue(position.x / scale, verticalTargets, threshold);
     const y = guideUtils.snapValue(position.y / scale, horizontalTargets, threshold);
-    drawGuides({ vertical: x.lines, horizontal: y.lines });
+    drawGuides({ vertical: x.lines, horizontal: y.lines, gaps: [] });
     return { x: x.value * scale, y: y.value * scale };
   };
 
