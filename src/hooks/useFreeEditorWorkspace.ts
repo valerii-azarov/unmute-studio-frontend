@@ -2,6 +2,7 @@ import type Konva from 'konva';
 import { useCallback, useRef, useState } from 'react';
 import { FORMATS } from '../content/formats';
 import type { DesignSession, SaveStatus } from '../design/types';
+import type { PhotoEdits } from '../photo/photoTypes';
 import { stageExportUtils } from '../utils/stageExportUtils';
 import { useAutosave } from './useAutosave';
 import { useDeleteShortcut } from './useDeleteShortcut';
@@ -19,7 +20,8 @@ type FreeEditorWorkspaceOptions = {
 };
 
 const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveReady }: FreeEditorWorkspaceOptions) => {
-  const { document, selectedId, editingId, loadId, load, select, removeElement, undo, redo } = useDesign();
+  const { document, selected, selectedId, editingId, loadId, load, select, removeElement, undo, redo } = useDesign();
+  const { setEditingId, updateElement } = useDesign();
   const sessionRef = useRef(initialSession);
   const stageRef = useRef<Konva.Stage>(null);
   const [isRestartOpen, setIsRestartOpen] = useState(false);
@@ -51,6 +53,15 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
     exporter.download((options) => stageExportUtils.exportStagePng(stage, options));
   };
 
+  const editedPhoto = selected?.type === 'image' && editingId === selected.id ? selected : null;
+
+  const finishPhotoEditing = (edits: PhotoEdits | undefined) => {
+    if (editedPhoto && edits !== editedPhoto.edits) updateElement(editedPhoto.id, { edits });
+    setEditingId(null);
+  };
+
+  const cancelPhotoEditing = useCallback(() => setEditingId(null), [setEditingId]);
+
   const openRestart = useCallback(() => setIsRestartOpen(true), []);
 
   const closeRestart = useCallback(() => setIsRestartOpen(false), []);
@@ -68,6 +79,9 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
     exporter,
     isRestartOpen,
     download,
+    editedPhoto,
+    finishPhotoEditing,
+    cancelPhotoEditing,
     openRestart,
     closeRestart,
     confirmRestart,

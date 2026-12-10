@@ -16,3 +16,17 @@
   @include primary-tool-button;
   width: 100%;
 }
+
+.edit {
+  @include primary-tool-button;
+  width: 100%;
+}
+
+.editIcon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}

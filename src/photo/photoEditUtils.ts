@@ -1,0 +1,80 @@
+import { ADJUSTMENTS, DEFAULT_ADJUSTMENTS, DEFAULT_EDITS } from './photoPresets';
+import { photoGeometryUtils } from './photoGeometryUtils';
+import type { Adjustments, PhotoEdits, PhotoSize } from './photoTypes';
+
+const AUTO_SAMPLE_SIDE = 160;
+const AUTO_LOW_PERCENTILE = 0.01;
+const AUTO_HIGH_PERCENTILE = 0.99;
+const AUTO_LIMIT = 60;
+const AUTO_VIBRANCE = 12;
+const BLACK_POINT_RANGE = 0.12;
+const WHITE_POINT_RANGE = 0.15;
+const BRIGHTNESS_RANGE = 0.9;
+const LUMA = [0.2126, 0.7152, 0.0722] as const;
+
+const normalize = (edits: PhotoEdits | undefined): PhotoEdits => {
+  if (!edits) return DEFAULT_EDITS;
+  return { ...DEFAULT_EDITS, ...edits, adjustments: { ...DEFAULT_ADJUSTMENTS, ...edits.adjustments } };
+};
+
+const hasAdjustments = (adjustments: Adjustments) => ADJUSTMENTS.some(({ key }) => adjustments[key] !== 0);
+
+const hasGeometry = (edits: PhotoEdits) => {
+  const { crop } = edits;
+  const isFullCrop = crop.x === 0 && crop.y === 0 && crop.width === 1 && crop.height === 1;
+  return !isFullCrop || edits.quarterTurns !== 0 || edits.straighten !== 0 || edits.flipX || edits.flipY;
+};
+
+const isDefault = (edits: PhotoEdits) => !hasGeometry(edits) && !hasAdjustments(edits.adjustments);
+
+const getEditedSize = (source: PhotoSize, edits: PhotoEdits): PhotoSize => {
+  const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
+  return { width: edits.crop.width * view.width, height: edits.crop.height * view.height };
+};
+
+const readLevels = (source: HTMLImageElement) => {
+  const factor = Math.min(1, AUTO_SAMPLE_SIDE / Math.max(source.naturalWidth, source.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(source.naturalWidth * factor));
+  canvas.height = Math.max(1, Math.round(source.naturalHeight * factor));
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const levels: number[] = [];
+  for (let index = 0; index < data.length; index += 4) {
+    levels.push((data[index] * LUMA[0] + data[index + 1] * LUMA[1] + data[index + 2] * LUMA[2]) / 255);
+  }
+  return levels.sort((first, second) => first - second);
+};
+
+const clampAuto = (value: number) => Math.round(Math.max(-AUTO_LIMIT, Math.min(AUTO_LIMIT, value)));
+
+const getAutoAdjustments = (source: HTMLImageElement, adjustments: Adjustments): Adjustments => {
+  const levels = readLevels(source);
+  if (!levels?.length) return adjustments;
+
+  const low = levels[Math.floor(levels.length * AUTO_LOW_PERCENTILE)];
+  const high = levels[Math.floor(levels.length * AUTO_HIGH_PERCENTILE)];
+  const mean = levels.reduce((sum, level) => sum + level, 0) / levels.length;
+  const blacks = clampAuto((-(low - 0.01) / BLACK_POINT_RANGE) * 100);
+  const whites = clampAuto(((1 - high - 0.01) / WHITE_POINT_RANGE) * 100);
+  const blackPoint = (-blacks / 100) * BLACK_POINT_RANGE;
+  const whitePoint = 1 - (whites / 100) * WHITE_POINT_RANGE;
+  const leveledMean = Math.min(0.95, Math.max(0.05, (mean - blackPoint) / (whitePoint - blackPoint)));
+  const exponent = Math.log(0.5) / Math.log(leveledMean);
+  const brightness = clampAuto((-Math.log2(exponent) / BRIGHTNESS_RANGE) * 100);
+
+  return { ...adjustments, brightness, whites, blacks, vibrance: AUTO_VIBRANCE };
+};
+
+const photoEditUtils = {
+  normalize,
+  hasAdjustments,
+  isDefault,
+  getEditedSize,
+  getAutoAdjustments,
+};
+
+export { photoEditUtils };

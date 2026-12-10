@@ -1,5 +1,6 @@
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
+import { useDesign } from '../../hooks/useDesign';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
@@ -19,6 +20,7 @@ type ImagePropertiesProps = {
 };
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
+  const { setEditingId } = useDesign();
   const isPhotoMissing = photoRefUtils.isPhotoRef(element.src);
 
   const handleImage = (image: LoadedImage) => onChange({ src: image.url });
@@ -26,6 +28,16 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   return (
     <>
       {isPhotoMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
+      {!isPhotoMissing && (
+        <button type="button" className={styles.edit} onClick={() => setEditingId(element.id)}>
+          <svg className={styles.editIcon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="10" cy="17" r="2" />
+          </svg>
+          {ui.photoEditor.open}
+        </button>
+      )}
       <FileButton className={isPhotoMissing ? styles.upload : styles.replace} onImage={handleImage}>
         {isPhotoMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
       </FileButton>

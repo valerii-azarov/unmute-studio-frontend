@@ -1,0 +1,148 @@
+import { createPortal } from 'react-dom';
+import { ui } from '../../content/ui';
+import type { ImageElement } from '../../design/types';
+import { useCompareHold } from '../../hooks/useCompareHold';
+import { usePhotoEditor } from '../../hooks/usePhotoEditor';
+import { PHOTO_TABS } from '../../photo/photoPresets';
+import type { PhotoEdits } from '../../photo/photoTypes';
+import { PhotoAdjustments } from '../PhotoAdjustments/PhotoAdjustments';
+import { PhotoCropTools } from '../PhotoCropTools/PhotoCropTools';
+import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
+import styles from './PhotoEditor.module.scss';
+
+type PhotoEditorProps = {
+  element: ImageElement;
+  onDone: (edits: PhotoEdits | undefined) => void;
+  onCancel: () => void;
+};
+
+const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
+  const editor = usePhotoEditor({ element, onDone, onCancel });
+  const compareHandlers = useCompareHold(editor.setIsComparing);
+  const texts = ui.photoEditor;
+  const { image, edits, tab } = editor;
+  const isCropping = tab === 'crop' && !editor.isComparing;
+
+  const controls =
+    tab === 'crop' ? (
+      <PhotoCropTools
+        aspect={edits.aspect}
+        straighten={edits.straighten}
+        onAspectChange={editor.changeAspect}
+        onStraightenChange={editor.changeStraighten}
+        onStraightenCommit={editor.commitStraighten}
+        onTurn={editor.turn}
+        onFlip={editor.flip}
+        onReset={editor.resetCrop}
+      />
+    ) : (
+      <PhotoAdjustments
+        group={tab}
+        adjustments={edits.adjustments}
+        onChange={editor.changeAdjustment}
+        onCommit={editor.commit}
+        onReset={editor.resetAdjustment}
+      />
+    );
+
+  return createPortal(
+    <div className={styles.editor} role="dialog" aria-modal="true" aria-label={texts.label}>
+      <header className={styles.header}>
+        <button type="button" className={styles.cancel} onClick={onCancel}>
+          {texts.cancel}
+        </button>
+        <div className={styles.center}>
+          <span className={styles.caption}>{texts.index}</span>
+          <div className={styles.history}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              disabled={!editor.canUndo}
+              onClick={editor.undo}
+              aria-label={texts.undo}
+            >
+              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
+              disabled={!editor.canRedo}
+              onClick={editor.redo}
+              aria-label={texts.redo}
+            >
+              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 14 5-5-5-5" />
+                <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="button" className={styles.done} onClick={editor.done} disabled={!image}>
+          {texts.done}
+        </button>
+      </header>
+
+      <div className={styles.stage}>
+        {image ? (
+          <PhotoPreview
+            image={image}
+            edits={edits}
+            isCropping={isCropping}
+            isOriginal={editor.isComparing}
+            cropRatio={editor.cropRatio}
+            onCropPreview={editor.changeCrop}
+            onCropCommit={editor.commit}
+          />
+        ) : (
+          <p className={styles.loading}>{texts.loading}</p>
+        )}
+      </div>
+
+      <div className={styles.toolbar}>
+        <button type="button" className={styles.tool} title={texts.compareHint} {...compareHandlers}>
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M12 2v20" />
+          </svg>
+          {texts.compare}
+        </button>
+        <button type="button" className={styles.tool} onClick={editor.applyAuto} disabled={!image}>
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          {texts.auto}
+        </button>
+        <button type="button" className={styles.tool} onClick={editor.resetAll}>
+          {texts.resetAll}
+        </button>
+      </div>
+
+      <div className={styles.panel}>
+        <div className={styles.tabs} role="tablist" aria-label={texts.label}>
+          {PHOTO_TABS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              className={styles.tab}
+              aria-selected={tab === item}
+              onClick={() => editor.setTab(item)}
+            >
+              {texts.tabs[item]}
+            </button>
+          ))}
+        </div>
+        <div className={styles.controls} role="tabpanel">
+          {controls}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+export { PhotoEditor };

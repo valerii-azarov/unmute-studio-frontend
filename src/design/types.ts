@@ -1,4 +1,5 @@
 import type { Format, TemplateId, Theme } from '../content/types';
+import type { PhotoEdits } from '../photo/photoTypes';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
 
@@ -46,6 +47,7 @@ type ImageElement = ElementBase & {
   focusY: number;
   fit: 'cover' | 'contain';
   cornerRadius: number;
+  edits?: PhotoEdits;
 };
 
 type ShapeElement = ElementBase & {

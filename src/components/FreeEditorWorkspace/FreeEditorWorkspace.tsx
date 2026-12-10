@@ -7,6 +7,7 @@ import { DesignStage } from '../DesignStage/DesignStage';
 import { DownloadBar } from '../DownloadBar/DownloadBar';
 import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
 import { HudFrame } from '../HudFrame/HudFrame';
+import { PhotoEditor } from '../PhotoEditor/PhotoEditor';
 import styles from './FreeEditorWorkspace.module.scss';
 
 type EditorClassNames = {
@@ -57,6 +58,15 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
       <div ref={sheet.actionsRef} className={classNames.actions}>
         <DownloadBar hasError={exporter.hasError} isExporting={exporter.isExporting} onDownload={workspace.download} />
       </div>
+
+      {workspace.editedPhoto && (
+        <PhotoEditor
+          key={workspace.editedPhoto.id}
+          element={workspace.editedPhoto}
+          onDone={workspace.finishPhotoEditing}
+          onCancel={workspace.cancelPhotoEditing}
+        />
+      )}
 
       {workspace.isRestartOpen && (
         <ConfirmDialog

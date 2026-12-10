@@ -20,7 +20,8 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
 
   const value = useMemo<DesignContextValue>(() => {
     const selected = document.elements.find((element) => element.id === selectedId) ?? null;
-    const isEditing = selected?.type === 'text' && editingId === selected.id;
+    const isEditable = selected?.type === 'text' || selected?.type === 'image';
+    const isEditing = isEditable && editingId === selected.id;
 
     return {
       ...actions,

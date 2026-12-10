@@ -1,0 +1,37 @@
+@use '../../styles/tokens' as *;
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.frame {
+  position: relative;
+  flex: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba($ink, 0.78);
+  @include hud-caption;
+  font-size: 10px;
+  color: $paper;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

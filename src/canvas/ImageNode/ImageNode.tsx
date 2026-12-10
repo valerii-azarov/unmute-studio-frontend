@@ -2,6 +2,8 @@ import { Group, Image, Rect } from 'react-konva';
 import type { ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useImageElement } from '../../hooks/useImageElement';
+import { usePhotoCanvas } from '../../hooks/usePhotoCanvas';
+import type { PhotoEdits } from '../../photo/photoTypes';
 import { MissingPhotoNode } from '../MissingPhotoNode/MissingPhotoNode';
 import { canvasUtils, HIT_FILL } from '../canvasUtils';
 import { imageNodeUtils } from './utils/imageNodeUtils';
@@ -11,15 +13,19 @@ type ImageNodeProps = {
   focusY: number;
   fit: ImageElement['fit'];
   cornerRadius: number;
+  edits?: PhotoEdits;
+  renderSide: number;
   width: number;
   height: number;
   placeholder: string;
   textColor: string;
 };
 
-const ImageNode = ({ src, focusY, fit, cornerRadius, width, height, placeholder, textColor }: ImageNodeProps) => {
+const ImageNode = (props: ImageNodeProps) => {
+  const { src, focusY, fit, cornerRadius, edits, renderSide, width, height, placeholder, textColor } = props;
   const isMissing = photoRefUtils.isPhotoRef(src);
-  const image = useImageElement(isMissing ? '' : src);
+  const loaded = useImageElement(isMissing ? '' : src);
+  const image = usePhotoCanvas(loaded, edits, renderSide);
   const radius = canvasUtils.clampRadius(cornerRadius, width, height);
 
   if (isMissing) {

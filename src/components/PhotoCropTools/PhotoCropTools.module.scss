@@ -1,0 +1,91 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  @include field-label;
+}
+
+.aspects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aspect {
+  min-width: 56px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: transparent;
+  font-family: $font-body;
+  font-size: 12px;
+  font-weight: 600;
+  color: $grey-1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+    color: $paper;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: $paper;
+    background: $paper;
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.action {
+  @include tool-button;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+  font-size: 12px;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.reset {
+  @include ghost-pill-button;
+  align-self: flex-start;
+}

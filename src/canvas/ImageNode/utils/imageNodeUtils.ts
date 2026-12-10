@@ -1,6 +1,14 @@
-const getCoverCrop = (image: HTMLImageElement, width: number, height: number, focusY: number) => {
-  const naturalWidth = image.naturalWidth || 1;
-  const naturalHeight = image.naturalHeight || 1;
+import type { PhotoSize } from '../../../photo/photoTypes';
+
+type PhotoSource = HTMLImageElement | HTMLCanvasElement;
+
+const getSourceSize = (source: PhotoSource): PhotoSize => {
+  if (source instanceof HTMLImageElement) return { width: source.naturalWidth || 1, height: source.naturalHeight || 1 };
+  return { width: source.width || 1, height: source.height || 1 };
+};
+
+const getCoverCrop = (source: PhotoSource, width: number, height: number, focusY: number) => {
+  const { width: naturalWidth, height: naturalHeight } = getSourceSize(source);
   const boxRatio = width / height;
 
   if (naturalWidth / naturalHeight > boxRatio) {
@@ -12,9 +20,8 @@ const getCoverCrop = (image: HTMLImageElement, width: number, height: number, fo
   return { x: 0, y: ((naturalHeight - cropHeight) * focusY) / 100, width: naturalWidth, height: cropHeight };
 };
 
-const getContainRect = (image: HTMLImageElement, width: number, height: number) => {
-  const naturalWidth = image.naturalWidth || 1;
-  const naturalHeight = image.naturalHeight || 1;
+const getContainRect = (source: PhotoSource, width: number, height: number) => {
+  const { width: naturalWidth, height: naturalHeight } = getSourceSize(source);
   const scale = Math.min(width / naturalWidth, height / naturalHeight);
   const drawWidth = naturalWidth * scale;
   const drawHeight = naturalHeight * scale;
@@ -26,4 +33,4 @@ const imageNodeUtils = {
   getContainRect,
 };
 
-export { imageNodeUtils };
+export { imageNodeUtils, type PhotoSource };

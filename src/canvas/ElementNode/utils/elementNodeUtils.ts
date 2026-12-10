@@ -1,5 +1,6 @@
 import type Konva from 'konva';
-import type { DesignElement, Palette, TextElement } from '../../../design/types';
+import type { DesignElement, ImageElement, Palette, TextElement } from '../../../design/types';
+import { photoRefUtils } from '../../../designs/photoRefUtils';
 import { textLayoutUtils, type TextColors } from '../../../utils/textLayoutUtils';
 
 const TEXT_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'middle-left', 'middle-right'];
@@ -10,6 +11,9 @@ const MIN_SIZE = 8;
 const MIN_TEXT_WIDTH = 40;
 const SCALE_EPSILON = 0.001;
 const FONT_SIZE_STEPS_PER_PX = 10;
+const PHOTO_PIXELS_PER_POINT = 2;
+const PHOTO_SIDE_STEP = 256;
+const PHOTO_MAX_SIDE = 2048;
 
 type Size = {
   width: number;
@@ -81,7 +85,20 @@ const resizeBox = (element: DesignElement, { scaleX, scaleY }: Scale) => {
   return { size, patch: size };
 };
 
+const getPhotoRenderSide = (element: ImageElement) => {
+  const side = Math.max(element.width, element.height) * PHOTO_PIXELS_PER_POINT;
+  return Math.min(PHOTO_MAX_SIDE, Math.ceil(side / PHOTO_SIDE_STEP) * PHOTO_SIDE_STEP);
+};
+
+const canStartEditing = (element: DesignElement) => {
+  if (element.locked) return false;
+  if (element.type === 'text') return true;
+  return element.type === 'image' && !photoRefUtils.isPhotoRef(element.src);
+};
+
 const elementNodeUtils = {
+  getPhotoRenderSide,
+  canStartEditing,
   isSideResize,
   takeScale,
   fitTextWidth,

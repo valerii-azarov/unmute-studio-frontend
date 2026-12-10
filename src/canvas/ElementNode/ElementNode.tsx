@@ -46,7 +46,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
   };
 
   const handleDoubleTap = () => {
-    if (element.type === 'text' && !element.locked) onStartEditing(element.id);
+    if (elementNodeUtils.canStartEditing(element)) onStartEditing(element.id);
   };
 
   const renderContent = () => {
@@ -60,6 +60,8 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
             focusY={element.focusY}
             fit={element.fit}
             cornerRadius={element.cornerRadius}
+            edits={element.edits}
+            renderSide={elementNodeUtils.getPhotoRenderSide(element)}
             width={width}
             height={height}
             placeholder={palette.line}
