@@ -2,6 +2,9 @@ const HEIC_TYPES = new Set(['image/heic', 'image/heif', 'image/heic-sequence', '
 const HEIC_EXTENSION = /\.(heic|heif)$/i;
 const HEIC_QUALITY = 0.92;
 const IMAGE_ACCEPT = 'image/*,.heic,.heif';
+const MAX_PHOTO_SIDE = 4000;
+const JPEG_QUALITY = 0.92;
+const ALPHA_TYPES = new Set(['image/png', 'image/webp', 'image/gif']);
 
 type LoadedImage = {
   url: string;
@@ -30,15 +33,43 @@ const convertHeic = async (file: File) => {
   return heicTo({ blob: file, type: 'image/jpeg', quality: HEIC_QUALITY });
 };
 
-const readImage = async (file: File) => {
-  if (!isImageFile(file)) throw new Error('Not an image');
+const encodeCanvas = (canvas: HTMLCanvasElement, type: string) => {
+  return new Promise<Blob>((resolve, reject) => {
+    const callback = (blob: Blob | null) => (blob ? resolve(blob) : reject(new Error('Photo encode failed')));
+    canvas.toBlob(callback, type, JPEG_QUALITY);
+  });
+};
 
+const shrinkImage = async (loaded: LoadedImage, type: string) => {
+  const factor = MAX_PHOTO_SIDE / Math.max(loaded.width, loaded.height);
+  if (factor >= 1) return loaded;
+
+  const image = new Image();
+  image.src = loaded.url;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(loaded.width * factor);
+  canvas.height = Math.round(loaded.height * factor);
+  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await encodeCanvas(canvas, ALPHA_TYPES.has(type) ? 'image/png' : 'image/jpeg');
+  URL.revokeObjectURL(loaded.url);
+  return { url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
+};
+
+const openFile = async (file: File) => {
   try {
     return await loadUrl(URL.createObjectURL(file));
   } catch (error) {
     if (!isHeicFile(file)) throw error;
   }
   return loadUrl(URL.createObjectURL(await convertHeic(file)));
+};
+
+const readImage = async (file: File) => {
+  if (!isImageFile(file)) throw new Error('Not an image');
+
+  const loaded = await openFile(file);
+  return shrinkImage(loaded, file.type.toLowerCase());
 };
 
 const imageFileUtils = {
