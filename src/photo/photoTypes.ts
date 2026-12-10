@@ -19,7 +19,7 @@ type AdjustmentGroup = 'light' | 'color' | 'details';
 
 type Adjustments = Record<AdjustmentKey, number>;
 
-type PhotoTab = 'crop' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details';
+type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -53,6 +53,32 @@ type Toning = Record<ToningRange, ToningTone> & {
   balance: number;
 };
 
+type FilterId =
+  | 'unmuteLime'
+  | 'unmuteFilm'
+  | 'unmuteMono'
+  | 'unmuteCinema'
+  | 'warm'
+  | 'cool'
+  | 'vivid'
+  | 'pastel'
+  | 'vintage'
+  | 'fade'
+  | 'noir';
+
+type FilterGroup = 'brand' | 'classic';
+
+type PhotoFilter = {
+  id: FilterId;
+  strength: number;
+};
+
+type FilterLook = {
+  adjustments: Partial<Adjustments>;
+  curve?: CurvePoint[];
+  toning?: Partial<Record<ToningRange, ToningTone>>;
+};
+
 type AspectId = 'free' | 'original' | '1:1' | '4:5' | '9:16' | '16:9' | '3:2';
 
 type QuarterTurns = 0 | 1 | 2 | 3;
@@ -76,6 +102,15 @@ type PhotoEdits = {
   levels: Levels;
   hsl: HslAdjustments;
   toning: Toning;
+  filter: PhotoFilter | null;
+};
+
+type PhotoStyle = Pick<PhotoEdits, 'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter'>;
+
+type SavedStyle = {
+  id: string;
+  name: string;
+  style: PhotoStyle;
 };
 
 type PhotoSize = {
@@ -92,6 +127,9 @@ export type {
   CurveChannel,
   CurvePoint,
   Curves,
+  FilterGroup,
+  FilterId,
+  FilterLook,
   HslAdjustment,
   HslAdjustments,
   HslColor,
@@ -99,9 +137,12 @@ export type {
   LevelKey,
   Levels,
   PhotoEdits,
+  PhotoFilter,
   PhotoSize,
+  PhotoStyle,
   PhotoTab,
   QuarterTurns,
+  SavedStyle,
   Toning,
   ToningRange,
   ToningTone,

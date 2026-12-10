@@ -79,14 +79,15 @@ const createLevelsMapper = (levels: Levels) => {
   };
 };
 
-const buildLut = (curves: Curves, levels: Levels) => {
+const buildLut = (curves: Curves, levels: Levels, filterCurve: CurvePoint[] | null) => {
   const mapLevels = createLevelsMapper(levels);
   const master = createEvaluator(curves.rgb);
+  const filter = filterCurve ? createEvaluator(filterCurve) : (x: number) => x;
   const channels = CHANNEL_ORDER.map((channel) => createEvaluator(curves[channel]));
   const lut = new Uint8Array(LUT_SIZE * 4);
 
   for (let index = 0; index < LUT_SIZE; index += 1) {
-    const base = master(mapLevels(index / (LUT_SIZE - 1)));
+    const base = master(filter(mapLevels(index / (LUT_SIZE - 1))));
     channels.forEach((evaluate, channel) => {
       lut[index * 4 + channel] = Math.round(evaluate(base) * 255);
     });

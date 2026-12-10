@@ -66,7 +66,7 @@ const ASPECTS: AspectData[] = [
   { id: '3:2', ratio: 3 / 2 },
 ];
 
-const PHOTO_TABS: PhotoTab[] = ['crop', 'light', 'curves', 'color', 'hsl', 'toning', 'details'];
+const PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light', 'curves', 'color', 'hsl', 'toning', 'details'];
 
 const CURVE_CHANNELS: CurveChannel[] = ['rgb', 'red', 'green', 'blue'];
 
@@ -126,6 +126,7 @@ const DEFAULT_EDITS: PhotoEdits = {
   levels: DEFAULT_LEVELS,
   hsl: DEFAULT_HSL,
   toning: DEFAULT_TONING,
+  filter: null,
 };
 
 export {

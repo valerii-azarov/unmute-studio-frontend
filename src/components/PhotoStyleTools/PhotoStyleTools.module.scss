@@ -1,0 +1,172 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid $line;
+}
+
+.title {
+  @include panel-title;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  @include field-box;
+  flex: 1;
+  min-width: 0;
+  min-height: $touch-target;
+  padding: 0 14px;
+  color: $paper;
+  font: inherit;
+  font-size: 16px;
+
+  &::placeholder {
+    color: $grey-4;
+  }
+
+  &:focus {
+    border-color: $lime;
+    outline: none;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: $error;
+  }
+}
+
+.action {
+  @include ghost-pill-button;
+  flex: none;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.error {
+  @include error-text;
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.apply {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: $surface;
+  color: $paper;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms $ease-out;
+
+  &:hover {
+    border-color: $lime;
+  }
+}
+
+.preview {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.small {
+  @include ghost-pill-button;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: 50%;
+  background: none;
+  color: $grey-2;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $error;
+    color: $error;
+  }
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.shared {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.code {
+  @include field-box;
+  min-height: 40px;
+  padding: 0 12px;
+  color: $grey-1;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+
+  &:focus {
+    border-color: $lime;
+    outline: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { ImageElement } from '../design/types';
 import { photoEditUtils } from '../photo/photoEditUtils';
 import { photoGeometryUtils } from '../photo/photoGeometryUtils';
+import { DEFAULT_FILTER_STRENGTH } from '../photo/photoFilters';
 import { DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
 import type {
   AdjustmentKey,
@@ -9,10 +10,12 @@ import type {
   CropRect,
   CurveChannel,
   CurvePoint,
+  FilterId,
   HslColor,
   HslKey,
   LevelKey,
   PhotoEdits,
+  PhotoStyle,
   PhotoTab,
   ToningRange,
 } from '../photo/photoTypes';
@@ -101,11 +104,26 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
 
   const changeToningBalance = (balance: number) => preview({ ...edits, toning: { ...edits.toning, balance } });
 
+  const selectFilter = (id: FilterId | null) => {
+    if (id !== (edits.filter?.id ?? null))
+      apply({ ...edits, filter: id ? { id, strength: DEFAULT_FILTER_STRENGTH } : null });
+  };
+
+  const changeFilterStrength = (strength: number) => {
+    if (edits.filter) preview({ ...edits, filter: { ...edits.filter, strength } });
+  };
+
+  const resetFilterStrength = () => {
+    if (edits.filter) apply({ ...edits, filter: { ...edits.filter, strength: DEFAULT_FILTER_STRENGTH } });
+  };
+
+  const applyStyle = (style: PhotoStyle) => apply(photoEditUtils.withStyle(edits, style));
+
   const turn = () => apply(photoGeometryUtils.turnEdits(edits));
 
   const flip = (axis: 'x' | 'y') => apply(photoGeometryUtils.flipEdits(edits, axis));
 
-  const resetCrop = () => apply({ ...DEFAULT_EDITS, adjustments: edits.adjustments });
+  const resetCrop = () => apply(photoEditUtils.withStyle(DEFAULT_EDITS, photoEditUtils.getStyle(edits)));
 
   const applyAuto = () => {
     if (image) apply({ ...edits, adjustments: photoEditUtils.getAutoAdjustments(image, edits.adjustments) });
@@ -144,6 +162,10 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     changeToningHue,
     changeToningSaturation,
     changeToningBalance,
+    selectFilter,
+    changeFilterStrength,
+    resetFilterStrength,
+    applyStyle,
     turn,
     flip,
     resetCrop,

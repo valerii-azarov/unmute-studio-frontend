@@ -18,7 +18,7 @@ const PhotoSlider = ({ label, value, min, max, unit = '', onChange, onCommit, on
   const id = useId();
   const isChanged = value !== 0;
   const trackStyle = photoSliderUtils.getTrackStyle(value, min, max);
-  const valueText = photoSliderUtils.formatValue(value, unit);
+  const valueText = photoSliderUtils.formatValue(value, unit, min < 0);
 
   return (
     <div className={styles.slider} data-changed={isChanged}>

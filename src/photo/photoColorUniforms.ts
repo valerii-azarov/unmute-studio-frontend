@@ -1,5 +1,6 @@
 import { photoCurveUtils } from './photoCurveUtils';
 import { HSL_COLORS } from './photoPresets';
+import type { ResolvedEdits } from './photoFilterUtils';
 import type { HslKey, PhotoEdits, ToningTone } from './photoTypes';
 
 const FULL_TURN = 360;
@@ -28,8 +29,8 @@ const getTint = ({ hue, saturation }: ToningTone): [number, number, number] => {
   return [(red - level) * strength, (green - level) * strength, (blue - level) * strength];
 };
 
-const getColorUniforms = (edits: PhotoEdits) => ({
-  lut: photoCurveUtils.buildLut(edits.curves, edits.levels),
+const getColorUniforms = ({ edits, filterCurve }: ResolvedEdits) => ({
+  lut: photoCurveUtils.buildLut(edits.curves, edits.levels, filterCurve),
   hslCenters: HSL_CENTERS,
   hslHue: getHslValues(edits, 'hue'),
   hslSaturation: getHslValues(edits, 'saturation'),

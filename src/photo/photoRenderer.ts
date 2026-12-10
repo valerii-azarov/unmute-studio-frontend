@@ -1,6 +1,7 @@
 import { photoColorUniforms } from './photoColorUniforms';
 import { photoCurveUtils } from './photoCurveUtils';
 import { photoEditUtils } from './photoEditUtils';
+import { photoFilterUtils, type ResolvedEdits } from './photoFilterUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
 import { photoGeometryUtils } from './photoGeometryUtils';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './photoShader';
@@ -188,8 +189,8 @@ const setUniforms = (current: Engine, texture: CachedTexture, options: RenderOpt
   });
 };
 
-const setColorUniforms = ({ gl, locations, curves }: Engine, edits: PhotoEdits) => {
-  const uniforms = photoColorUniforms.getColorUniforms(edits);
+const setColorUniforms = ({ gl, locations, curves }: Engine, resolved: ResolvedEdits) => {
+  const uniforms = photoColorUniforms.getColorUniforms(resolved);
   const location = (name: string) => locations.get(name) ?? null;
 
   gl.activeTexture(gl.TEXTURE1);
@@ -228,7 +229,8 @@ const renderFallback = (options: RenderOptions, crop: CropRect) => {
 
 const render = (renderOptions: RenderOptions) => {
   const { isOriginal, edits } = renderOptions;
-  const options = isOriginal ? { ...renderOptions, edits: photoEditUtils.withoutColor(edits) } : renderOptions;
+  const resolved = photoFilterUtils.resolve(isOriginal ? photoEditUtils.withoutColor(edits) : edits);
+  const options = { ...renderOptions, edits: resolved.edits };
   const crop = options.crop ?? options.edits.crop;
   const current = getEngine();
   if (!current) {
@@ -244,7 +246,7 @@ const render = (renderOptions: RenderOptions) => {
   gl.viewport(0, 0, options.output.width, options.output.height);
   gl.bindTexture(gl.TEXTURE_2D, texture.texture);
   setUniforms(current, texture, options, crop);
-  setColorUniforms(current, options.edits);
+  setColorUniforms(current, resolved);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

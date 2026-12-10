@@ -5,6 +5,7 @@ import type { ElementPatch, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
+import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './ImageProperties.module.scss';
@@ -38,6 +39,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
           {ui.photoEditor.open}
         </button>
       )}
+      {!isPhotoMissing && <PhotoStyleActions element={element} />}
       <FileButton className={isPhotoMissing ? styles.upload : styles.replace} onImage={handleImage}>
         {isPhotoMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
       </FileButton>

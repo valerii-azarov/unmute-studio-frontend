@@ -2,16 +2,20 @@ import { createPortal } from 'react-dom';
 import { ui } from '../../content/ui';
 import type { ImageElement } from '../../design/types';
 import { useState } from 'react';
+import { useAuth } from '../../hooks/useAuth';
 import { useCompareHold } from '../../hooks/useCompareHold';
 import { usePhotoEditor } from '../../hooks/usePhotoEditor';
 import { PHOTO_TABS } from '../../photo/photoPresets';
 import type { Histogram } from '../../photo/photoHistogramUtils';
 import type { PhotoEdits } from '../../photo/photoTypes';
+import { photoEditUtils } from '../../photo/photoEditUtils';
 import { PhotoAdjustments } from '../PhotoAdjustments/PhotoAdjustments';
 import { PhotoCropTools } from '../PhotoCropTools/PhotoCropTools';
 import { PhotoCurveTools } from '../PhotoCurveTools/PhotoCurveTools';
+import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
+import { PhotoStyleTools } from '../PhotoStyleTools/PhotoStyleTools';
 import { PhotoToningTools } from '../PhotoToningTools/PhotoToningTools';
 import styles from './PhotoEditor.module.scss';
 
@@ -26,9 +30,13 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const compareHandlers = useCompareHold(editor.setIsComparing);
   const texts = ui.photoEditor;
   const { image, edits, tab } = editor;
+  const { user } = useAuth();
   const [histogram, setHistogram] = useState<Histogram | null>(null);
   const isCropping = tab === 'crop' && !editor.isComparing;
   const isCurvesTab = tab === 'curves';
+  const style = photoEditUtils.getStyle(edits);
+  const hasStyle = photoEditUtils.hasColorWork(edits);
+  const uid = user?.uid ?? null;
 
   const renderControls = () => {
     switch (tab) {
@@ -45,6 +53,20 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             onReset={editor.resetCrop}
           />
         );
+      case 'filters':
+        return image ? (
+          <>
+            <PhotoFilterTools
+              image={image}
+              filter={edits.filter}
+              onSelect={editor.selectFilter}
+              onStrengthChange={editor.changeFilterStrength}
+              onStrengthReset={editor.resetFilterStrength}
+              onCommit={editor.commit}
+            />
+            <PhotoStyleTools uid={uid} image={image} style={style} canSave={hasStyle} onApply={editor.applyStyle} />
+          </>
+        ) : null;
       case 'curves':
         return (
           <PhotoCurveTools

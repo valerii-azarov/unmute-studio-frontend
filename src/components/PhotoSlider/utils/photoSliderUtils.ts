@@ -8,7 +8,9 @@ const getTrackStyle = (value: number, min: number, max: number): CSSProperties =
   return { '--fill-start': `${Math.min(zero, current)}%`, '--fill-end': `${100 - Math.max(zero, current)}%` };
 };
 
-const formatValue = (value: number, unit: string) => `${value > 0 ? '+' : ''}${value}${unit}`;
+const formatValue = (value: number, unit: string, isSigned: boolean) => {
+  return `${isSigned && value > 0 ? '+' : ''}${value}${unit}`;
+};
 
 const photoSliderUtils = {
   getTrackStyle,

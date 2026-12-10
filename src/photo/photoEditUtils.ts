@@ -11,7 +11,7 @@ import {
   HSL_KEYS,
   LEVELS,
 } from './photoPresets';
-import type { Adjustments, HslAdjustments, PhotoEdits } from './photoTypes';
+import type { Adjustments, HslAdjustments, PhotoEdits, PhotoStyle } from './photoTypes';
 
 const AUTO_SAMPLE_SIDE = 160;
 const AUTO_LOW_PERCENTILE = 0.01;
@@ -42,6 +42,7 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
       shadows: { ...DEFAULT_TONING.shadows, ...edits.toning?.shadows },
       balance: edits.toning?.balance ?? DEFAULT_TONING.balance,
     },
+    filter: edits.filter ?? null,
   };
 };
 
@@ -63,16 +64,20 @@ const hasColorWork = (edits: PhotoEdits) => {
     LEVELS.some(({ key }) => levels[key] !== 0) ||
     hasHsl(edits.hsl) ||
     toning.highlights.saturation !== 0 ||
-    toning.shadows.saturation !== 0
+    toning.shadows.saturation !== 0 ||
+    Boolean(edits.filter?.strength)
   );
 };
 
 const isDefault = (edits: PhotoEdits) => !hasGeometry(edits) && !hasColorWork(edits);
 
-const withoutColor = (edits: PhotoEdits): PhotoEdits => {
-  const { adjustments, curves, levels, hsl, toning } = DEFAULT_EDITS;
-  return { ...edits, adjustments, curves, levels, hsl, toning };
+const getStyle = ({ adjustments, curves, levels, hsl, toning, filter }: PhotoEdits): PhotoStyle => {
+  return { adjustments, curves, levels, hsl, toning, filter };
 };
+
+const withStyle = (edits: PhotoEdits, style: PhotoStyle): PhotoEdits => ({ ...edits, ...getStyle(normalize(style)) });
+
+const withoutColor = (edits: PhotoEdits): PhotoEdits => withStyle(edits, getStyle(DEFAULT_EDITS));
 
 const readLevels = (source: HTMLImageElement) => {
   const factor = Math.min(1, AUTO_SAMPLE_SIDE / Math.max(source.naturalWidth, source.naturalHeight));
@@ -114,6 +119,9 @@ const getAutoAdjustments = (source: HTMLImageElement, adjustments: Adjustments):
 const photoEditUtils = {
   normalize,
   isDefault,
+  hasColorWork,
+  getStyle,
+  withStyle,
   withoutColor,
   getAutoAdjustments,
 };
