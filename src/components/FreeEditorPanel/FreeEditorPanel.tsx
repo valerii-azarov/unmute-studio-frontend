@@ -48,18 +48,15 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
           </>
         );
       case 'elements':
-        return (
-          <>
-            <AddElements group="elements" />
-            <ComingSoon items={['charts']} />
-          </>
-        );
+        return <AddElements group="elements" />;
       case 'text':
         return <AddElements group="text" />;
       case 'photos':
         return <AddElements group="photos" />;
       case 'layers':
         return <LayersPanel />;
+      default:
+        return <ComingSoon tab={tab} />;
     }
   };
 

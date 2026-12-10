@@ -1,26 +1,27 @@
+import type { SoonTab } from '../../content/types';
 import { ui } from '../../content/ui';
 import styles from './ComingSoon.module.scss';
 
-type SoonItem = keyof typeof ui.editorTabs.soonItems;
-
 type ComingSoonProps = {
-  items: SoonItem[];
+  tab: SoonTab;
 };
 
-const ComingSoon = ({ items }: ComingSoonProps) => {
+const ComingSoon = ({ tab }: ComingSoonProps) => {
   const texts = ui.editorTabs;
+  const { intro, items } = texts.soonTabs[tab];
 
   return (
     <section className={styles.soon} aria-label={texts.soonTitle}>
+      <div className={styles.lead}>
+        <span className={styles.status}>{texts.soon}</span>
+        <p className={styles.intro}>{intro}</p>
+      </div>
       <h3 className={styles.title}>{texts.soonTitle}</h3>
       <ul className={styles.list}>
         {items.map((item) => (
-          <li key={item} className={styles.item}>
-            <div className={styles.head}>
-              <span className={styles.name}>{texts.soonItems[item].title}</span>
-              <span className={styles.badge}>{texts.soon}</span>
-            </div>
-            <p className={styles.text}>{texts.soonItems[item].text}</p>
+          <li key={item.title} className={styles.item}>
+            <span className={styles.name}>{item.title}</span>
+            <p className={styles.text}>{item.text}</p>
           </li>
         ))}
       </ul>
@@ -28,4 +29,4 @@ const ComingSoon = ({ items }: ComingSoonProps) => {
   );
 };
 
-export { ComingSoon, type SoonItem };
+export { ComingSoon };

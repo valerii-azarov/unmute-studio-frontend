@@ -8,9 +8,47 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   text: ['M5 6V4h14v2', 'M12 4v16', 'M9 20h6'],
   photos: ['M4 5h16v14H4z', 'm4 16 5-5 4 4 2-2 5 5', 'M15.5 8.5h.01'],
   layers: ['m12 3 9 5-9 5-9-5z', 'm3 13 9 5 9-5', 'm3 17.5 9 5 9-5'],
+  brand: ['M12 3.5 14.6 8.8l5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+  styles: [
+    'M12 3a9 9 0 1 0 0 18c1.3 0 1.7-1 1.1-2-.7-1.2.2-2.6 1.6-2.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z',
+    'M7.5 11.5h.01',
+    'M10 7.5h.01',
+    'M15 7.5h.01',
+  ],
+  background: ['M4 4h16v16H4z', 'M4 12l8-8', 'M4 20 20 4', 'm12 20 8-8'],
+  stickers: ['M4 4h16v9l-7 7H4z', 'M13 20v-7h7'],
+  draw: ['M4 20l4.5-1L19 8.5 15.5 5 5 15.5z', 'm13.5 7 3.5 3.5'],
+  charts: ['M5 20v-8', 'M12 20V4', 'M19 20v-5', 'M3 20h18'],
+  video: ['M3 6h12v12H3z', 'm15 10 6-3v10l-6-3'],
+  audio: ['M9 18V5l11-2v13', 'M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 'M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'],
+  motion: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', 'm10 8.5 5.5 3.5-5.5 3.5z'],
+  resize: ['M4 9V4h5', 'M20 15v5h-5', 'm4 4 7 7', 'm20 20-7-7'],
+  check: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', 'm8 12 3 3 5-6'],
+  projects: ['M3 6.5h6.5l2 2.5H21v10.5H3z'],
+  planner: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5'],
+  comments: ['M4 5h16v11H9l-5 4z'],
 };
 
-const TABS: EditorTab[] = ['design', 'elements', 'text', 'photos', 'layers'];
+const READY_TABS: EditorTab[] = ['design', 'elements', 'text', 'photos', 'layers'];
+
+const SOON_TABS: EditorTab[] = [
+  'brand',
+  'styles',
+  'background',
+  'stickers',
+  'draw',
+  'charts',
+  'video',
+  'audio',
+  'motion',
+  'resize',
+  'check',
+  'projects',
+  'planner',
+  'comments',
+];
+
+const TABS = [...READY_TABS, ...SOON_TABS];
 
 type EditorTabsProps = {
   activeTab: EditorTab | null;
@@ -28,6 +66,7 @@ const EditorTabs = ({ activeTab, onSelect }: EditorTabsProps) => {
           type="button"
           className={styles.tab}
           aria-pressed={activeTab === tab}
+          data-soon={SOON_TABS.includes(tab)}
           onClick={() => onSelect(tab)}
         >
           <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">

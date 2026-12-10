@@ -66,6 +66,8 @@ $panel-width: 340px;
 
 .rail {
   grid-area: rail;
+  min-width: 0;
+  min-height: 0;
   border-top: 1px solid $line;
   background: $ink;
 

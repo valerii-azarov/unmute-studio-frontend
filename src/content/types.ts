@@ -4,7 +4,23 @@ type Format = 'post' | 'square' | 'story';
 
 type Theme = 'dark' | 'light';
 
-type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'layers';
+type SoonTab =
+  | 'brand'
+  | 'styles'
+  | 'background'
+  | 'stickers'
+  | 'draw'
+  | 'charts'
+  | 'video'
+  | 'audio'
+  | 'motion'
+  | 'resize'
+  | 'check'
+  | 'projects'
+  | 'planner'
+  | 'comments';
+
+type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'layers' | SoonTab;
 
 type Values = Record<string, string>;
 
@@ -47,6 +63,7 @@ type TemplateViewProps = {
 
 export type {
   EditorTab,
+  SoonTab,
   FieldData,
   Format,
   FormatData,
