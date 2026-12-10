@@ -14,9 +14,10 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
   const [history, dispatch] = useReducer(withHistory, undefined, () => createHistory(createInitialDocument()));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [framingId, setFramingId] = useState<string | null>(null);
   const { present: document, loadId, past, future } = history;
   const documentRef = useLatestRef(document);
-  const actions = useDesignActions({ dispatch, documentRef, setSelectedIds, setEditingId });
+  const actions = useDesignActions({ dispatch, documentRef, setSelectedIds, setEditingId, setFramingId });
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
 
@@ -25,6 +26,7 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
     const selected = selection.length === 1 ? selection[0] : null;
     const isEditable = selected?.type === 'text' || selected?.type === 'image';
     const isEditing = isEditable && editingId === selected.id;
+    const isFraming = selected?.type === 'image' && Boolean(selected.src) && framingId === selected.id;
     const ids = selection.map((element) => element.id);
 
     return {
@@ -36,11 +38,12 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
       selectedId: selected ? selected.id : null,
       selectionKey: ids.length ? ids.join(' ') : null,
       editingId: isEditing ? editingId : null,
+      framingId: isFraming ? framingId : null,
       loadId,
       canUndo,
       canRedo,
     };
-  }, [actions, document, selectedIds, editingId, loadId, canUndo, canRedo]);
+  }, [actions, document, selectedIds, editingId, framingId, loadId, canUndo, canRedo]);
 
   return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;
 };

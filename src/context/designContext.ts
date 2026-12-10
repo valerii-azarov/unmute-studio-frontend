@@ -6,6 +6,10 @@ type UpdateOptions = {
   coalesceKey?: string;
 };
 
+type ReplaceOptions = UpdateOptions & {
+  selectedIds?: string[];
+};
+
 type AddOptions = {
   index?: number;
 };
@@ -18,11 +22,13 @@ type DesignContextValue = {
   selected: DesignElement | null;
   selectionKey: string | null;
   editingId: string | null;
+  framingId: string | null;
   select: (id: string | null) => void;
   selectOnly: (id: string) => void;
   selectIds: (ids: string[]) => void;
   toggleSelect: (id: string) => void;
   setEditingId: (id: string | null) => void;
+  setFramingId: (id: string | null) => void;
   load: (document: DesignDocument) => void;
   addElement: (element: DesignElement, options?: AddOptions) => void;
   addElements: (elements: DesignElement[]) => void;
@@ -31,6 +37,7 @@ type DesignContextValue = {
   moveElement: (id: string, toIndex: number) => void;
   updateElement: (id: string, patch: ElementPatch, options?: UpdateOptions) => void;
   updateElements: (updates: ElementUpdate[], options?: UpdateOptions) => void;
+  replaceElements: (elements: DesignElement[], options?: ReplaceOptions) => void;
   groupElements: (ids: string[]) => void;
   ungroupElements: (ids: string[]) => void;
   setTheme: (theme: Theme) => void;
@@ -44,4 +51,4 @@ type DesignContextValue = {
 
 const DesignContext = createContext<DesignContextValue | null>(null);
 
-export { DesignContext, type DesignContextValue, type UpdateOptions };
+export { DesignContext, type DesignContextValue, type ReplaceOptions, type UpdateOptions };

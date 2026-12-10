@@ -10,7 +10,7 @@ type DesignAction =
   | { type: 'moveElement'; id: string; toIndex: number }
   | { type: 'updateElement'; id: string; patch: ElementPatch; coalesceKey?: string }
   | { type: 'updateElements'; updates: ElementUpdate[]; coalesceKey?: string }
-  | { type: 'replaceElements'; elements: DesignElement[] }
+  | { type: 'replaceElements'; elements: DesignElement[]; coalesceKey?: string }
   | { type: 'setTheme'; theme: Theme };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {

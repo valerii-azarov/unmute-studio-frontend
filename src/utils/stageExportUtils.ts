@@ -30,7 +30,7 @@ const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: (e
       .getLayers()
       .filter((layer) => !layer.hasName('ui'))
       .forEach((layer) => exportStage.add(layer.clone()));
-    exportStage.find('.missingPhoto').forEach((node) => node.destroy());
+    exportStage.find('.missingPhoto, .frameHint').forEach((node) => node.destroy());
     return run(exportStage);
   } finally {
     exportStage.destroy();

@@ -4,7 +4,7 @@ import type { ImageElement } from '../design/types';
 import { photoDecorUtils } from '../photo/photoDecorUtils';
 import { photoEditUtils } from '../photo/photoEditUtils';
 import { photoFormUtils } from '../photo/photoFormUtils';
-import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
+import type { PhotoEdits, PhotoFocus, PhotoForm } from '../photo/photoTypes';
 
 const MAX_DECOR_PIXEL_RATIO = 1.5;
 
@@ -13,7 +13,7 @@ type PhotoDecorOptions = {
   edits: PhotoEdits | undefined;
   form: PhotoForm;
   fit: ImageElement['fit'];
-  focusY: number;
+  focus: PhotoFocus;
   cornerRadius: number;
   width: number;
   height: number;
@@ -21,7 +21,7 @@ type PhotoDecorOptions = {
 };
 
 const usePhotoDecor = (options: PhotoDecorOptions) => {
-  const { image, edits, form, fit, focusY, cornerRadius, width, height, renderSide } = options;
+  const { image, edits, form, fit, focus, cornerRadius, width, height, renderSide } = options;
 
   return useMemo(() => {
     const normalized = photoEditUtils.normalize(edits);
@@ -35,9 +35,9 @@ const usePhotoDecor = (options: PhotoDecorOptions) => {
     if (!context) return null;
 
     context.scale(pixelRatio, pixelRatio);
-    photoFormUtils.draw(context, { image, width, height, fit, focusY, cornerRadius, form });
+    photoFormUtils.draw(context, { image, width, height, fit, focus, cornerRadius, form });
     return photoDecorUtils.draw({ shape, size: { width, height }, decor: normalized.decor, unit: 1, pixelRatio });
-  }, [image, edits, form, fit, focusY, cornerRadius, width, height, renderSide]);
+  }, [image, edits, form, fit, focus, cornerRadius, width, height, renderSide]);
 };
 
 export { usePhotoDecor };

@@ -14,7 +14,8 @@ const getLayerName = (element: DesignElement) => {
       return `${ui.freeMode.elementTitles.text} · ${preview}`;
     }
     case 'image':
-      return names.image;
+      if (element.collage) return `${names.collageCell} ${element.collage.index + 1}`;
+      return element.isFrame ? names.frame : names.image;
     case 'shape':
       return names[element.shape];
     case 'brand':

@@ -2,6 +2,7 @@ import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import { Group } from 'react-konva';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
+import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { useLiveTextSize } from '../../hooks/useLiveTextSize';
 import { BrandNode } from '../BrandNode/BrandNode';
 import { ImageNode } from '../ImageNode/ImageNode';
@@ -15,11 +16,15 @@ type ElementNodeProps = {
   element: DesignElement;
   palette: Palette;
   isEditing: boolean;
+  isFraming: boolean;
   onChange: (id: string, patch: ElementPatch) => void;
+  onFocusChange: (id: string, patch: FocusPatch) => void;
+  onFocusEnd: () => void;
   onStartEditing: (id: string) => void;
 };
 
-const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: ElementNodeProps) => {
+const ElementNode = (props: ElementNodeProps) => {
+  const { element, palette, isEditing, isFraming, onChange, onFocusChange, onFocusEnd, onStartEditing } = props;
   const { layout, width, height, committedHeight, startResize, updateResize, finishResize } = useLiveTextSize(element);
 
   const handleDragEnd = (event: KonvaEventObject<DragEvent>) => {
@@ -47,8 +52,10 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
     });
   };
 
+  const handleFocusChange = (patch: FocusPatch) => onFocusChange(element.id, patch);
+
   const handleDoubleTap = () => {
-    if (elementNodeUtils.canStartEditing(element)) onStartEditing(element.id);
+    if (!element.locked) onStartEditing(element.id);
   };
 
   const renderContent = () => {
@@ -66,10 +73,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
       case 'image':
         return (
           <ImageNode
-            src={element.src}
-            focusY={element.focusY}
-            fit={element.fit}
-            cornerRadius={element.cornerRadius}
+            element={element}
             edits={element.edits}
             form={element.form}
             renderSide={elementNodeUtils.getPhotoRenderSide(element)}
@@ -77,6 +81,9 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
             height={height}
             placeholder={palette.line}
             textColor={palette['fg-2']}
+            isFraming={isFraming}
+            onFocusChange={handleFocusChange}
+            onFocusEnd={onFocusEnd}
           />
         );
       case 'shape':
@@ -132,7 +139,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
       opacity={element.opacity}
       visible={!isEditing && !element.hidden}
       listening={!element.locked && !element.hidden}
-      draggable={!element.locked && !isEditing}
+      draggable={!element.locked && !isEditing && !isFraming}
       onDblClick={handleDoubleTap}
       onDblTap={handleDoubleTap}
       onDragEnd={handleDragEnd}

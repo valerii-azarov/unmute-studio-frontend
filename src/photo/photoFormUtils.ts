@@ -1,7 +1,7 @@
 import { imageNodeUtils, type PhotoSource } from '../canvas/ImageNode/utils/imageNodeUtils';
 import { brandDrawUtils } from '../utils/brandDrawUtils';
 import { EFFECT_COLORS } from './photoPresets';
-import type { MaskId, PhotoForm, WatermarkCorner } from './photoTypes';
+import type { MaskId, PhotoFocus, PhotoForm, WatermarkCorner } from './photoTypes';
 
 type Rect = {
   x: number;
@@ -15,7 +15,7 @@ type FormDrawOptions = {
   width: number;
   height: number;
   fit: 'cover' | 'contain';
-  focusY: number;
+  focus: PhotoFocus;
   cornerRadius: number;
   form: PhotoForm;
   unit?: number;
@@ -141,13 +141,13 @@ const getPhotoRect = (width: number, height: number, form: PhotoForm): Rect => {
 };
 
 const drawImage = (context: CanvasRenderingContext2D, options: FormDrawOptions, frame: Rect) => {
-  const { image, fit, focusY } = options;
+  const { image, fit, focus } = options;
   if (fit === 'contain') {
     const rect = imageNodeUtils.getContainRect(image, frame.width, frame.height);
     context.drawImage(image, frame.x + rect.x, frame.y + rect.y, rect.width, rect.height);
     return { ...rect, x: frame.x + rect.x, y: frame.y + rect.y };
   }
-  const crop = imageNodeUtils.getCoverCrop(image, frame.width, frame.height, focusY);
+  const crop = imageNodeUtils.getCoverCrop(image, frame.width, frame.height, focus);
   context.drawImage(image, crop.x, crop.y, crop.width, crop.height, frame.x, frame.y, frame.width, frame.height);
   return frame;
 };

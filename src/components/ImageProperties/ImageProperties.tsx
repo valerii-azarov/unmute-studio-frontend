@@ -2,10 +2,12 @@ import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
 import { useDesign } from '../../hooks/useDesign';
 import type { ElementPatch, ImageElement } from '../../design/types';
+import { photoDropUtils } from '../../design/photoDropUtils';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import { PhotoFormFields } from '../PhotoFormFields/PhotoFormFields';
+import { PhotoFramingFields } from '../PhotoFramingFields/PhotoFramingFields';
 import { PhotoSaveActions } from '../PhotoSaveActions/PhotoSaveActions';
 import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
@@ -23,15 +25,31 @@ type ImagePropertiesProps = {
 };
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
-  const { setEditingId } = useDesign();
+  const { setEditingId, select } = useDesign();
+  const frames = ui.freeMode.frames;
+  const isEmpty = !element.src;
   const isPhotoMissing = photoRefUtils.isPhotoRef(element.src);
+  const hasPhoto = !isEmpty && !isPhotoMissing;
+  const canRemovePhoto = !isEmpty && Boolean(element.isFrame || element.collage);
+  const needsUpload = isEmpty || isPhotoMissing;
+  const uploadLabel = isEmpty ? frames.addPhoto : ui.freeMode.missingPhoto.upload;
 
-  const handleImage = (image: LoadedImage) => onChange({ src: image.url });
+  const handleImage = (image: LoadedImage) => {
+    onChange(isEmpty ? photoDropUtils.fromUpload(image.url) : { src: image.url, focusX: undefined, zoom: undefined });
+  };
+
+  const handleRemovePhoto = () => onChange(photoDropUtils.EMPTY_PHOTO);
 
   return (
     <>
+      {isEmpty && <p className={styles.missing}>{frames.emptyFrame}</p>}
       {isPhotoMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
-      {!isPhotoMissing && (
+      {element.collage && (
+        <button type="button" className={styles.replace} onClick={() => select(element.id)}>
+          {frames.selectCollage}
+        </button>
+      )}
+      {hasPhoto && (
         <button type="button" className={styles.edit} onClick={() => setEditingId(element.id)}>
           <svg className={styles.editIcon} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
@@ -41,16 +59,24 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
           {ui.photoEditor.open}
         </button>
       )}
-      {!isPhotoMissing && <PhotoStyleActions element={element} />}
-      <FileButton className={isPhotoMissing ? styles.upload : styles.replace} onImage={handleImage}>
-        {isPhotoMissing ? ui.freeMode.missingPhoto.upload : ui.freeMode.props.replacePhoto}
+      {hasPhoto && <PhotoStyleActions element={element} />}
+      <FileButton className={needsUpload ? styles.upload : styles.replace} onImage={handleImage}>
+        {needsUpload ? uploadLabel : ui.freeMode.props.replacePhoto}
       </FileButton>
-      <Segmented
-        label={ui.freeMode.props.fit}
-        value={element.fit}
-        options={FIT_OPTIONS}
-        onChange={(fit) => onChange({ fit })}
-      />
+      {canRemovePhoto && (
+        <button type="button" className={styles.replace} onClick={handleRemovePhoto}>
+          {frames.removePhoto}
+        </button>
+      )}
+      {hasPhoto && (
+        <Segmented
+          label={ui.freeMode.props.fit}
+          value={element.fit}
+          options={FIT_OPTIONS}
+          onChange={(fit) => onChange({ fit })}
+        />
+      )}
+      {hasPhoto && element.fit === 'cover' && <PhotoFramingFields element={element} onChange={onChange} />}
       <PhotoFormFields form={element.form} onChange={onChange} />
       <ElementRangeField
         elementId={element.id}
@@ -60,7 +86,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         unit="px"
         onChange={onChange}
       />
-      {!isPhotoMissing && <PhotoSaveActions element={element} />}
+      {hasPhoto && <PhotoSaveActions element={element} />}
     </>
   );
 };

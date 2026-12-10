@@ -111,6 +111,7 @@ const createPhoto = (photo: Photo, { frame, contentWidth }: CoverLayout, top: nu
     focusY: photo.positionY,
     fit: 'cover',
     cornerRadius: 0,
+    isFrame: true,
     x: frame.side,
     y: top,
     width: contentWidth,

@@ -1,3 +1,4 @@
+import { imageNodeUtils } from '../canvas/ImageNode/utils/imageNodeUtils';
 import { ui } from '../content/ui';
 import type { ImageElement } from '../design/types';
 import { exportUtils } from '../utils/exportUtils';
@@ -10,7 +11,6 @@ import { photoRenderer } from './photoRenderer';
 type PhotoFileType = 'jpeg' | 'png';
 
 const JPEG_QUALITY = 0.92;
-const CENTER_FOCUS = 50;
 const EXTENSIONS: Record<PhotoFileType, string> = { jpeg: 'jpg', png: 'png' };
 
 const renderEdits = (image: HTMLImageElement, element: ImageElement) => {
@@ -39,7 +39,12 @@ const applyForm = (photo: HTMLCanvasElement, element: ImageElement) => {
   const context = canvas.getContext('2d');
   if (!context) return photo;
 
-  photoFormUtils.draw(context, { ...options, focusY: CENTER_FOCUS, cornerRadius: element.cornerRadius * unit, unit });
+  photoFormUtils.draw(context, {
+    ...options,
+    focus: imageNodeUtils.DEFAULT_FOCUS,
+    cornerRadius: element.cornerRadius * unit,
+    unit,
+  });
   return canvas;
 };
 

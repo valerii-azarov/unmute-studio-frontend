@@ -3,6 +3,7 @@ import { elementFactory, type AddableBrand, type ShapePreset } from '../../desig
 import { textStyles } from '../../design/textStyles';
 import { useDesign } from '../../hooks/useDesign';
 import type { LoadedImage } from '../../utils/imageFileUtils';
+import { AddFrames } from '../AddFrames/AddFrames';
 import { FileButton } from '../FileButton/FileButton';
 import styles from './AddElements.module.scss';
 
@@ -98,11 +99,14 @@ const AddElements = ({ group }: AddElementsProps) => {
 
   if (group === 'photos') {
     return (
-      <div className={styles.block}>
-        <FileButton className={styles.upload} onImage={handleImage}>
-          {labels.photoUpload}
-        </FileButton>
-        <p className={styles.hint}>{labels.photoHint}</p>
+      <div className={styles.group}>
+        <div className={styles.block}>
+          <FileButton className={styles.upload} onImage={handleImage}>
+            {labels.photoUpload}
+          </FileButton>
+          <p className={styles.hint}>{labels.photoHint}</p>
+        </div>
+        <AddFrames />
       </div>
     );
   }

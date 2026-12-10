@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { FORMATS } from '../../content/formats';
 import { ui } from '../../content/ui';
+import { collageUtils } from '../../design/collageUtils';
 import { selectionUtils, type AlignMode, type DistributeAxis } from '../../design/selectionUtils';
 import type { DesignElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { useTextStyleClipboard } from '../../hooks/useTextStyleClipboard';
 import { AlignButtons } from '../AlignButtons/AlignButtons';
+import { CollageProperties } from '../CollageProperties/CollageProperties';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './SelectionProperties.module.scss';
 
@@ -32,6 +34,8 @@ const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) =>
   const movable = selection.filter((element) => !element.locked);
   const isGroup = selectionUtils.isWholeGroup(ids, document.elements);
   const hasGroup = selection.some((element) => element.groupId);
+  const isCollage = isGroup && selection.every(collageUtils.isCollageImage);
+  const collageCells = isCollage ? collageUtils.getCells(document.elements, selection[0].groupId) : [];
   const canPasteStyle = textStyle.hasCopiedStyle && movable.some((element) => element.type === 'text');
   const canDistribute = movable.length >= selectionUtils.MIN_DISTRIBUTED;
   const { width, height } = FORMATS[document.format];
@@ -62,7 +66,8 @@ const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) =>
         </button>
       </div>
 
-      {isGroup && <p className={styles.note}>{texts.groupHint}</p>}
+      {isCollage && <CollageProperties cells={collageCells} />}
+      {isGroup && !isCollage && <p className={styles.note}>{texts.groupHint}</p>}
 
       {!isGroup && (
         <Segmented label={arrange.relativeTo} value={alignTarget} options={targetOptions} onChange={setAlignTarget} />

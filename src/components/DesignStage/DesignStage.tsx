@@ -1,4 +1,5 @@
 import type Konva from 'konva';
+import type { KonvaEventObject } from 'konva/lib/Node';
 import type { Box } from 'konva/lib/shapes/Transformer';
 import type { ElementPatch } from '../../design/types';
 import { useRef, type RefObject } from 'react';
@@ -10,6 +11,9 @@ import { FORMATS } from '../../content/formats';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
+import type { FocusPatch } from '../../hooks/useFramingDrag';
+import { usePhotoDrop } from '../../hooks/usePhotoDrop';
+import { useStageFileDrop } from '../../hooks/useStageFileDrop';
 import { useStageGuides } from '../../hooks/useStageGuides';
 import { useStageSelection } from '../../hooks/useStageSelection';
 import { useTransformerAttach } from '../../hooks/useTransformerAttach';
@@ -27,6 +31,15 @@ const MARQUEE_STYLE = {
   stroke: designTokens.PALETTES.dark.lime,
   strokeScaleEnabled: false,
   strokeWidth: 1,
+  visible: false,
+  listening: false,
+};
+
+const DROP_HIGHLIGHT_STYLE = {
+  stroke: designTokens.PALETTES.dark.lime,
+  strokeWidth: 3,
+  strokeScaleEnabled: false,
+  dash: [10, 6],
   visible: false,
   listening: false,
 };
@@ -57,7 +70,7 @@ type DesignStageProps = {
 
 const DesignStage = ({ stageRef }: DesignStageProps) => {
   const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
-  const { selectOnly } = useDesign();
+  const { selectOnly, framingId, endCoalesce } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const gestureRef = useRef(0);
@@ -71,7 +84,8 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
   const singleAnchors = selected ? elementNodeUtils.getAnchors(selected) : [];
   const anchors = isLocked ? [] : isMultiple ? MULTI_ANCHORS : singleAnchors;
   const keepRatio = selected ? elementNodeUtils.keepsRatio(selected) : true;
-  const attachedIds = editingId ? [] : selection.filter((element) => !element.hidden).map((element) => element.id);
+  const attachedIds =
+    editingId || framingId ? [] : selection.filter((element) => !element.hidden).map((element) => element.id);
   const stageSelection = useStageSelection({ stageRef, scale });
   const guides = useStageGuides({
     stageRef,
@@ -83,6 +97,9 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
     rotation: selected?.rotation ?? 0,
     selectedIds,
   });
+
+  const photoDrop = usePhotoDrop({ stageRef, scale });
+  const fileDrop = useStageFileDrop({ stageRef, photoDrop });
 
   useTransformerAttach({ transformerRef, stageRef, nodeIds: attachedIds, document, scale });
 
@@ -97,11 +114,18 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
       startGesture();
     }
     guides.handleDragStart(event);
+    photoDrop.handleDragStart(event);
   };
 
-  const handleDragEnd = () => {
+  const handleDragMove: typeof guides.handleDragMove = (event) => {
+    guides.handleDragMove(event);
+    photoDrop.handleDragMove();
+  };
+
+  const handleDragEnd = (event: KonvaEventObject<DragEvent>) => {
     isDraggingRef.current = false;
     guides.clearGuides();
+    photoDrop.handleDragEnd(event, `gesture:${gestureRef.current}`);
   };
 
   const handleTransformStart = () => {
@@ -113,10 +137,15 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
     updateElement(id, patch, { coalesceKey: `gesture:${gestureRef.current}` });
   };
 
+  const handleFocusChange = (id: string, patch: FocusPatch) => {
+    updateElement(id, patch, { coalesceKey: `framing:${id}` });
+  };
+
   const handleStartEditing = (id: string) => {
     const element = document.elements.find((candidate) => candidate.id === id);
     const isGroupSelected = Boolean(element?.groupId) && selection.length > 1 && selectedIds.includes(id);
     if (isGroupSelected) return selectOnly(id);
+    if (!element || !elementNodeUtils.canStartEditing(element)) return;
 
     selectOnly(id);
     setEditingId(id);
@@ -130,7 +159,14 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
   return (
     <div className={styles.stage}>
       <div ref={boxRef} className={styles.box}>
-        <div className={styles.frame} style={{ width: width * scale, height: height * scale }} data-vt-stage>
+        <div
+          className={styles.frame}
+          style={{ width: width * scale, height: height * scale }}
+          data-vt-stage
+          onDragOver={fileDrop.handleDragOver}
+          onDragLeave={fileDrop.handleDragLeave}
+          onDrop={fileDrop.handleDrop}
+        >
           {scale > 0 && (
             <Stage
               ref={stageRef}
@@ -145,7 +181,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               onClick={stageSelection.handleClick}
               onTap={stageSelection.handleClick}
               onDragStart={handleDragStart}
-              onDragMove={guides.handleDragMove}
+              onDragMove={handleDragMove}
               onDragEnd={handleDragEnd}
             >
               <Layer>
@@ -157,7 +193,10 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
                       element={element}
                       palette={palette}
                       isEditing={element.id === editing?.id}
+                      isFraming={element.id === framingId}
                       onChange={handleElementChange}
+                      onFocusChange={handleFocusChange}
+                      onFocusEnd={endCoalesce}
                       onStartEditing={handleStartEditing}
                     />
                   );
@@ -166,6 +205,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               <Layer name="ui">
                 <Group ref={guides.guidesRef} listening={false} />
                 <Rect ref={stageSelection.marqueeRef} {...MARQUEE_STYLE} />
+                <Rect ref={photoDrop.highlightRef} {...DROP_HIGHLIGHT_STYLE} />
                 <Transformer
                   {...TRANSFORMER_STYLE}
                   ref={transformerRef}

@@ -1,23 +1,47 @@
-import type { PhotoSize } from '../../../photo/photoTypes';
+import type { ImageElement } from '../../../design/types';
+import type { PhotoFocus, PhotoSize } from '../../../photo/photoTypes';
+
+const CENTER = 50;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+const DEFAULT_FOCUS: PhotoFocus = { x: CENTER, y: CENTER, zoom: MIN_ZOOM };
 
 type PhotoSource = HTMLImageElement | HTMLCanvasElement;
+
+type FocusSource = Pick<ImageElement, 'focusY' | 'focusX' | 'zoom'>;
 
 const getSourceSize = (source: PhotoSource): PhotoSize => {
   if (source instanceof HTMLImageElement) return { width: source.naturalWidth || 1, height: source.naturalHeight || 1 };
   return { width: source.width || 1, height: source.height || 1 };
 };
 
-const getCoverCrop = (source: PhotoSource, width: number, height: number, focusY: number) => {
+const getFocus = ({ focusX, focusY, zoom }: FocusSource): PhotoFocus => ({
+  x: focusX ?? CENTER,
+  y: focusY,
+  zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom ?? MIN_ZOOM)),
+});
+
+const getCoverCrop = (source: PhotoSource, width: number, height: number, focus: PhotoFocus) => {
   const { width: naturalWidth, height: naturalHeight } = getSourceSize(source);
   const boxRatio = width / height;
+  const isWider = naturalWidth / naturalHeight > boxRatio;
+  const coverWidth = isWider ? naturalHeight * boxRatio : naturalWidth;
+  const coverHeight = isWider ? naturalHeight : naturalWidth / boxRatio;
+  const cropWidth = coverWidth / focus.zoom;
+  const cropHeight = coverHeight / focus.zoom;
+  return {
+    x: ((naturalWidth - cropWidth) * focus.x) / 100,
+    y: ((naturalHeight - cropHeight) * focus.y) / 100,
+    width: cropWidth,
+    height: cropHeight,
+  };
+};
 
-  if (naturalWidth / naturalHeight > boxRatio) {
-    const cropWidth = naturalHeight * boxRatio;
-    return { x: (naturalWidth - cropWidth) / 2, y: 0, width: cropWidth, height: naturalHeight };
-  }
-
-  const cropHeight = naturalWidth / boxRatio;
-  return { x: 0, y: ((naturalHeight - cropHeight) * focusY) / 100, width: naturalWidth, height: cropHeight };
+const getFullRect = (source: PhotoSource, width: number, height: number, focus: PhotoFocus) => {
+  const { width: naturalWidth, height: naturalHeight } = getSourceSize(source);
+  const crop = getCoverCrop(source, width, height, focus);
+  const scale = width / crop.width;
+  return { x: -crop.x * scale, y: -crop.y * scale, width: naturalWidth * scale, height: naturalHeight * scale };
 };
 
 const getContainRect = (source: PhotoSource, width: number, height: number) => {
@@ -29,8 +53,13 @@ const getContainRect = (source: PhotoSource, width: number, height: number) => {
 };
 
 const imageNodeUtils = {
+  DEFAULT_FOCUS,
+  MIN_ZOOM,
+  MAX_ZOOM,
   getSourceSize,
+  getFocus,
   getCoverCrop,
+  getFullRect,
   getContainRect,
 };
 

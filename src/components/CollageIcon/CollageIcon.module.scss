@@ -1,0 +1,11 @@
+@use '../../styles/tokens' as *;
+
+.icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.cell {
+  fill: $grey-2;
+}

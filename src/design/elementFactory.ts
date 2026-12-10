@@ -2,12 +2,16 @@ import { FORMATS } from '../content/formats';
 import { ui } from '../content/ui';
 import { brandDrawUtils } from '../utils/brandDrawUtils';
 import type { LoadedImage } from '../utils/imageFileUtils';
+import { photoFormUtils } from '../photo/photoFormUtils';
+import type { MaskId } from '../photo/photoTypes';
 import { tableLayoutUtils } from '../utils/tableLayoutUtils';
+import { collageUtils } from './collageUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import { textStyles, type TextPreset } from './textStyles';
 import type {
   BrandElement,
+  CollageLayout,
   BrandKind,
   DesignDocument,
   DesignElement,
@@ -145,6 +149,54 @@ const createImage = (image: LoadedImage, document: DesignDocument): CreatedEleme
   return { element };
 };
 
+const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius: number }> = {
+  none: { width: 600, height: 750, cornerRadius: 24 },
+  circle: { width: 600, height: 600, cornerRadius: 0 },
+  ellipse: { width: 680, height: 520, cornerRadius: 0 },
+  arch: { width: 520, height: 680, cornerRadius: 0 },
+  drop: { width: 600, height: 600, cornerRadius: 0 },
+  star: { width: 600, height: 600, cornerRadius: 0 },
+  heart: { width: 600, height: 600, cornerRadius: 0 },
+  hexagon: { width: 600, height: 600, cornerRadius: 0 },
+  disc: { width: 600, height: 600, cornerRadius: 0 },
+};
+
+const createFrame = (mask: MaskId, document: DesignDocument): CreatedElement => {
+  const { width, height, cornerRadius } = FRAME_SIZES[mask];
+  const element: ImageElement = {
+    ...place(document, width, height),
+    type: 'image',
+    id: createId(),
+    src: '',
+    focusY: DEFAULT_FOCUS_Y,
+    fit: 'cover',
+    cornerRadius,
+    isFrame: true,
+    form: mask === 'none' ? undefined : { ...photoFormUtils.DEFAULT_FORM, mask },
+  };
+  return { element };
+};
+
+const createCollage = (layout: CollageLayout, document: DesignDocument): ImageElement[] => {
+  const size = collageUtils.COLLAGE_SIZE;
+  const box = place(document, size, size);
+  const groupId = createId();
+  const rects = collageUtils.getCellRects(layout, box, collageUtils.DEFAULT_GAP);
+  return rects.map((rect, index) => ({
+    ...box,
+    ...rect,
+    type: 'image',
+    id: createId(),
+    src: '',
+    focusY: DEFAULT_FOCUS_Y,
+    fit: 'cover',
+    cornerRadius: 0,
+    isFrame: true,
+    groupId,
+    collage: { layout, index, gap: collageUtils.DEFAULT_GAP },
+  }));
+};
+
 type ShapePresetValues = Pick<
   ShapeElement,
   'shape' | 'fill' | 'stroke' | 'strokeWidth' | 'cornerRadius' | 'width' | 'height' | 'rotation'
@@ -254,6 +306,8 @@ const elementFactory = {
   createBrand,
   createQr,
   createTable,
+  createFrame,
+  createCollage,
 };
 
 export { elementFactory, type AddableBrand, type ShapePreset };

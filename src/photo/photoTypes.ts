@@ -119,6 +119,12 @@ type BorderId = 'none' | 'thin' | 'inset' | 'polaroid' | 'lime';
 
 type WatermarkCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
 
+type PhotoFocus = {
+  x: number;
+  y: number;
+  zoom: number;
+};
+
 type PhotoForm = {
   mask: MaskId;
   border: BorderId;
@@ -195,6 +201,7 @@ export type {
   PhotoEdits,
   PhotoEffects,
   PhotoFilter,
+  PhotoFocus,
   PhotoForm,
   PhotoSize,
   PhotoStyle,

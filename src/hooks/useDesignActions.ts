@@ -1,6 +1,6 @@
 import { useMemo, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { Theme } from '../content/types';
-import type { UpdateOptions } from '../context/designContext';
+import type { ReplaceOptions, UpdateOptions } from '../context/designContext';
 import { elementFactory } from '../design/elementFactory';
 import type { HistoryAction } from '../design/history';
 import { selectionUtils } from '../design/selectionUtils';
@@ -13,16 +13,25 @@ type DesignActionsOptions = {
   documentRef: RefObject<DesignDocument>;
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
   setEditingId: Dispatch<SetStateAction<string | null>>;
+  setFramingId: Dispatch<SetStateAction<string | null>>;
 };
 
-const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId }: DesignActionsOptions) => {
+const useDesignActions = (options: DesignActionsOptions) => {
+  const { dispatch, documentRef, setSelectedIds, setEditingId, setFramingId } = options;
+
   return useMemo(() => {
     const getElements = () => documentRef.current.elements;
+
+    const clearModes = () => {
+      setEditingId(null);
+      setFramingId(null);
+    };
 
     const applySelection = (ids: string[]) => {
       dispatch({ type: 'endCoalesce' });
       setSelectedIds(ids);
       setEditingId((current) => (current !== null && ids.length === 1 && ids[0] === current ? current : null));
+      setFramingId((current) => (current !== null && ids.length === 1 && ids[0] === current ? current : null));
     };
 
     const select = (id: string | null) => applySelection(id ? selectionUtils.expandGroups([id], getElements()) : []);
@@ -38,32 +47,32 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
         const next = isSelected ? current.filter((selected) => !group.includes(selected)) : [...current, ...group];
         return [...new Set(next)];
       });
-      setEditingId(null);
+      clearModes();
       dispatch({ type: 'endCoalesce' });
     };
 
     const load = (document: DesignDocument) => {
       setSelectedIds([]);
-      setEditingId(null);
+      clearModes();
       dispatch({ type: 'load', document });
     };
 
     const addElement = (element: DesignElement, options?: { index?: number }) => {
       dispatch({ type: 'addElement', element, index: options?.index });
       setSelectedIds([element.id]);
-      setEditingId(null);
+      clearModes();
     };
 
     const addElements = (elements: DesignElement[]) => {
       dispatch({ type: 'addElements', elements });
       setSelectedIds(elements.map((element) => element.id));
-      setEditingId(null);
+      clearModes();
     };
 
     const removeElements = (ids: string[]) => {
       dispatch({ type: 'removeElements', ids });
       setSelectedIds((current) => current.filter((id) => !ids.includes(id)));
-      setEditingId(null);
+      clearModes();
     };
 
     const duplicateElements = (ids: string[]) => {
@@ -77,7 +86,7 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
       const topIndex = getElements().findLastIndex((element) => ids.includes(element.id));
       dispatch({ type: 'addElements', elements: copies, index: topIndex + 1 });
       setSelectedIds(copies.map((element) => element.id));
-      setEditingId(null);
+      clearModes();
     };
 
     const updateElement = (id: string, patch: ElementPatch, options?: UpdateOptions) => {
@@ -86,6 +95,12 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
 
     const updateElements = (updates: ElementUpdate[], options?: UpdateOptions) => {
       if (updates.length) dispatch({ type: 'updateElements', updates, coalesceKey: options?.coalesceKey });
+    };
+
+    const replaceElements = (elements: DesignElement[], options?: ReplaceOptions) => {
+      const ids = new Set(elements.map((element) => element.id));
+      dispatch({ type: 'replaceElements', elements, coalesceKey: options?.coalesceKey });
+      setSelectedIds((current) => options?.selectedIds ?? current.filter((id) => ids.has(id)));
     };
 
     const groupElements = (ids: string[]) => {
@@ -104,12 +119,12 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
     const moveElement = (id: string, toIndex: number) => dispatch({ type: 'moveElement', id, toIndex });
 
     const undo = () => {
-      setEditingId(null);
+      clearModes();
       dispatch({ type: 'undo' });
     };
 
     const redo = () => {
-      setEditingId(null);
+      clearModes();
       dispatch({ type: 'redo' });
     };
 
@@ -121,6 +136,8 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
       selectIds,
       toggleSelect,
       setEditingId,
+      setFramingId,
+      replaceElements,
       load,
       addElement,
       addElements,
@@ -136,7 +153,7 @@ const useDesignActions = ({ dispatch, documentRef, setSelectedIds, setEditingId 
       redo,
       endCoalesce,
     };
-  }, [dispatch, documentRef, setSelectedIds, setEditingId]);
+  }, [dispatch, documentRef, setSelectedIds, setEditingId, setFramingId]);
 };
 
 export { useDesignActions };

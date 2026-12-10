@@ -81,7 +81,7 @@ const ungroupElements = (elements: DesignElement[], ids: string[]) => {
     if (!element.groupId || !groups.has(element.groupId)) return element;
 
     const { groupId: _groupId, ...rest } = element;
-    return rest;
+    return rest.type === 'image' ? { ...rest, collage: undefined } : rest;
   });
 };
 

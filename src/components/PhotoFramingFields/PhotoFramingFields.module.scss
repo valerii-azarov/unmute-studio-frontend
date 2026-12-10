@@ -1,0 +1,26 @@
+@use '../../styles/tokens' as *;
+
+.framing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toggle,
+.toggleActive,
+.reset {
+  @include tool-button;
+  width: 100%;
+}
+
+.toggleActive {
+  border-color: $lime;
+  color: $lime;
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.45;
+}

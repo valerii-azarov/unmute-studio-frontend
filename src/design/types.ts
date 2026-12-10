@@ -59,10 +59,22 @@ type ImageElement = ElementBase & {
   type: 'image';
   src: string;
   focusY: number;
+  focusX?: number;
+  zoom?: number;
   fit: 'cover' | 'contain';
   cornerRadius: number;
   edits?: PhotoEdits;
   form?: PhotoForm;
+  isFrame?: boolean;
+  collage?: CollageCell;
+};
+
+type CollageLayout = 'columns2' | 'rows2' | 'feature3' | 'columns3' | 'grid4' | 'grid6';
+
+type CollageCell = {
+  layout: CollageLayout;
+  index: number;
+  gap: number;
 };
 
 type ShapeElement = ElementBase & {
@@ -170,6 +182,8 @@ type SaveStatus = 'saved' | 'saving' | 'offline' | 'error';
 export type {
   BrandElement,
   BrandKind,
+  CollageCell,
+  CollageLayout,
   ColorToken,
   DesignDocument,
   DesignElement,

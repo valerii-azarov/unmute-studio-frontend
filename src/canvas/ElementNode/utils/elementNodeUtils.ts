@@ -60,6 +60,7 @@ const getAnchors = (element: DesignElement) => {
 };
 
 const keepsRatio = (element: DesignElement) => {
+  if (element.type === 'image') return !element.isFrame && !element.collage;
   return element.type !== 'shape' || element.shape === 'ellipse';
 };
 
@@ -109,7 +110,7 @@ const getPhotoRenderSide = (element: ImageElement) => {
 const canStartEditing = (element: DesignElement) => {
   if (element.locked) return false;
   if (element.type === 'text') return true;
-  return element.type === 'image' && !photoRefUtils.isPhotoRef(element.src);
+  return element.type === 'image' && Boolean(element.src) && !photoRefUtils.isPhotoRef(element.src);
 };
 
 const elementNodeUtils = {
