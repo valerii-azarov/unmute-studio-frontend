@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { usePhotoPreview } from '../../hooks/usePhotoPreview';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
+import type { Histogram } from '../../photo/photoHistogramUtils';
 import type { CropRect, PhotoEdits } from '../../photo/photoTypes';
 import { CropOverlay } from '../CropOverlay/CropOverlay';
 import styles from './PhotoPreview.module.scss';
@@ -15,10 +16,11 @@ type PhotoPreviewProps = {
   cropRatio: number | null;
   onCropPreview: (crop: CropRect) => void;
   onCropCommit: () => void;
+  onHistogram?: (histogram: Histogram) => void;
 };
 
 const PhotoPreview = (props: PhotoPreviewProps) => {
-  const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit } = props;
+  const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,7 +32,7 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
   const scale = useScaleToFit(boxRef, contentWidth, contentHeight);
   const displaySize = { width: contentWidth * scale, height: contentHeight * scale };
 
-  usePhotoPreview({ canvasRef, image, edits, crop, displaySize, isOriginal });
+  usePhotoPreview({ canvasRef, image, edits, crop, displaySize, isOriginal, onHistogram });
 
   return (
     <div ref={boxRef} className={styles.box}>

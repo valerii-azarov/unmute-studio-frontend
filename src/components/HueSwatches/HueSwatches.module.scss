@@ -1,0 +1,72 @@
+@use '../../styles/tokens' as *;
+
+$dot-size: 26px;
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    border: 2px solid $surface-raised;
+    border-radius: 50%;
+    background: $lime;
+    opacity: 0;
+    transition: opacity 200ms $ease-out;
+  }
+
+  &[data-changed='true']::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    width: $touch-target;
+    height: $touch-target;
+  }
+}
+
+.dot {
+  width: $dot-size;
+  height: $dot-size;
+  border-radius: 50%;
+  background: hsl(var(--hue) 70% 55%);
+  box-shadow: 0 0 0 2px $surface-raised;
+  transition:
+    box-shadow 200ms $ease-out,
+    transform 200ms $ease-out;
+
+  .swatch:hover & {
+    transform: scale(1.08);
+  }
+
+  .swatch[aria-checked='true'] & {
+    box-shadow:
+      0 0 0 2px $surface-raised,
+      0 0 0 4px $paper;
+  }
+}

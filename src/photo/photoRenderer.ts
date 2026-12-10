@@ -1,3 +1,6 @@
+import { photoColorUniforms } from './photoColorUniforms';
+import { photoCurveUtils } from './photoCurveUtils';
+import { photoEditUtils } from './photoEditUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
 import { photoGeometryUtils } from './photoGeometryUtils';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './photoShader';
@@ -22,6 +25,7 @@ type Engine = {
   canvas: HTMLCanvasElement;
   locations: Map<string, WebGLUniformLocation | null>;
   textures: Map<HTMLImageElement, CachedTexture>;
+  curves: WebGLTexture;
 };
 
 const MAX_TEXTURE_SIDE = 2048;
@@ -71,7 +75,22 @@ const createEngine = (): Engine | null => {
   const program = createProgram(gl);
   gl.useProgram(program);
   bindQuad(gl, program);
-  const names = ['uImage', 'uOutputSize', 'uTextureSize', 'uMatrix', 'uOutside', 'uPixelRadius'];
+  const names = [
+    'uImage',
+    'uOutputSize',
+    'uTextureSize',
+    'uMatrix',
+    'uOutside',
+    'uPixelRadius',
+    'uCurves',
+    'uHslCenters',
+    'uHslHue',
+    'uHslSaturation',
+    'uHslLuminance',
+    'uHighlightTint',
+    'uShadowTint',
+    'uToningBalance',
+  ];
   const locations = new Map(
     [...names, ...ADJUSTMENTS.map(({ key }) => getUniformName(key))].map((name) => [
       name,
@@ -81,7 +100,17 @@ const createEngine = (): Engine | null => {
   canvas.addEventListener('webglcontextlost', () => {
     engine = null;
   });
-  return { gl, canvas, locations, textures: new Map() };
+  return { gl, canvas, locations, textures: new Map(), curves: createCurvesTexture(gl) };
+};
+
+const createCurvesTexture = (gl: WebGL2RenderingContext) => {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
 };
 
 const getEngine = () => {
@@ -155,9 +184,25 @@ const setUniforms = (current: Engine, texture: CachedTexture, options: RenderOpt
   gl.uniform4f(locations.get('uOutside') ?? null, ...TRANSPARENT);
   gl.uniform1f(locations.get('uPixelRadius') ?? null, texelsPerPixel);
   ADJUSTMENTS.forEach(({ key }) => {
-    const value = options.isOriginal ? 0 : edits.adjustments[key] / ADJUSTMENT_MAX;
-    gl.uniform1f(locations.get(getUniformName(key)) ?? null, value);
+    gl.uniform1f(locations.get(getUniformName(key)) ?? null, edits.adjustments[key] / ADJUSTMENT_MAX);
   });
+};
+
+const setColorUniforms = ({ gl, locations, curves }: Engine, edits: PhotoEdits) => {
+  const uniforms = photoColorUniforms.getColorUniforms(edits);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, curves);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, photoCurveUtils.LUT_SIZE, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, uniforms.lut);
+  gl.uniform1i(location('uCurves'), 1);
+  gl.uniform1fv(location('uHslCenters'), uniforms.hslCenters);
+  gl.uniform1fv(location('uHslHue'), uniforms.hslHue);
+  gl.uniform1fv(location('uHslSaturation'), uniforms.hslSaturation);
+  gl.uniform1fv(location('uHslLuminance'), uniforms.hslLuminance);
+  gl.uniform3f(location('uHighlightTint'), ...uniforms.highlightTint);
+  gl.uniform3f(location('uShadowTint'), ...uniforms.shadowTint);
+  gl.uniform1f(location('uToningBalance'), uniforms.toningBalance);
 };
 
 const copyToTarget = (pixels: CanvasImageSource, { target, output }: RenderOptions) => {
@@ -181,7 +226,9 @@ const renderFallback = (options: RenderOptions, crop: CropRect) => {
   context.drawImage(source, 0, 0);
 };
 
-const render = (options: RenderOptions) => {
+const render = (renderOptions: RenderOptions) => {
+  const { isOriginal, edits } = renderOptions;
+  const options = isOriginal ? { ...renderOptions, edits: photoEditUtils.withoutColor(edits) } : renderOptions;
   const crop = options.crop ?? options.edits.crop;
   const current = getEngine();
   if (!current) {
@@ -190,13 +237,14 @@ const render = (options: RenderOptions) => {
   }
 
   const { gl, canvas } = current;
+  gl.activeTexture(gl.TEXTURE0);
   const texture = uploadTexture(current, options.source);
   canvas.width = options.output.width;
   canvas.height = options.output.height;
   gl.viewport(0, 0, options.output.width, options.output.height);
-  gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture.texture);
   setUniforms(current, texture, options, crop);
+  setColorUniforms(current, options.edits);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

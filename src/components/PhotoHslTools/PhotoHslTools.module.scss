@@ -1,0 +1,46 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label {
+  @include field-label;
+}
+
+.current {
+  font-size: 13px;
+  font-weight: 600;
+  color: $paper;
+}
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reset {
+  @include ghost-pill-button;
+  align-self: flex-start;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}

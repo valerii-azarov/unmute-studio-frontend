@@ -1,13 +1,18 @@
 import { createPortal } from 'react-dom';
 import { ui } from '../../content/ui';
 import type { ImageElement } from '../../design/types';
+import { useState } from 'react';
 import { useCompareHold } from '../../hooks/useCompareHold';
 import { usePhotoEditor } from '../../hooks/usePhotoEditor';
 import { PHOTO_TABS } from '../../photo/photoPresets';
+import type { Histogram } from '../../photo/photoHistogramUtils';
 import type { PhotoEdits } from '../../photo/photoTypes';
 import { PhotoAdjustments } from '../PhotoAdjustments/PhotoAdjustments';
 import { PhotoCropTools } from '../PhotoCropTools/PhotoCropTools';
+import { PhotoCurveTools } from '../PhotoCurveTools/PhotoCurveTools';
+import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
+import { PhotoToningTools } from '../PhotoToningTools/PhotoToningTools';
 import styles from './PhotoEditor.module.scss';
 
 type PhotoEditorProps = {
@@ -21,29 +26,69 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const compareHandlers = useCompareHold(editor.setIsComparing);
   const texts = ui.photoEditor;
   const { image, edits, tab } = editor;
+  const [histogram, setHistogram] = useState<Histogram | null>(null);
   const isCropping = tab === 'crop' && !editor.isComparing;
+  const isCurvesTab = tab === 'curves';
 
-  const controls =
-    tab === 'crop' ? (
-      <PhotoCropTools
-        aspect={edits.aspect}
-        straighten={edits.straighten}
-        onAspectChange={editor.changeAspect}
-        onStraightenChange={editor.changeStraighten}
-        onStraightenCommit={editor.commitStraighten}
-        onTurn={editor.turn}
-        onFlip={editor.flip}
-        onReset={editor.resetCrop}
-      />
-    ) : (
-      <PhotoAdjustments
-        group={tab}
-        adjustments={edits.adjustments}
-        onChange={editor.changeAdjustment}
-        onCommit={editor.commit}
-        onReset={editor.resetAdjustment}
-      />
-    );
+  const renderControls = () => {
+    switch (tab) {
+      case 'crop':
+        return (
+          <PhotoCropTools
+            aspect={edits.aspect}
+            straighten={edits.straighten}
+            onAspectChange={editor.changeAspect}
+            onStraightenChange={editor.changeStraighten}
+            onStraightenCommit={editor.commitStraighten}
+            onTurn={editor.turn}
+            onFlip={editor.flip}
+            onReset={editor.resetCrop}
+          />
+        );
+      case 'curves':
+        return (
+          <PhotoCurveTools
+            curves={edits.curves}
+            levels={edits.levels}
+            histogram={histogram}
+            onCurveChange={editor.changeCurve}
+            onCurveReset={editor.resetCurve}
+            onLevelChange={editor.changeLevel}
+            onLevelReset={editor.resetLevel}
+            onCommit={editor.commit}
+          />
+        );
+      case 'hsl':
+        return (
+          <PhotoHslTools
+            hsl={edits.hsl}
+            onChange={editor.changeHsl}
+            onCommit={editor.commit}
+            onReset={editor.resetHsl}
+          />
+        );
+      case 'toning':
+        return (
+          <PhotoToningTools
+            toning={edits.toning}
+            onHueChange={editor.changeToningHue}
+            onSaturationChange={editor.changeToningSaturation}
+            onBalanceChange={editor.changeToningBalance}
+            onCommit={editor.commit}
+          />
+        );
+      default:
+        return (
+          <PhotoAdjustments
+            group={tab}
+            adjustments={edits.adjustments}
+            onChange={editor.changeAdjustment}
+            onCommit={editor.commit}
+            onReset={editor.resetAdjustment}
+          />
+        );
+    }
+  };
 
   return createPortal(
     <div className={styles.editor} role="dialog" aria-modal="true" aria-label={texts.label}>
@@ -95,6 +140,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             cropRatio={editor.cropRatio}
             onCropPreview={editor.changeCrop}
             onCropCommit={editor.commit}
+            onHistogram={isCurvesTab ? setHistogram : undefined}
           />
         ) : (
           <p className={styles.loading}>{texts.loading}</p>
@@ -130,14 +176,17 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
               role="tab"
               className={styles.tab}
               aria-selected={tab === item}
-              onClick={() => editor.setTab(item)}
+              onClick={(event) => {
+                editor.setTab(item);
+                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+              }}
             >
               {texts.tabs[item]}
             </button>
           ))}
         </div>
         <div className={styles.controls} role="tabpanel">
-          {controls}
+          {renderControls()}
         </div>
       </div>
     </div>,

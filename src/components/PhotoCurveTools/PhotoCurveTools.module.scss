@@ -1,0 +1,97 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.label {
+  @include panel-title;
+}
+
+.channels {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: $surface;
+}
+
+.channel {
+  min-width: 36px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: $font-body;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: $grey-2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &[data-channel='red'] {
+    color: $channel-red;
+  }
+
+  &[data-channel='green'] {
+    color: $channel-green;
+  }
+
+  &[data-channel='blue'] {
+    color: $channel-blue;
+  }
+
+  &[aria-checked='true'] {
+    background: $paper;
+    color: $ink;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 36px;
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $grey-3;
+}
+
+.reset {
+  @include ghost-pill-button;
+  flex: none;
+}

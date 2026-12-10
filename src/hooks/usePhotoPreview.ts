@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { photoGeometryUtils } from '../photo/photoGeometryUtils';
+import { photoHistogramUtils, type Histogram } from '../photo/photoHistogramUtils';
 import { photoRenderer } from '../photo/photoRenderer';
 import type { CropRect, PhotoEdits, PhotoSize } from '../photo/photoTypes';
 
@@ -12,9 +13,11 @@ type PhotoPreviewOptions = {
   crop: CropRect;
   displaySize: PhotoSize;
   isOriginal: boolean;
+  onHistogram?: (histogram: Histogram) => void;
 };
 
-const usePhotoPreview = ({ canvasRef, image, edits, crop, displaySize, isOriginal }: PhotoPreviewOptions) => {
+const usePhotoPreview = (options: PhotoPreviewOptions) => {
+  const { canvasRef, image, edits, crop, displaySize, isOriginal, onHistogram } = options;
   const { width, height } = displaySize;
 
   useEffect(() => {
@@ -27,10 +30,12 @@ const usePhotoPreview = ({ canvasRef, image, edits, crop, displaySize, isOrigina
       const source = { width: image.naturalWidth, height: image.naturalHeight };
       const output = photoGeometryUtils.getOutputSize(source, edits, crop, maxSide);
       photoRenderer.render({ source: image, edits, crop, output, target: canvas, isOriginal });
+      const histogram = onHistogram && !isOriginal ? photoHistogramUtils.measure(canvas) : null;
+      if (histogram) onHistogram?.(histogram);
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [canvasRef, image, edits, crop, width, height, isOriginal]);
+  }, [canvasRef, image, edits, crop, width, height, isOriginal, onHistogram]);
 };
 
 export { usePhotoPreview };

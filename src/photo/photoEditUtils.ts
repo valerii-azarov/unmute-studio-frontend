@@ -1,6 +1,17 @@
-import { ADJUSTMENTS, DEFAULT_ADJUSTMENTS, DEFAULT_EDITS } from './photoPresets';
-import { photoGeometryUtils } from './photoGeometryUtils';
-import type { Adjustments, PhotoEdits, PhotoSize } from './photoTypes';
+import { photoCurveUtils } from './photoCurveUtils';
+import {
+  ADJUSTMENTS,
+  DEFAULT_ADJUSTMENTS,
+  DEFAULT_CURVES,
+  DEFAULT_EDITS,
+  DEFAULT_HSL,
+  DEFAULT_LEVELS,
+  DEFAULT_TONING,
+  HSL_COLORS,
+  HSL_KEYS,
+  LEVELS,
+} from './photoPresets';
+import type { Adjustments, HslAdjustments, PhotoEdits } from './photoTypes';
 
 const AUTO_SAMPLE_SIDE = 160;
 const AUTO_LOW_PERCENTILE = 0.01;
@@ -12,9 +23,26 @@ const WHITE_POINT_RANGE = 0.15;
 const BRIGHTNESS_RANGE = 0.9;
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
 
-const normalize = (edits: PhotoEdits | undefined): PhotoEdits => {
+const normalizeHsl = (hsl: Partial<HslAdjustments> | undefined): HslAdjustments => {
+  return Object.fromEntries(HSL_COLORS.map(({ id }) => [id, { ...DEFAULT_HSL[id], ...hsl?.[id] }])) as HslAdjustments;
+};
+
+const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
   if (!edits) return DEFAULT_EDITS;
-  return { ...DEFAULT_EDITS, ...edits, adjustments: { ...DEFAULT_ADJUSTMENTS, ...edits.adjustments } };
+
+  return {
+    ...DEFAULT_EDITS,
+    ...edits,
+    adjustments: { ...DEFAULT_ADJUSTMENTS, ...edits.adjustments },
+    curves: { ...DEFAULT_CURVES, ...edits.curves },
+    levels: { ...DEFAULT_LEVELS, ...edits.levels },
+    hsl: normalizeHsl(edits.hsl),
+    toning: {
+      highlights: { ...DEFAULT_TONING.highlights, ...edits.toning?.highlights },
+      shadows: { ...DEFAULT_TONING.shadows, ...edits.toning?.shadows },
+      balance: edits.toning?.balance ?? DEFAULT_TONING.balance,
+    },
+  };
 };
 
 const hasAdjustments = (adjustments: Adjustments) => ADJUSTMENTS.some(({ key }) => adjustments[key] !== 0);
@@ -25,11 +53,25 @@ const hasGeometry = (edits: PhotoEdits) => {
   return !isFullCrop || edits.quarterTurns !== 0 || edits.straighten !== 0 || edits.flipX || edits.flipY;
 };
 
-const isDefault = (edits: PhotoEdits) => !hasGeometry(edits) && !hasAdjustments(edits.adjustments);
+const hasHsl = (hsl: HslAdjustments) => HSL_COLORS.some(({ id }) => HSL_KEYS.some((key) => hsl[id][key] !== 0));
 
-const getEditedSize = (source: PhotoSize, edits: PhotoEdits): PhotoSize => {
-  const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
-  return { width: edits.crop.width * view.width, height: edits.crop.height * view.height };
+const hasColorWork = (edits: PhotoEdits) => {
+  const { levels, toning } = edits;
+  return (
+    hasAdjustments(edits.adjustments) ||
+    photoCurveUtils.hasCurves(edits.curves) ||
+    LEVELS.some(({ key }) => levels[key] !== 0) ||
+    hasHsl(edits.hsl) ||
+    toning.highlights.saturation !== 0 ||
+    toning.shadows.saturation !== 0
+  );
+};
+
+const isDefault = (edits: PhotoEdits) => !hasGeometry(edits) && !hasColorWork(edits);
+
+const withoutColor = (edits: PhotoEdits): PhotoEdits => {
+  const { adjustments, curves, levels, hsl, toning } = DEFAULT_EDITS;
+  return { ...edits, adjustments, curves, levels, hsl, toning };
 };
 
 const readLevels = (source: HTMLImageElement) => {
@@ -71,9 +113,8 @@ const getAutoAdjustments = (source: HTMLImageElement, adjustments: Adjustments):
 
 const photoEditUtils = {
   normalize,
-  hasAdjustments,
   isDefault,
-  getEditedSize,
+  withoutColor,
   getAutoAdjustments,
 };
 

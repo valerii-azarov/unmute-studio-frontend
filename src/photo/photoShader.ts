@@ -30,12 +30,24 @@ uniform float uClarity;
 uniform float uBlur;
 uniform float uVignette;
 uniform float uGrain;
+uniform sampler2D uCurves;
+uniform float uHslCenters[8];
+uniform float uHslHue[8];
+uniform float uHslSaturation[8];
+uniform float uHslLuminance[8];
+uniform vec3 uHighlightTint;
+uniform vec3 uShadowTint;
+uniform float uToningBalance;
 
 out vec4 outColor;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 const float TAU = 6.2831853;
 const int RING_TAPS = 8;
+const int HSL_COUNT = 8;
+const float HUE_SHIFT = 30.0 / 360.0;
+const float LUT_SCALE = 255.0 / 256.0;
+const float LUT_OFFSET = 0.5 / 256.0;
 
 float luma(vec3 color) {
   return dot(color, LUMA);
@@ -79,6 +91,74 @@ vec3 applyColor(vec3 color) {
   return mix(vec3(level), color, 1.0 + uVibrance * (1.0 - clamp(chroma, 0.0, 1.0)));
 }
 
+vec3 applyCurves(vec3 color) {
+  vec3 position = clamp(color, 0.0, 1.0) * LUT_SCALE + LUT_OFFSET;
+  return vec3(
+    texture(uCurves, vec2(position.r, 0.5)).r,
+    texture(uCurves, vec2(position.g, 0.5)).g,
+    texture(uCurves, vec2(position.b, 0.5)).b
+  );
+}
+
+vec3 rgbToHsl(vec3 color) {
+  float high = max(color.r, max(color.g, color.b));
+  float low = min(color.r, min(color.g, color.b));
+  float lightness = (high + low) * 0.5;
+  float delta = high - low;
+  if (delta < 1e-5) return vec3(0.0, 0.0, lightness);
+
+  float saturation = lightness > 0.5 ? delta / (2.0 - high - low) : delta / (high + low);
+  float hue = high == color.r
+    ? (color.g - color.b) / delta + (color.g < color.b ? 6.0 : 0.0)
+    : high == color.g ? (color.b - color.r) / delta + 2.0 : (color.r - color.g) / delta + 4.0;
+  return vec3(hue / 6.0, saturation, lightness);
+}
+
+vec3 hslToRgb(vec3 hsl) {
+  vec3 channels = clamp(abs(mod(hsl.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  float chroma = (1.0 - abs(2.0 * hsl.z - 1.0)) * hsl.y;
+  return hsl.z + chroma * (channels - 0.5);
+}
+
+float circularDelta(float from, float to) {
+  return fract(to - from + 0.5) - 0.5;
+}
+
+float hslWeight(float hue, int index) {
+  float center = uHslCenters[index];
+  float delta = circularDelta(center, hue);
+  int neighbor = delta >= 0.0 ? (index + 1) % HSL_COUNT : (index + HSL_COUNT - 1) % HSL_COUNT;
+  float span = abs(circularDelta(center, uHslCenters[neighbor]));
+  return smoothstep(0.0, 1.0, 1.0 - min(abs(delta) / span, 1.0));
+}
+
+vec3 applyHsl(vec3 color) {
+  vec3 hsl = rgbToHsl(clamp(color, 0.0, 1.0));
+  if (hsl.y < 1e-4) return color;
+
+  float shift = 0.0;
+  float saturation = 0.0;
+  float luminance = 0.0;
+  for (int index = 0; index < HSL_COUNT; index++) {
+    float weight = hslWeight(hsl.x, index);
+    shift += weight * uHslHue[index];
+    saturation += weight * uHslSaturation[index];
+    luminance += weight * uHslLuminance[index];
+  }
+  float colorfulness = smoothstep(0.0, 0.25, hsl.y);
+  hsl.x = fract(hsl.x + shift * HUE_SHIFT);
+  hsl.y = clamp(hsl.y * (1.0 + saturation), 0.0, 1.0);
+  hsl.z = clamp(hsl.z + luminance * 0.25 * colorfulness, 0.0, 1.0);
+  return hslToRgb(hsl);
+}
+
+vec3 applyToning(vec3 color) {
+  float level = clamp(luma(color) + uToningBalance * 0.35, 0.0, 1.0);
+  float highlight = smoothstep(0.35, 1.0, level);
+  float shadow = 1.0 - smoothstep(0.0, 0.65, level);
+  return color + uHighlightTint * highlight + uShadowTint * shadow;
+}
+
 vec3 applyVignette(vec3 color, vec2 uv) {
   float distanceToCenter = length((uv - 0.5) * vec2(1.0, uOutputSize.y / uOutputSize.x)) * 1.6;
   float mask = smoothstep(0.35, 1.05, distanceToCenter);
@@ -106,7 +186,10 @@ void main() {
   }
 
   color = applyLight(color);
+  color = applyCurves(color);
   color = applyColor(color);
+  color = applyHsl(color);
+  color = applyToning(color);
   color = applyVignette(color, uv);
   if (uGrain > 0.0) color += (hash(gl_FragCoord.xy) - 0.5) * uGrain * 0.22;
 

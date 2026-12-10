@@ -1,0 +1,67 @@
+@use '../../styles/tokens' as *;
+
+.editor {
+  --curve: #{$paper};
+  display: block;
+  width: min(100%, 240px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+
+  @media (min-width: $bp-desktop) {
+    width: 100%;
+  }
+
+  overflow: visible;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: $surface;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+
+  &[data-channel='red'] {
+    --curve: #{$channel-red};
+  }
+
+  &[data-channel='green'] {
+    --curve: #{$channel-green};
+  }
+
+  &[data-channel='blue'] {
+    --curve: #{$channel-blue};
+  }
+}
+
+.histogram {
+  fill: var(--curve);
+  opacity: 0.14;
+}
+
+.grid line {
+  stroke: $line;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.diagonal {
+  stroke: $grey-4;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--curve);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.point {
+  fill: $ink;
+  stroke: var(--curve);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}

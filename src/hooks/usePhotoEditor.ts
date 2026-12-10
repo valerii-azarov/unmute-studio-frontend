@@ -2,8 +2,20 @@ import { useRef, useState } from 'react';
 import type { ImageElement } from '../design/types';
 import { photoEditUtils } from '../photo/photoEditUtils';
 import { photoGeometryUtils } from '../photo/photoGeometryUtils';
-import { DEFAULT_EDITS } from '../photo/photoPresets';
-import type { AdjustmentKey, AspectId, CropRect, PhotoEdits, PhotoTab } from '../photo/photoTypes';
+import { DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
+import type {
+  AdjustmentKey,
+  AspectId,
+  CropRect,
+  CurveChannel,
+  CurvePoint,
+  HslColor,
+  HslKey,
+  LevelKey,
+  PhotoEdits,
+  PhotoTab,
+  ToningRange,
+} from '../photo/photoTypes';
 import { useEscapeKey } from './useEscapeKey';
 import { useHistoryShortcuts } from './useHistoryShortcuts';
 import { useImageElement } from './useImageElement';
@@ -14,6 +26,8 @@ type PhotoEditorOptions = {
   onDone: (edits: PhotoEdits | undefined) => void;
   onCancel: () => void;
 };
+
+const TONING_START_SATURATION = 30;
 
 const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const image = useImageElement(element.src);
@@ -55,6 +69,38 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
 
   const changeCrop = (crop: CropRect) => preview({ ...edits, crop });
 
+  const changeCurve = (channel: CurveChannel, points: CurvePoint[]) => {
+    preview({ ...edits, curves: { ...edits.curves, [channel]: points } });
+  };
+
+  const resetCurve = (channel: CurveChannel) =>
+    apply({ ...edits, curves: { ...edits.curves, [channel]: IDENTITY_CURVE } });
+
+  const changeLevel = (key: LevelKey, value: number) =>
+    preview({ ...edits, levels: { ...edits.levels, [key]: value } });
+
+  const resetLevel = (key: LevelKey) => apply({ ...edits, levels: { ...edits.levels, [key]: 0 } });
+
+  const changeHsl = (color: HslColor, key: HslKey, value: number) => {
+    preview({ ...edits, hsl: { ...edits.hsl, [color]: { ...edits.hsl[color], [key]: value } } });
+  };
+
+  const resetHsl = (color: HslColor, key?: HslKey) => {
+    const next = key ? { ...edits.hsl[color], [key]: 0 } : DEFAULT_HSL[color];
+    apply({ ...edits, hsl: { ...edits.hsl, [color]: next } });
+  };
+
+  const changeToningHue = (range: ToningRange, hue: number) => {
+    const saturation = edits.toning[range].saturation || TONING_START_SATURATION;
+    apply({ ...edits, toning: { ...edits.toning, [range]: { hue, saturation } } });
+  };
+
+  const changeToningSaturation = (range: ToningRange, saturation: number) => {
+    preview({ ...edits, toning: { ...edits.toning, [range]: { ...edits.toning[range], saturation } } });
+  };
+
+  const changeToningBalance = (balance: number) => preview({ ...edits, toning: { ...edits.toning, balance } });
+
   const turn = () => apply(photoGeometryUtils.turnEdits(edits));
 
   const flip = (axis: 'x' | 'y') => apply(photoGeometryUtils.flipEdits(edits, axis));
@@ -89,6 +135,15 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     commitStraighten,
     changeAspect,
     changeCrop,
+    changeCurve,
+    resetCurve,
+    changeLevel,
+    resetLevel,
+    changeHsl,
+    resetHsl,
+    changeToningHue,
+    changeToningSaturation,
+    changeToningBalance,
     turn,
     flip,
     resetCrop,
