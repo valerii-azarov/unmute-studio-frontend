@@ -41,10 +41,9 @@ const keepMinimumBox = (oldBox: Box, newBox: Box) => {
 
 type DesignStageProps = {
   stageRef: RefObject<Konva.Stage | null>;
-  isCompact?: boolean;
 };
 
-const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
+const DesignStage = ({ stageRef }: DesignStageProps) => {
   const { document, selectedId, selected, editingId, select, setEditingId, updateElement } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
@@ -92,11 +91,7 @@ const DesignStage = ({ stageRef, isCompact = false }: DesignStageProps) => {
 
   return (
     <div className={styles.stage}>
-      <div
-        ref={boxRef}
-        className={isCompact ? styles.boxCompact : styles.box}
-        style={{ '--ratio': `${width} / ${height}` }}
-      >
+      <div ref={boxRef} className={styles.box}>
         <div className={styles.frame} style={{ width: width * scale, height: height * scale }} data-vt-stage>
           {scale > 0 && (
             <Stage

@@ -7,5 +7,13 @@
 
 .saveError {
   @include error-box;
-  margin: 0 0 20px;
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: $z-dropdown;
+  width: min(420px, calc(100% - 32px));
+  margin: 0;
+  background: $surface-raised;
+  pointer-events: none;
+  transform: translateX(-50%);
 }

@@ -10,7 +10,7 @@ import { useDesign } from './useDesign';
 import { useDownload } from './useDownload';
 import { useEditorHost } from './useEditorHost';
 import { useHistoryShortcuts } from './useHistoryShortcuts';
-import { useMobileSheet } from './useMobileSheet';
+import { useEditorPanel } from './useEditorPanel';
 import { useTemplateActions } from './useTemplateActions';
 
 type FreeEditorWorkspaceOptions = {
@@ -34,7 +34,7 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
 
   const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
   const actions = useTemplateActions({ document, sessionRef, load, flush: autosave.flush });
-  const sheet = useMobileSheet(hasSelection);
+  const panel = useEditorPanel(selectedId);
   const exporter = useDownload(document);
   useEditorHost({ status: autosave.status, leave: autosave.flushBeforeLeave, onSaveStatusChange, onLeaveReady });
 
@@ -75,7 +75,7 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
     stageRef,
     autosave,
     actions,
-    sheet,
+    panel,
     exporter,
     isRestartOpen,
     download,

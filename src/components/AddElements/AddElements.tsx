@@ -20,7 +20,11 @@ type AddAction = {
   create: () => CreatedElement;
 };
 
-const AddElements = () => {
+type AddElementsProps = {
+  group: 'text' | 'elements' | 'photos';
+};
+
+const AddElements = ({ group }: AddElementsProps) => {
   const { document, addElement } = useDesign();
   const labels = ui.freeMode.add;
 
@@ -33,7 +37,7 @@ const AddElements = () => {
 
   const textActions = TEXT_PRESETS.map((preset) => ({
     key: preset,
-    label: labels[preset],
+    label: labels.textButtons[preset],
     className: styles[`text_${preset}`],
     create: () => elementFactory.createText(preset, document),
   }));
@@ -62,30 +66,30 @@ const AddElements = () => {
     ));
   };
 
+  if (group === 'text') return <div className={styles.textList}>{renderButtons(textActions)}</div>;
+
+  if (group === 'photos') {
+    return (
+      <div className={styles.block}>
+        <FileButton className={styles.upload} onImage={handleImage}>
+          {labels.photoUpload}
+        </FileButton>
+        <p className={styles.hint}>{labels.photoHint}</p>
+      </div>
+    );
+  }
+
   return (
-    <section className={styles.group}>
-      <h2 className={styles.title}>{labels.title}</h2>
-
+    <div className={styles.group}>
       <div className={styles.block}>
-        <span className={styles.label}>{labels.text}</span>
-        <div className={styles.grid}>{renderButtons(textActions)}</div>
+        <span className={styles.label}>{labels.shapes}</span>
+        <div className={styles.grid}>{renderButtons(shapeActions)}</div>
       </div>
-
-      <div className={styles.block}>
-        <span className={styles.label}>{labels.media}</span>
-        <div className={styles.grid}>
-          <FileButton className={styles.button} onImage={handleImage}>
-            {labels.photo}
-          </FileButton>
-          {renderButtons(shapeActions)}
-        </div>
-      </div>
-
       <div className={styles.block}>
         <span className={styles.label}>{labels.brand}</span>
         <div className={styles.grid}>{renderButtons(brandActions)}</div>
       </div>
-    </section>
+    </div>
   );
 };
 

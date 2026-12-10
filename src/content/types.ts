@@ -4,6 +4,8 @@ type Format = 'post' | 'story';
 
 type Theme = 'dark' | 'light';
 
+type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'layers';
+
 type Values = Record<string, string>;
 
 type Photo = {
@@ -43,4 +45,15 @@ type TemplateViewProps = {
   photo: Photo | null;
 };
 
-export type { FieldData, Format, FormatData, Photo, TemplateContent, TemplateId, TemplateViewProps, Theme, Values };
+export type {
+  EditorTab,
+  FieldData,
+  Format,
+  FormatData,
+  Photo,
+  TemplateContent,
+  TemplateId,
+  TemplateViewProps,
+  Theme,
+  Values,
+};

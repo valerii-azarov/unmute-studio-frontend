@@ -29,7 +29,7 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
       <Suspense fallback={<EditorLoading className={styles.stage} />}>
         <FreeEditor
           designId={designId}
-          classNames={{ stage: styles.stage, panel: styles.panel, actions: styles.actions }}
+          classNames={{ stage: styles.stage, rail: styles.rail, panel: styles.panel, actions: styles.actions }}
           onSaveStatusChange={setSaveStatus}
           onTitleChange={setTitle}
           onLeaveReady={editor.setLeave}

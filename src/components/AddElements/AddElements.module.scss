@@ -3,11 +3,7 @@
 .group {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.title {
-  @include panel-title;
+  gap: 20px;
 }
 
 .block {
@@ -26,25 +22,53 @@
   gap: 6px;
 }
 
-.button,
+.button {
+  @include tool-button;
+}
+
+.textList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .text_heading,
 .text_body,
 .text_script {
   @include tool-button;
+  justify-content: flex-start;
+  min-height: 60px;
+  padding: 0 18px;
+  color: $paper;
+  text-align: left;
 }
 
 .text_heading {
   font-family: $font-display;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .text_body {
+  font-size: 15px;
   font-weight: 500;
 }
 
 .text_script {
   font-family: $font-script;
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 400;
+}
+
+.upload {
+  @include primary-tool-button;
+  width: 100%;
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.45;
 }

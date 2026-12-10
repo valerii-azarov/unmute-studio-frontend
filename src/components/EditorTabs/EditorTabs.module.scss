@@ -1,0 +1,73 @@
+@use '../../styles/tokens' as *;
+
+.tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+
+  @media (min-width: $bp-desktop) {
+    grid-auto-flow: row;
+    grid-auto-rows: max-content;
+    gap: 4px;
+    padding: 12px 8px;
+  }
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 56px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: $grey-2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  @media (min-width: $bp-desktop) {
+    min-height: 68px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $paper;
+    outline: none;
+  }
+
+  &:focus-visible {
+    background: $surface-hover;
+  }
+
+  &[aria-pressed='true'] {
+    background: $surface-hover;
+    color: $paper;
+  }
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .tab[aria-pressed='true'] & {
+    color: $lime;
+  }
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}

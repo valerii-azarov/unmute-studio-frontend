@@ -1,22 +1,101 @@
 @use '../../styles/tokens' as *;
-@use '../../styles/editorLayout' as *;
+
+$rail-width: 84px;
+$panel-width: 340px;
 
 .editor {
-  @include editor-grid;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'topbar actions'
+    'stage stage'
+    'panel panel'
+    'rail rail';
+  height: 100dvh;
+  overflow: hidden;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: $rail-width auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'topbar topbar topbar actions'
+      'rail panel stage stage';
+  }
 }
 
 .topbar {
-  @include editor-topbar;
-}
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: calc(8px + env(safe-area-inset-top)) 8px 8px 16px;
+  border-bottom: 1px solid $line;
 
-.stage {
-  @include editor-stage;
-}
-
-.panel {
-  @include editor-panel;
+  @media (min-width: $bp-desktop) {
+    padding: 12px 24px;
+  }
 }
 
 .actions {
-  @include editor-actions;
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px 0;
+  border-bottom: 1px solid $line;
+
+  @media (min-width: $bp-desktop) {
+    padding: 12px 24px 12px 0;
+  }
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  padding: 12px 16px;
+
+  @media (min-width: $bp-desktop) {
+    padding: 40px 48px 24px;
+    background: url($grain) $surface;
+  }
+}
+
+.rail {
+  grid-area: rail;
+  border-top: 1px solid $line;
+  background: $ink;
+
+  @media (min-width: $bp-desktop) {
+    border-top: 0;
+    border-right: 1px solid $line;
+  }
+}
+
+.panel {
+  grid-area: panel;
+  max-height: 46dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 16px 20px;
+  border-top: 1px solid $line;
+  border-radius: 22px 22px 0 0;
+  background: $surface-raised;
+
+  @media (min-width: $bp-desktop) {
+    width: $panel-width;
+    max-height: none;
+    padding: 24px;
+    border-top: 0;
+    border-right: 1px solid $line;
+    border-radius: 0;
+    background: $ink;
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }

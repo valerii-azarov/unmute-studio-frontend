@@ -4,7 +4,8 @@ import { useDesign } from '../../hooks/useDesign';
 import { useFreeEditorWorkspace } from '../../hooks/useFreeEditorWorkspace';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { DesignStage } from '../DesignStage/DesignStage';
-import { DownloadBar } from '../DownloadBar/DownloadBar';
+import { EditorActions } from '../EditorActions/EditorActions';
+import { EditorTabs } from '../EditorTabs/EditorTabs';
 import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
 import { HudFrame } from '../HudFrame/HudFrame';
 import { PhotoEditor } from '../PhotoEditor/PhotoEditor';
@@ -12,6 +13,7 @@ import styles from './FreeEditorWorkspace.module.scss';
 
 type EditorClassNames = {
   stage: string;
+  rail: string;
   panel: string;
   actions: string;
 };
@@ -26,28 +28,32 @@ type FreeEditorWorkspaceProps = {
 const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProps) => {
   const { setTheme } = useDesign();
   const workspace = useFreeEditorWorkspace(options);
-  const { autosave, actions, sheet, exporter } = workspace;
+  const { autosave, actions, panel, exporter } = workspace;
   const storageTexts = ui.freeMode.storage;
+  const cloudError = autosave.status === 'error' ? storageTexts.cloudError : null;
+  const saveError = autosave.hasLocalError ? storageTexts.saveError : cloudError;
 
   return (
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
         <HudFrame className={styles.stageFrame} />
-        <DesignStage stageRef={workspace.stageRef} isCompact={sheet.isCompact} />
+        <DesignStage stageRef={workspace.stageRef} />
+        {saveError && (
+          <p className={styles.saveError} role="status">
+            {saveError}
+          </p>
+        )}
       </section>
 
-      <aside className={classNames.panel} style={{ '--actions-height': `${sheet.actionsHeight}px` }}>
-        {autosave.hasLocalError && (
-          <p className={styles.saveError} role="status">
-            {storageTexts.saveError}
-          </p>
-        )}
-        {autosave.status === 'error' && (
-          <p className={styles.saveError} role="status">
-            {storageTexts.cloudError}
-          </p>
-        )}
+      <div className={classNames.rail}>
+        <EditorTabs activeTab={panel.activeTab} onSelect={panel.openTab} />
+      </div>
+
+      <aside className={classNames.panel} hidden={!panel.isOpen}>
         <FreeEditorPanel
+          activeTab={panel.activeTab}
+          isPropertiesOpen={panel.isPropertiesOpen}
+          onClose={panel.close}
           onFormatChange={actions.changeFormat}
           onThemeChange={setTheme}
           onReset={actions.reset}
@@ -55,8 +61,12 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
         />
       </aside>
 
-      <div ref={sheet.actionsRef} className={classNames.actions}>
-        <DownloadBar hasError={exporter.hasError} isExporting={exporter.isExporting} onDownload={workspace.download} />
+      <div className={classNames.actions}>
+        <EditorActions
+          hasError={exporter.hasError}
+          isExporting={exporter.isExporting}
+          onDownload={workspace.download}
+        />
       </div>
 
       {workspace.editedPhoto && (

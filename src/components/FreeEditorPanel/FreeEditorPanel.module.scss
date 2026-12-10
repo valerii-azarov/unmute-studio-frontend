@@ -1,39 +1,57 @@
 @use '../../styles/tokens' as *;
 
-.panel {
+.tab {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 
-.add,
-.addWhenSelected {
-  padding-top: 28px;
-  border-top: 1px solid $line;
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.addWhenSelected {
-  display: none;
+.title {
+  @include panel-title;
+}
 
-  @media (min-width: $bp-desktop) {
-    display: block;
+.close {
+  display: grid;
+  place-items: center;
+  width: $touch-target;
+  height: $touch-target;
+  margin: -10px -10px -10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: $grey-2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    background: $surface-hover;
+    color: $paper;
+    outline: none;
   }
 }
 
-.sheet {
+.closeIcon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
   @media (max-width: ($bp-desktop - 1px)) {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--actions-height, 0px);
-    z-index: $z-sheet;
-    max-height: 42dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 16px 16px 20px;
-    background: $surface-raised;
-    border-top: 1px solid $line;
-    border-radius: 22px 22px 0 0;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
+    transform: rotate(-90deg);
   }
 }

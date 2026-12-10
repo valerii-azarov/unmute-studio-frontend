@@ -1,4 +1,3 @@
-import { ui } from '../../content/ui';
 import { useDesign } from '../../hooks/useDesign';
 import { useLayerDrag } from '../../hooks/useLayerDrag';
 import { LayerRow } from '../LayerRow/LayerRow';
@@ -15,7 +14,6 @@ const LayersPanel = () => {
 
   return (
     <section className={styles.group}>
-      <h2 className={styles.title}>{ui.freeMode.layers.title}</h2>
       <ul ref={drag.listRef} className={styles.list}>
         {rows.map((element, index) => (
           <LayerRow

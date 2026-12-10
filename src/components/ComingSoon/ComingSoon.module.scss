@@ -1,0 +1,62 @@
+@use '../../styles/tokens' as *;
+
+.soon {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 24px;
+  border-top: 1px solid $line;
+}
+
+.title {
+  margin: 0;
+  @include field-label;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed $line;
+  border-radius: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.name {
+  color: $grey-1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.badge {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid $grey-4;
+  border-radius: 999px;
+  color: $grey-2;
+  @include hud-caption;
+  font-size: 9px;
+}
+
+.text {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.4;
+}

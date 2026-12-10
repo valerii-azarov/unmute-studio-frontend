@@ -1,0 +1,146 @@
+@use '../../styles/tokens' as *;
+
+.actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history {
+  display: flex;
+  gap: 2px;
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: $touch-target;
+  height: $touch-target;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: $grey-1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: $surface-hover;
+    color: $paper;
+    outline: none;
+  }
+
+  &:disabled {
+    color: $grey-4;
+    cursor: default;
+  }
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.download {
+  @include sweep-button;
+  display: flex;
+  min-width: $touch-target;
+  min-height: $touch-target;
+  padding: 0 14px;
+  font-size: 14px;
+  touch-action: manipulation;
+
+  @media (min-width: $bp-desktop) {
+    padding: 0 22px;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.downloadIcon {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.arrow {
+  transition: transform 300ms $ease-out;
+
+  .download:hover:not(:disabled) & {
+    transform: translateY(1.5px);
+  }
+
+  [data-busy='true'] & {
+    animation: drop 0.9s $ease-in-out infinite;
+  }
+}
+
+.downloadText {
+  position: relative;
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    display: inline;
+  }
+}
+
+.error {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: $z-dropdown;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: $surface-raised;
+  color: $error;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+@keyframes drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  40%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+    animation: none;
+  }
+}

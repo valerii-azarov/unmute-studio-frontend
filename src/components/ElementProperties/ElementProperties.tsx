@@ -4,7 +4,6 @@ import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
-import { HistoryButtons } from '../HistoryButtons/HistoryButtons';
 import { ImageProperties } from '../ImageProperties/ImageProperties';
 import { LayerOrder } from '../LayerOrder/LayerOrder';
 import { RangeField } from '../RangeField/RangeField';
@@ -65,8 +64,6 @@ const ElementProperties = ({ element, palette, onChange, onDuplicate, onRemove, 
           {props.done}
         </button>
       </div>
-
-      <HistoryButtons />
 
       {element.locked && <p className={styles.note}>{ui.freeMode.layers.locked}</p>}
 
