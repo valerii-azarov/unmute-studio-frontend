@@ -3,6 +3,7 @@ import { selectionUtils } from '../design/selectionUtils';
 import { clipboardUtils } from '../utils/clipboardUtils';
 import { domUtils } from '../utils/domUtils';
 import { useDesign } from './useDesign';
+import { useTextStyleClipboard } from './useTextStyleClipboard';
 import { useWindowKeyDown } from './useWindowKeyDown';
 
 const NUDGE_PX = 1;
@@ -19,6 +20,7 @@ const useSelectionShortcuts = (isEnabled: boolean) => {
   const design = useDesign();
   const { document, selection, selectedIds } = design;
   const movable = selection.filter((element) => !element.locked);
+  const textStyle = useTextStyleClipboard();
 
   const nudge = (direction: { x: number; y: number }, isLarge: boolean) => {
     const step = isLarge ? NUDGE_SHIFT_PX : NUDGE_PX;
@@ -67,10 +69,21 @@ const useSelectionShortcuts = (isEnabled: boolean) => {
     }
   };
 
+  const handleStyleShortcut = (event: KeyboardEvent) => {
+    if (event.code !== 'KeyC' && event.code !== 'KeyV') return;
+
+    event.preventDefault();
+    if (event.code === 'KeyC') return textStyle.copyStyle(selection);
+    textStyle.pasteStyle(selection);
+  };
+
   useWindowKeyDown((event) => {
-    if (domUtils.isEditableTarget(event.target) || event.altKey) return;
+    if (domUtils.isEditableTarget(event.target)) return;
 
     const isCommand = event.ctrlKey || event.metaKey;
+    if (isCommand && event.altKey) return handleStyleShortcut(event);
+    if (event.altKey) return;
+
     const arrow = ARROW_SHIFTS[event.key];
     const hasSelection = selection.length > 0;
     if (isCommand && ['KeyC', 'KeyX', 'KeyV', 'KeyD', 'KeyG', 'KeyA'].includes(event.code)) {

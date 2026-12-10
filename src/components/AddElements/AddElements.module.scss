@@ -33,7 +33,10 @@
 }
 
 .text_heading,
+.text_subheading,
+.text_eyebrow,
 .text_body,
+.text_caption,
 .text_script {
   @include tool-button;
   justify-content: flex-start;
@@ -50,9 +53,30 @@
   letter-spacing: -0.03em;
 }
 
+.text_subheading {
+  font-family: $font-display;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.text_eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-2;
+}
+
 .text_body {
   font-size: 15px;
   font-weight: 500;
+}
+
+.text_caption {
+  font-size: 13px;
+  font-weight: 500;
+  color: $grey-3;
 }
 
 .text_script {

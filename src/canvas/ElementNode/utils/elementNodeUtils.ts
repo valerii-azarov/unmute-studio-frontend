@@ -1,6 +1,8 @@
 import type Konva from 'konva';
+import { textStyles } from '../../../design/textStyles';
 import type { DesignElement, ImageElement, Palette, TextElement } from '../../../design/types';
 import { photoRefUtils } from '../../../designs/photoRefUtils';
+import { textEffectUtils, type TextEffectStyle } from '../../../utils/textEffectUtils';
 import { textLayoutUtils, type TextColors } from '../../../utils/textLayoutUtils';
 
 const TEXT_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'middle-left', 'middle-right'];
@@ -26,18 +28,29 @@ type Scale = {
 };
 
 const getTextColors = (element: TextElement, palette: Palette): TextColors => {
+  const markerColor = element.effect === 'plate' ? palette[element.color] : palette.lime;
   return {
     text: palette[element.color],
     accent: palette.lime,
     onAccent: palette['on-lime'],
     mute: palette.lime,
-    marker: palette.lime,
+    marker: markerColor,
     outline: element.outline ? palette[element.color] : undefined,
   };
 };
 
+const getTextEffect = (element: TextElement, palette: Palette): TextEffectStyle | null => {
+  if (!element.effect) return null;
+
+  return {
+    kind: element.effect,
+    color: palette[element.effectColor ?? textStyles.DEFAULT_EFFECT_COLORS[element.effect]],
+    strength: element.effectStrength ?? textEffectUtils.DEFAULT_STRENGTH,
+  };
+};
+
 const getAnchors = (element: DesignElement) => {
-  if (element.type === 'text') return TEXT_ANCHORS;
+  if (element.type === 'text') return element.curve ? CORNER_ANCHORS : TEXT_ANCHORS;
   if (element.type === 'brand' && element.brand !== 'soundWave') return CORNER_ANCHORS;
   if (element.type === 'shape' && element.shape === 'line') return SIDE_ANCHORS;
   return ALL_ANCHORS;
@@ -107,6 +120,7 @@ const elementNodeUtils = {
   resizeBox,
   keepsRatio,
   getTextColors,
+  getTextEffect,
   getAnchors,
 };
 

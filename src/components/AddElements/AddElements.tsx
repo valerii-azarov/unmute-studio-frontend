@@ -1,12 +1,12 @@
 import { ui } from '../../content/ui';
-import { elementFactory, type ShapePreset, type TextPreset } from '../../design/elementFactory';
+import { elementFactory, type ShapePreset } from '../../design/elementFactory';
+import { textStyles } from '../../design/textStyles';
 import type { BrandKind } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import styles from './AddElements.module.scss';
 
-const TEXT_PRESETS: TextPreset[] = ['heading', 'body', 'script'];
 const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'line'];
 const BRAND_KINDS: Exclude<BrandKind, 'arrow'>[] = ['logo', 'mic', 'soundWave'];
 const BRAND_SHAPES: ShapePreset[] = ['muteLine', 'plate', 'disc'];
@@ -35,7 +35,7 @@ const AddElements = ({ group }: AddElementsProps) => {
     create: () => elementFactory.createShape(preset, document),
   });
 
-  const textActions = TEXT_PRESETS.map((preset) => ({
+  const textActions = textStyles.TEXT_PRESET_ORDER.map((preset) => ({
     key: preset,
     label: labels.textButtons[preset],
     className: styles[`text_${preset}`],
@@ -66,7 +66,14 @@ const AddElements = ({ group }: AddElementsProps) => {
     ));
   };
 
-  if (group === 'text') return <div className={styles.textList}>{renderButtons(textActions)}</div>;
+  if (group === 'text') {
+    return (
+      <div className={styles.block}>
+        <span className={styles.label}>{labels.textStyles}</span>
+        <div className={styles.textList}>{renderButtons(textActions)}</div>
+      </div>
+    );
+  }
 
   if (group === 'photos') {
     return (

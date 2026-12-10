@@ -1,0 +1,8 @@
+@use '../../styles/tokens' as *;
+
+.hint {
+  margin: -10px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $grey-3;
+}

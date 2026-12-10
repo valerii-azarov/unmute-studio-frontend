@@ -1,0 +1,81 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset_heading,
+.preset_subheading,
+.preset_eyebrow,
+.preset_body,
+.preset_caption,
+.preset_script {
+  @include tool-button;
+  padding: 8px 6px;
+}
+
+.preset_heading {
+  font-family: $font-display;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.preset_subheading {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.preset_eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-2;
+}
+
+.preset_body {
+  font-weight: 500;
+}
+
+.preset_caption {
+  font-size: 12px;
+  font-weight: 500;
+  color: $grey-3;
+}
+
+.preset_script {
+  font-family: $font-script;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.clipboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.button {
+  @include tool-button;
+  @include tool-button-disabled;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $grey-3;
+}

@@ -1,6 +1,8 @@
 import { richTextUtils, type Segment } from '../brand/RichText/utils/richTextUtils';
 import { designTokens } from '../design/designTokens';
 import type { TextElement } from '../design/types';
+import { textCurveUtils, type ArcLayout } from './textCurveUtils';
+import { textEffectUtils, type TextEffectStyle } from './textEffectUtils';
 
 const ACCENT_PADDING_EM = 0.12;
 const ACCENT_MARGIN_EM = -0.04;
@@ -16,11 +18,17 @@ const OUTLINE_WIDTH = 3;
 const WRAP_TOLERANCE = 0.5;
 const BALANCE_STEPS = 14;
 const PRETTY_MIN_FILL = 0.8;
+const BULLET_SIZE_EM = 0.3;
+const BULLET_INDENT_EM = 0.9;
+const NUMBER_GAP_EM = 0.45;
+const BULLET_CENTER_EM = 0.27;
 
 type TextStyle = Pick<
   TextElement,
   'text' | 'font' | 'fontSize' | 'fontWeight' | 'letterSpacing' | 'lineHeight' | 'uppercase' | 'marker' | 'width'
 > & {
+  list?: TextElement['list'];
+  curve?: number;
   align?: TextElement['align'];
   balance?: boolean;
   pretty?: boolean;
@@ -40,8 +48,21 @@ type LayoutRun = {
   width: number;
 };
 
+type ListPrefix = {
+  kind: NonNullable<TextElement['list']>;
+  text: string;
+  x: number;
+};
+
+type WrappedLine = {
+  items: Item[];
+  indent: number;
+  prefix: string | null;
+};
+
 type LayoutLine = {
   runs: LayoutRun[];
+  prefix: ListPrefix | null;
   x: number;
   width: number;
   top: number;
@@ -58,6 +79,7 @@ type TextLayout = {
   letterSpacing: number;
   font: string;
   hasMarker: boolean;
+  arc: ArcLayout | null;
 };
 
 type TextColors = {
@@ -262,8 +284,7 @@ const avoidOrphan = (lines: Item[][], measurer: Measurer) => {
   ];
 };
 
-const balanceSegments = (segments: Segment[], isFirst: boolean, measurer: Measurer) => {
-  const { maxWidth } = measurer;
+const balanceSegments = (segments: Segment[], isFirst: boolean, measurer: Measurer, maxWidth: number) => {
   const greedy = avoidOrphan(wrapSegments(segments, maxWidth, isFirst, measurer), measurer);
   if (!measurer.style.balance || greedy.length < 2 || !Number.isFinite(maxWidth)) return greedy;
 
@@ -283,13 +304,39 @@ const balanceSegments = (segments: Segment[], isFirst: boolean, measurer: Measur
   return best;
 };
 
+const getListLabels = (paragraphs: Segment[][], list: TextStyle['list']) => {
+  let count = 0;
+  return paragraphs.map((segments) => {
+    const isEmpty = !segments.some((segment) => segment.text.trim());
+    if (!list || isEmpty) return null;
+
+    count += 1;
+    return list === 'number' ? `${count}.` : '';
+  });
+};
+
+const getListIndent = (labels: (string | null)[], measurer: Measurer) => {
+  const { style, fontSize, context, letterSpacing } = measurer;
+  if (!style.list) return 0;
+  if (style.list === 'bullet') return BULLET_INDENT_EM * fontSize;
+
+  const widest = Math.max(0, ...labels.map((label) => (label ? measureWidth(context, label, letterSpacing) : 0)));
+  return widest + NUMBER_GAP_EM * fontSize;
+};
+
 const wrapText = (measurer: Measurer) => {
   const { style } = measurer;
   const text = style.uppercase ? style.text.toUpperCase() : style.text;
-  const wrapped: Item[][] = [];
+  const paragraphs = richTextUtils.parse(text.replace(/ {2,}/g, ' '));
+  const labels = getListLabels(paragraphs, style.list);
+  const listIndent = getListIndent(labels, measurer);
+  const wrapped: WrappedLine[] = [];
 
-  richTextUtils.parse(text.replace(/ {2,}/g, ' ')).forEach((segments) => {
-    wrapped.push(...balanceSegments(segments, wrapped.length === 0, measurer));
+  paragraphs.forEach((segments, paragraphIndex) => {
+    const label = labels[paragraphIndex];
+    const indent = label === null ? 0 : listIndent;
+    const lines = balanceSegments(segments, wrapped.length === 0, measurer, measurer.maxWidth - indent);
+    lines.forEach((items, lineIndex) => wrapped.push({ items, indent, prefix: lineIndex === 0 ? label : null }));
   });
 
   return wrapped;
@@ -320,20 +367,51 @@ type LineMetrics = {
   descent: number;
 };
 
-const buildLine = (items: Item[], index: number, measurer: Measurer, metrics: LineMetrics): LayoutLine => {
-  const { maxWidth } = measurer;
+const buildLine = (wrappedLine: WrappedLine, index: number, measurer: Measurer, metrics: LineMetrics): LayoutLine => {
+  const { maxWidth, style } = measurer;
   const { lineHeight, ascent, descent } = metrics;
-  const offset = index === 0 ? measurer.markerWidth : 0;
-  const contentWidth = offset + measureItems(items, measurer);
+  const markerOffset = index === 0 ? measurer.markerWidth : 0;
+  const offset = markerOffset + wrappedLine.indent;
+  const contentWidth = offset + measureItems(wrappedLine.items, measurer);
   const boxWidth = Number.isFinite(maxWidth) ? maxWidth : contentWidth;
-  const x = getAlignedX(measurer.style.align ?? 'left', boxWidth, contentWidth);
+  const x = getAlignedX(style.align ?? 'left', boxWidth, contentWidth);
   const top = index * lineHeight;
   const baseline = top + (lineHeight - (ascent + descent)) / 2 + ascent;
+  const prefix =
+    wrappedLine.prefix !== null && style.list
+      ? { kind: style.list, text: wrappedLine.prefix, x: x + markerOffset }
+      : null;
 
-  return { runs: buildRuns(items, x + offset, measurer), x, width: contentWidth, top, baseline };
+  return { runs: buildRuns(wrappedLine.items, x + offset, measurer), prefix, x, width: contentWidth, top, baseline };
+};
+
+const layoutArc = (style: TextStyle, curve: number): TextLayout => {
+  const straight = layoutText({
+    ...style,
+    text: style.text.replace(/\n+/g, ' '),
+    width: Infinity,
+    list: undefined,
+    marker: false,
+    curve: 0,
+  });
+  const context = getMeasureContext();
+  context.font = straight.font;
+  const characters = straight.lines[0]?.runs.flatMap((run) => [...run.text]) ?? [];
+  const advances = characters.map((character) => measureWidth(context, character, straight.letterSpacing));
+  const arc = textCurveUtils.layoutArc({
+    characters,
+    advances,
+    curve,
+    ascent: straight.ascent,
+    descent: straight.descent,
+  });
+
+  return { ...straight, lines: [], width: arc.width, height: arc.height, arc };
 };
 
 const layoutText = (style: TextStyle): TextLayout => {
+  if (style.curve) return layoutArc(style, style.curve);
+
   const measurer = createMeasurer(style);
   const { context, fontSize, letterSpacing, maxWidth } = measurer;
   const font = getFont(style);
@@ -356,6 +434,7 @@ const layoutText = (style: TextStyle): TextLayout => {
     letterSpacing,
     font,
     hasMarker: Boolean(style.marker),
+    arc: null,
   };
 };
 
@@ -426,17 +505,88 @@ const drawLine = (context: CanvasRenderingContext2D, layout: TextLayout, line: L
   });
 };
 
-const drawLayout = (context: CanvasRenderingContext2D, layout: TextLayout, colors: TextColors) => {
+const drawPrefix = (context: CanvasRenderingContext2D, layout: TextLayout, line: LayoutLine, color: string) => {
+  const { prefix } = line;
+  if (!prefix) return;
+
+  context.fillStyle = color;
+  if (prefix.kind === 'number') {
+    fillSpacedText(context, { text: prefix.text, x: prefix.x, y: line.baseline, letterSpacing: layout.letterSpacing });
+    return;
+  }
+  const size = BULLET_SIZE_EM * layout.fontSize;
+  const centerY = line.baseline - BULLET_CENTER_EM * layout.fontSize;
+  context.fillRect(prefix.x, centerY - size / 2, size, size);
+};
+
+const drawArc = (context: CanvasRenderingContext2D, arc: ArcLayout, colors: TextColors) => {
+  arc.glyphs.forEach((glyph) => {
+    context.save();
+    context.translate(glyph.x, glyph.y);
+    context.rotate(glyph.rotation);
+    if (colors.outline) {
+      context.strokeStyle = colors.outline;
+      context.lineWidth = OUTLINE_WIDTH;
+      context.lineJoin = 'round';
+      context.strokeText(glyph.text, 0, 0);
+    } else {
+      context.fillStyle = colors.text;
+      context.fillText(glyph.text, 0, 0);
+    }
+    context.restore();
+  });
+};
+
+const drawContent = (context: CanvasRenderingContext2D, layout: TextLayout, colors: TextColors) => {
+  if (layout.arc) return drawArc(context, layout.arc, colors);
+
+  layout.lines.forEach((line, lineIndex) => {
+    if (layout.hasMarker && lineIndex === 0) drawMarker(context, layout, line, colors.marker);
+    drawPrefix(context, layout, line, colors.marker);
+    drawLine(context, layout, line, colors);
+  });
+};
+
+const getContentBox = (layout: TextLayout) => {
+  if (layout.arc || !layout.lines.length) return { x: 0, y: 0, width: layout.width, height: layout.height };
+
+  const left = Math.min(...layout.lines.map((line) => line.x));
+  const right = Math.max(...layout.lines.map((line) => line.x + line.width));
+  return { x: left, y: 0, width: right - left, height: layout.height };
+};
+
+const toSingleColor = (colors: TextColors, color: string): TextColors => ({
+  text: color,
+  accent: color,
+  onAccent: color,
+  mute: color,
+  marker: color,
+  outline: colors.outline ? color : undefined,
+});
+
+const drawLayout = (
+  context: CanvasRenderingContext2D,
+  layout: TextLayout,
+  colors: TextColors,
+  effect: TextEffectStyle | null = null,
+) => {
   context.save();
   setPreciseRendering(context);
   context.font = layout.font;
   context.textBaseline = 'alphabetic';
   context.textAlign = 'left';
 
-  layout.lines.forEach((line, lineIndex) => {
-    if (layout.hasMarker && lineIndex === 0) drawMarker(context, layout, line, colors.marker);
-    drawLine(context, layout, line, colors);
-  });
+  const draw = (color?: string) => drawContent(context, layout, color ? toSingleColor(colors, color) : colors);
+  if (effect) {
+    textEffectUtils.drawWithEffect(context, {
+      effect,
+      fontSize: layout.fontSize,
+      box: getContentBox(layout),
+      drawContent: draw,
+    });
+  } else {
+    draw();
+  }
 
   context.restore();
 };

@@ -4,6 +4,7 @@ import { ui } from '../../content/ui';
 import { selectionUtils, type AlignMode, type DistributeAxis } from '../../design/selectionUtils';
 import type { DesignElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
+import { useTextStyleClipboard } from '../../hooks/useTextStyleClipboard';
 import { AlignButtons } from '../AlignButtons/AlignButtons';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './SelectionProperties.module.scss';
@@ -22,6 +23,7 @@ type SelectionPropertiesProps = {
 
 const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) => {
   const { document, updateElements, groupElements, ungroupElements, duplicateElements, removeElements } = useDesign();
+  const textStyle = useTextStyleClipboard();
   const [alignTarget, setAlignTarget] = useState<AlignTarget>('selection');
   const texts = ui.freeMode.selection;
   const arrange = ui.freeMode.arrange;
@@ -30,6 +32,7 @@ const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) =>
   const movable = selection.filter((element) => !element.locked);
   const isGroup = selectionUtils.isWholeGroup(ids, document.elements);
   const hasGroup = selection.some((element) => element.groupId);
+  const canPasteStyle = textStyle.hasCopiedStyle && movable.some((element) => element.type === 'text');
   const canDistribute = movable.length >= selectionUtils.MIN_DISTRIBUTED;
   const { width, height } = FORMATS[document.format];
   const page = { x: 0, y: 0, width, height };
@@ -89,6 +92,12 @@ const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) =>
           </div>
           {!canDistribute && <p className={styles.hint}>{arrange.distributeHint}</p>}
         </div>
+      )}
+
+      {canPasteStyle && (
+        <button type="button" className={styles.groupButton} onClick={() => textStyle.pasteStyle(selection)}>
+          {ui.freeMode.textMore.pasteStyle}
+        </button>
       )}
 
       <button type="button" className={styles.groupButton} onClick={handleGroupToggle}>

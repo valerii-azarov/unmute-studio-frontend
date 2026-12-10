@@ -1,0 +1,28 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  @include field-label;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice,
+.choiceActive {
+  @include tool-button;
+  padding: 8px 6px;
+}
+
+.choiceActive {
+  border-color: $lime;
+  color: $lime;
+}

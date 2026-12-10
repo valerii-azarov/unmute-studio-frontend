@@ -4,7 +4,8 @@ import type { ElementPatch } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { RangeField } from '../RangeField/RangeField';
 
-type RangeProperty = 'fontSize' | 'lineHeight' | 'strokeWidth' | 'cornerRadius';
+type RangeProperty =
+  'fontSize' | 'lineHeight' | 'strokeWidth' | 'cornerRadius' | 'letterSpacing' | 'effectStrength' | 'curve';
 
 type ElementRangeFieldProps = {
   elementId: string;

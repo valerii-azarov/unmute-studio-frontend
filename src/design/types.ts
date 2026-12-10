@@ -11,6 +11,10 @@ type TextAlign = 'left' | 'center' | 'right';
 
 type ShapeKind = 'rect' | 'ellipse' | 'line';
 
+type TextEffect = 'shadow' | 'plate' | 'glow' | 'echo';
+
+type TextList = 'bullet' | 'number';
+
 type ElementBase = {
   id: string;
   x: number;
@@ -42,6 +46,11 @@ type TextElement = ElementBase & {
   outline?: boolean;
   balance?: boolean;
   pretty?: boolean;
+  effect?: TextEffect;
+  effectColor?: ColorToken;
+  effectStrength?: number;
+  list?: TextList;
+  curve?: number;
 };
 
 type ImageElement = ElementBase & {
@@ -139,5 +148,7 @@ export type {
   SaveStatus,
   ShapeElement,
   TextAlign,
+  TextEffect,
   TextElement,
+  TextList,
 };

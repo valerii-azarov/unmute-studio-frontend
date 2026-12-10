@@ -4,6 +4,7 @@ import { brandDrawUtils } from '../utils/brandDrawUtils';
 import type { LoadedImage } from '../utils/imageFileUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
+import { textStyles, type TextPreset } from './textStyles';
 import type {
   BrandElement,
   BrandKind,
@@ -25,49 +26,11 @@ const LOGO_HEIGHT = 80;
 const WAVE_HEIGHT = 80;
 const WAVE_BASE_HEIGHT = 48;
 
-type TextPreset = 'heading' | 'body' | 'script';
-
 type ShapePreset = 'rect' | 'ellipse' | 'line' | 'muteLine' | 'plate' | 'disc';
 
 type CreatedElement = {
   element: DesignElement;
   index?: number;
-};
-
-const TEXT_PRESETS: Record<TextPreset, Omit<TextElement, keyof ElementGeometry | 'type' | 'id' | 'text'>> = {
-  heading: {
-    font: 'display',
-    fontSize: 120,
-    fontWeight: 800,
-    align: 'left',
-    color: 'fg',
-    lineHeight: 0.98,
-    letterSpacing: -0.045,
-  },
-  body: {
-    font: 'body',
-    fontSize: 34,
-    fontWeight: 500,
-    align: 'left',
-    color: 'fg-2',
-    lineHeight: 1.38,
-    letterSpacing: 0,
-  },
-  script: {
-    font: 'script',
-    fontSize: 80,
-    fontWeight: 400,
-    align: 'left',
-    color: 'fg',
-    lineHeight: 1.1,
-    letterSpacing: 0,
-  },
-};
-
-const TEXT_WIDTHS: Record<TextPreset, number> = {
-  heading: 920,
-  body: 700,
-  script: 600,
 };
 
 type Point = {
@@ -133,9 +96,9 @@ const place = (document: DesignDocument, width: number, height: number): Element
 };
 
 const createText = (preset: TextPreset, document: DesignDocument): CreatedElement => {
-  const style = TEXT_PRESETS[preset];
+  const style = textStyles.TEXT_PRESETS[preset];
   const text = ui.freeMode.samples[preset];
-  const width = TEXT_WIDTHS[preset];
+  const width = textStyles.TEXT_PRESET_WIDTHS[preset];
   const height = textLayoutUtils.layoutText({ ...style, text, width }).height;
   return { element: { ...style, ...place(document, width, height), type: 'text', id: createId(), text } };
 };
@@ -218,4 +181,4 @@ const elementFactory = {
   createBrand,
 };
 
-export { elementFactory, type ShapePreset, type TextPreset };
+export { elementFactory, type ShapePreset };

@@ -49,12 +49,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
           </>
         );
       case 'text':
-        return (
-          <>
-            <AddElements group="text" />
-            <ComingSoon items={['textStyles', 'textEffects']} />
-          </>
-        );
+        return <AddElements group="text" />;
       case 'photos':
         return (
           <>

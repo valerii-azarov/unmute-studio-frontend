@@ -52,7 +52,15 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
   const renderContent = () => {
     switch (element.type) {
       case 'text':
-        return layout && <RichTextNode layout={layout} colors={elementNodeUtils.getTextColors(element, palette)} />;
+        return (
+          layout && (
+            <RichTextNode
+              layout={layout}
+              colors={elementNodeUtils.getTextColors(element, palette)}
+              effect={elementNodeUtils.getTextEffect(element, palette)}
+            />
+          )
+        );
       case 'image':
         return (
           <ImageNode
