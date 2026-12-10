@@ -148,8 +148,11 @@ $panel-width: 400px;
   grid-area: toolbar;
   display: flex;
   justify-content: center;
+  justify-content: safe center;
   gap: 6px;
-  padding: 10px 16px;
+  overflow-x: auto;
+  padding: 10px 12px;
+  scrollbar-width: none;
   border-top: 1px solid $line;
 
   @media (min-width: $bp-desktop) {
@@ -162,6 +165,12 @@ $panel-width: 400px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: none;
+
+  @media (max-width: $bp-desktop - 1px) {
+    padding: 0 10px;
+    gap: 5px;
+  }
   user-select: none;
   touch-action: manipulation;
 
@@ -173,6 +182,10 @@ $panel-width: 400px;
   &:disabled {
     opacity: 0.5;
     cursor: default;
+  }
+  &[aria-pressed='true'] {
+    border-color: $lime;
+    color: $lime;
   }
 }
 

@@ -18,6 +18,7 @@ type FormDrawOptions = {
   focusY: number;
   cornerRadius: number;
   form: PhotoForm;
+  unit?: number;
 };
 
 const DEFAULT_FORM: PhotoForm = { mask: 'none', border: 'none', watermark: null, watermarkColor: 'paper' };
@@ -36,6 +37,19 @@ const LIME_WIDTH = 0.035;
 const WATERMARK_SIZE = 0.07;
 const WATERMARK_MIN = 16;
 const WATERMARK_MARGIN = 0.05;
+const WATERMARK_MAX_WIDTH = 0.8;
+const SQUARE_MASKS = new Set<MaskId>(['circle', 'disc', 'star', 'heart', 'hexagon']);
+const WATERMARK_AREAS: Record<MaskId, number> = {
+  none: 1,
+  arch: 0.85,
+  drop: 0.85,
+  ellipse: 0.7,
+  circle: 0.7,
+  disc: 0.7,
+  hexagon: 0.65,
+  heart: 0.5,
+  star: 0.26,
+};
 
 const getSquare = ({ x, y, width, height }: Rect, share = 0.5) => {
   const radius = Math.min(width, height) * share;
@@ -153,13 +167,14 @@ const scaleAround = (context: CanvasRenderingContext2D, rect: Rect, factor: numb
   context.translate(-centerX, -centerY);
 };
 
-const strokeBorder = (context: CanvasRenderingContext2D, form: PhotoForm, path: Path2D, rect: Rect) => {
+const strokeBorder = (context: CanvasRenderingContext2D, options: FormDrawOptions, path: Path2D, rect: Rect) => {
+  const { form, unit = 1 } = options;
   const minSide = Math.min(rect.width, rect.height);
   context.save();
   if (form.border === 'thin') {
     context.clip(path);
     context.strokeStyle = EFFECT_COLORS.paper;
-    context.lineWidth = THIN_WIDTH * 2;
+    context.lineWidth = THIN_WIDTH * unit * 2;
     context.stroke(path);
   }
   if (form.border === 'lime') {
@@ -172,7 +187,7 @@ const strokeBorder = (context: CanvasRenderingContext2D, form: PhotoForm, path: 
     const factor = 1 - (INSET_GAP * 2 * minSide) / Math.max(rect.width, rect.height);
     scaleAround(context, rect, factor);
     context.strokeStyle = EFFECT_COLORS.paper;
-    context.lineWidth = INSET_WIDTH / factor;
+    context.lineWidth = (INSET_WIDTH * unit) / factor;
     context.stroke(path);
   }
   context.restore();
@@ -205,12 +220,29 @@ const getWatermarkColor = (form: PhotoForm) => {
   return EFFECT_COLORS[isHidden ? 'ink' : form.watermarkColor];
 };
 
-const drawWatermark = (context: CanvasRenderingContext2D, form: PhotoForm, rect: Rect) => {
+const getWatermarkArea = (mask: MaskId, rect: Rect): Rect => {
+  const square = getSquare(rect, mask === 'disc' ? DISC_SHARE : 0.5);
+  const bounds = SQUARE_MASKS.has(mask)
+    ? { centerX: square.centerX, centerY: square.centerY, width: square.radius * 2, height: square.radius * 2 }
+    : { centerX: rect.x + rect.width / 2, centerY: rect.y + rect.height / 2, width: rect.width, height: rect.height };
+  const width = bounds.width * WATERMARK_AREAS[mask];
+  const height = bounds.height * WATERMARK_AREAS[mask];
+  return { x: bounds.centerX - width / 2, y: bounds.centerY - height / 2, width, height };
+};
+
+const getWatermarkSize = (area: Rect, photoRect: Rect, unit: number) => {
+  const preferred = Math.max(WATERMARK_MIN * unit, Math.min(photoRect.width, photoRect.height) * WATERMARK_SIZE);
+  const width = brandDrawUtils.getLogoWidth(preferred);
+  const fit = Math.min(1, (area.width * WATERMARK_MAX_WIDTH) / width);
+  return { width: width * fit, height: preferred * fit };
+};
+
+const drawWatermark = (context: CanvasRenderingContext2D, options: FormDrawOptions, area: Rect, photoRect: Rect) => {
+  const { form, unit = 1 } = options;
   if (!form.watermark) return;
 
-  const height = Math.max(WATERMARK_MIN, Math.min(rect.width, rect.height) * WATERMARK_SIZE);
-  const size = { width: brandDrawUtils.getLogoWidth(height), height };
-  const position = getWatermarkPosition(form.watermark, rect, size);
+  const size = getWatermarkSize(area, photoRect, unit);
+  const position = getWatermarkPosition(form.watermark, area, size);
   context.save();
   context.translate(position.x, position.y);
   brandDrawUtils.drawLogo(context, size.width, size.height, getWatermarkColor(form));
@@ -234,9 +266,11 @@ const draw = (context: CanvasRenderingContext2D, options: FormDrawOptions) => {
   const drawnRect = drawImage(context, options, photoRect);
   context.restore();
 
-  strokeBorder(context, form, path, maskFrame);
+  strokeBorder(context, options, path, maskFrame);
   if (form.mask === 'disc') strokeDiscRing(context, maskFrame);
-  drawWatermark(context, form, form.border === 'polaroid' ? { x: 0, y: 0, width, height } : drawnRect);
+  const watermarkArea =
+    form.border === 'polaroid' ? { x: 0, y: 0, width, height } : getWatermarkArea(form.mask, drawnRect);
+  drawWatermark(context, options, watermarkArea, drawnRect);
 };
 
 const normalize = (form: Partial<PhotoForm> | undefined): PhotoForm => ({ ...DEFAULT_FORM, ...form });

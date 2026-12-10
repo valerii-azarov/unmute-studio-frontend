@@ -29,6 +29,7 @@ import type {
 } from '../photo/photoTypes';
 import { useEscapeKey } from './useEscapeKey';
 import { useHistoryShortcuts } from './useHistoryShortcuts';
+import { usePhotoEditorShortcuts } from './usePhotoEditorShortcuts';
 import { useImageElement } from './useImageElement';
 import { usePhotoEditHistory } from './usePhotoEditHistory';
 
@@ -50,6 +51,8 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const history = usePhotoEditHistory(photoEditUtils.normalize(element.edits));
   const [tab, setTab] = useState<PhotoTab>('light');
   const [isComparing, setIsComparing] = useState(false);
+  const [isSplitView, setIsSplitView] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const straightenBaseRef = useRef<CropRect | null>(null);
   const { edits, preview, commit, apply } = history;
@@ -193,7 +196,24 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
 
   const resetAll = () => apply(DEFAULT_EDITS);
 
-  const done = () => onDone(photoEditUtils.isDefault(edits) ? undefined : edits);
+  const toggleSplitView = () => setIsSplitView((current) => !current);
+
+  const toggleShortcuts = () => setIsShortcutsOpen((current) => !current);
+
+  const closeShortcuts = () => setIsShortcutsOpen(false);
+
+  const done = () => {
+    if (image) onDone(photoEditUtils.isDefault(edits) ? undefined : edits);
+  };
+
+  usePhotoEditorShortcuts({
+    onDone: done,
+    onAuto: applyAuto,
+    onToggleSplit: toggleSplitView,
+    onToggleHelp: toggleShortcuts,
+    onTab: setTab,
+    onCompare: setIsComparing,
+  });
 
   return {
     image,
@@ -202,10 +222,15 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     view,
     cropRatio,
     isComparing,
+    isSplitView,
+    isShortcutsOpen,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
     setTab,
     setIsComparing,
+    toggleSplitView,
+    toggleShortcuts,
+    closeShortcuts,
     undo: history.undo,
     redo: history.redo,
     commit,

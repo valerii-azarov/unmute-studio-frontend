@@ -6,6 +6,7 @@ import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
 import { PhotoFormFields } from '../PhotoFormFields/PhotoFormFields';
+import { PhotoSaveActions } from '../PhotoSaveActions/PhotoSaveActions';
 import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
@@ -59,6 +60,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         unit="px"
         onChange={onChange}
       />
+      {!isPhotoMissing && <PhotoSaveActions element={element} />}
     </>
   );
 };

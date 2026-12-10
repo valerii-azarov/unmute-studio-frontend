@@ -5,6 +5,7 @@ import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
 import type { Histogram } from '../../photo/photoHistogramUtils';
 import type { CropRect, PhotoEdits, PhotoRegion } from '../../photo/photoTypes';
+import { CompareDivider } from '../CompareDivider/CompareDivider';
 import { CropOverlay } from '../CropOverlay/CropOverlay';
 import { RegionOverlay } from '../RegionOverlay/RegionOverlay';
 import styles from './PhotoPreview.module.scss';
@@ -14,6 +15,7 @@ type PhotoPreviewProps = {
   edits: PhotoEdits;
   isCropping: boolean;
   isOriginal: boolean;
+  isSplit: boolean;
   cropRatio: number | null;
   onCropPreview: (crop: CropRect) => void;
   onCropCommit: () => void;
@@ -27,10 +29,12 @@ type PhotoPreviewProps = {
 const PhotoPreview = (props: PhotoPreviewProps) => {
   const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
   const { elementWidth, region, onRegionPreview, onRegionCommit } = props;
+  const isSplit = props.isSplit && !isCropping && !isOriginal;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const decorRef = useRef<HTMLCanvasElement>(null);
+  const originalRef = useRef<HTMLCanvasElement>(null);
   const source = { width: image.naturalWidth, height: image.naturalHeight };
   const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
   const crop = isCropping ? photoGeometryUtils.FULL_CROP : edits.crop;
@@ -41,13 +45,26 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
 
   const decorUnit = displaySize.width / Math.max(elementWidth, 1);
 
-  usePhotoPreview({ canvasRef, decorRef, decorUnit, image, edits, crop, displaySize, isOriginal, onHistogram });
+  usePhotoPreview({
+    canvasRef,
+    decorRef,
+    originalRef,
+    isSplit,
+    decorUnit,
+    image,
+    edits,
+    crop,
+    displaySize,
+    isOriginal,
+    onHistogram,
+  });
 
   return (
     <div ref={boxRef} className={styles.box}>
       <div ref={frameRef} className={styles.frame} style={displaySize}>
         <canvas ref={decorRef} className={styles.decor} aria-hidden="true" />
         <canvas ref={canvasRef} className={styles.canvas} role="img" aria-label={ui.photoEditor.previewLabel} />
+        {isSplit && <CompareDivider containerRef={frameRef} originalRef={originalRef} />}
         {isCropping && (
           <CropOverlay
             containerRef={frameRef}

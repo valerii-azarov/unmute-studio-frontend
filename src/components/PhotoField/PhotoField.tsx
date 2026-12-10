@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import type { Photo } from '../../content/types';
 import { ui } from '../../content/ui';
+import { imageFileUtils } from '../../utils/imageFileUtils';
 import styles from './PhotoField.module.scss';
 
 const DEFAULT_POSITION_Y = 50;
@@ -14,10 +15,16 @@ const PhotoField = ({ photo, onChange }: PhotoFieldProps) => {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const pick = (file: File | undefined) => {
-    if (!file || !file.type.startsWith('image/')) return;
-    if (photo) URL.revokeObjectURL(photo.url);
-    onChange({ url: URL.createObjectURL(file), positionY: DEFAULT_POSITION_Y });
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+
+    try {
+      const image = await imageFileUtils.readImage(file);
+      if (photo) URL.revokeObjectURL(photo.url);
+      onChange({ url: image.url, positionY: DEFAULT_POSITION_Y });
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleRemove = () => {
@@ -34,7 +41,7 @@ const PhotoField = ({ photo, onChange }: PhotoFieldProps) => {
         id={id}
         className={styles.fileInput}
         type="file"
-        accept="image/*"
+        accept={imageFileUtils.IMAGE_ACCEPT}
         onChange={(event) => pick(event.target.files?.[0])}
       />
       {photo ? (

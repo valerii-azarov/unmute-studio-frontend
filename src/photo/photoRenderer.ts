@@ -15,6 +15,7 @@ type RenderOptions = {
   target: HTMLCanvasElement;
   crop?: CropRect;
   isOriginal?: boolean;
+  isFullSize?: boolean;
 };
 
 type CachedTexture = {
@@ -31,6 +32,7 @@ type Engine = {
 };
 
 const MAX_TEXTURE_SIDE = 2048;
+const FULL_TEXTURE_SIDE = 4096;
 const TEXTURE_CACHE_SIZE = 4;
 const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
 const TRANSPARENT = [0, 0, 0, 0] as const;
@@ -138,10 +140,10 @@ const getEngine = () => {
   return engine;
 };
 
-const getTextureSource = (source: HTMLImageElement): { pixels: TexImageSource; size: PhotoSize } => {
+const getTextureSource = (source: HTMLImageElement, maxSide: number): { pixels: TexImageSource; size: PhotoSize } => {
   const width = source.naturalWidth;
   const height = source.naturalHeight;
-  const factor = Math.min(1, MAX_TEXTURE_SIDE / Math.max(width, height));
+  const factor = Math.min(1, maxSide / Math.max(width, height));
   if (factor === 1) return { pixels: source, size: { width, height } };
 
   const canvas = document.createElement('canvas');
@@ -151,15 +153,8 @@ const getTextureSource = (source: HTMLImageElement): { pixels: TexImageSource; s
   return { pixels: canvas, size: { width: canvas.width, height: canvas.height } };
 };
 
-const uploadTexture = ({ gl, textures }: Engine, source: HTMLImageElement) => {
-  const cached = textures.get(source);
-  if (cached) {
-    textures.delete(source);
-    textures.set(source, cached);
-    return cached;
-  }
-
-  const { pixels, size } = getTextureSource(source);
+const createTexture = (gl: WebGL2RenderingContext, source: HTMLImageElement, maxSide: number): CachedTexture => {
+  const { pixels, size } = getTextureSource(source, maxSide);
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -170,8 +165,18 @@ const uploadTexture = ({ gl, textures }: Engine, source: HTMLImageElement) => {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return { texture, size };
+};
 
-  const entry = { texture, size };
+const uploadTexture = ({ gl, textures }: Engine, source: HTMLImageElement) => {
+  const cached = textures.get(source);
+  if (cached) {
+    textures.delete(source);
+    textures.set(source, cached);
+    return cached;
+  }
+
+  const entry = createTexture(gl, source, MAX_TEXTURE_SIDE);
   textures.set(source, entry);
   if (textures.size > TEXTURE_CACHE_SIZE) {
     const [oldest, oldestEntry] = textures.entries().next().value ?? [];
@@ -270,7 +275,10 @@ const render = (renderOptions: RenderOptions) => {
 
   const { gl, canvas } = current;
   gl.activeTexture(gl.TEXTURE0);
-  const texture = uploadTexture(current, options.source);
+  const fullSide = Math.min(FULL_TEXTURE_SIDE, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const texture = options.isFullSize
+    ? createTexture(gl, options.source, fullSide)
+    : uploadTexture(current, options.source);
   canvas.width = options.output.width;
   canvas.height = options.output.height;
   gl.viewport(0, 0, options.output.width, options.output.height);
@@ -281,9 +289,11 @@ const render = (renderOptions: RenderOptions) => {
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   copyToTarget(canvas, options);
+  if (options.isFullSize) gl.deleteTexture(texture.texture);
 };
 
 const photoRenderer = {
+  FULL_TEXTURE_SIDE,
   render,
 };
 

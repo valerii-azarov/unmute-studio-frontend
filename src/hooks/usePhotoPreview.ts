@@ -11,6 +11,8 @@ const MAX_PREVIEW_SIDE = 2048;
 type PhotoPreviewOptions = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
   decorRef: RefObject<HTMLCanvasElement | null>;
+  originalRef: RefObject<HTMLCanvasElement | null>;
+  isSplit: boolean;
   decorUnit: number;
   image: HTMLImageElement;
   edits: PhotoEdits;
@@ -52,7 +54,19 @@ const drawDecor = ({ decorCanvas, shape, edits, size, unit, pixelRatio, isHidden
 };
 
 const usePhotoPreview = (options: PhotoPreviewOptions) => {
-  const { canvasRef, decorRef, decorUnit, image, edits, crop, displaySize, isOriginal, onHistogram } = options;
+  const {
+    canvasRef,
+    decorRef,
+    originalRef,
+    isSplit,
+    decorUnit,
+    image,
+    edits,
+    crop,
+    displaySize,
+    isOriginal,
+    onHistogram,
+  } = options;
   const { width, height } = displaySize;
 
   useEffect(() => {
@@ -65,6 +79,8 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
       const source = { width: image.naturalWidth, height: image.naturalHeight };
       const output = photoGeometryUtils.getOutputSize(source, edits, crop, maxSide);
       photoRenderer.render({ source: image, edits, crop, output, target: canvas, isOriginal });
+      const original = isSplit ? originalRef.current : null;
+      if (original) photoRenderer.render({ source: image, edits, crop, output, target: original, isOriginal: true });
       drawDecor({
         decorCanvas: decorRef.current,
         shape: canvas,
@@ -79,7 +95,20 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [canvasRef, decorRef, decorUnit, image, edits, crop, width, height, isOriginal, onHistogram]);
+  }, [
+    canvasRef,
+    decorRef,
+    originalRef,
+    isSplit,
+    decorUnit,
+    image,
+    edits,
+    crop,
+    width,
+    height,
+    isOriginal,
+    onHistogram,
+  ]);
 };
 
 export { usePhotoPreview };

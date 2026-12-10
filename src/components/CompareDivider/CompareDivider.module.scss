@@ -1,0 +1,86 @@
+@use '../../styles/tokens' as *;
+
+.split {
+  position: absolute;
+  inset: 0;
+}
+
+.original {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.before,
+.after {
+  position: absolute;
+  top: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba($ink, 0.78);
+  @include hud-caption;
+  font-size: 10px;
+  color: $paper;
+  pointer-events: none;
+}
+
+.before {
+  left: 12px;
+}
+
+.after {
+  right: 12px;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: $touch-target;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+  transform: translateX(-50%);
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: $lime;
+  transform: translateX(-50%);
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: $lime;
+  color: $ink;
+  transform: translate(-50%, -50%);
+
+  .handle:focus-visible & {
+    box-shadow: 0 0 0 3px rgba($lime, 0.35);
+  }
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

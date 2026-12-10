@@ -27,7 +27,13 @@ const FileButton = ({ className, children, onImage }: FileButtonProps) => {
   return (
     <label htmlFor={id} className={classNameUtils.join(styles.button, className)}>
       {children}
-      <input id={id} className={styles.input} type="file" accept="image/*" onChange={handleChange} />
+      <input
+        id={id}
+        className={styles.input}
+        type="file"
+        accept={imageFileUtils.IMAGE_ACCEPT}
+        onChange={handleChange}
+      />
     </label>
   );
 };

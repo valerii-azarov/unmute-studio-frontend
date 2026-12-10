@@ -1,0 +1,36 @@
+@use '../../styles/tokens' as *;
+
+.save {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.button {
+  @include tool-button;
+  @include tool-button-disabled;
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.error {
+  margin: 0;
+  color: $error;
+  font-size: 13px;
+  line-height: 1.4;
+}

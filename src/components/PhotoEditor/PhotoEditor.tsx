@@ -17,6 +17,7 @@ import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
+import { PhotoShortcuts } from '../PhotoShortcuts/PhotoShortcuts';
 import { PhotoStyleTools } from '../PhotoStyleTools/PhotoStyleTools';
 import { PhotoToningTools } from '../PhotoToningTools/PhotoToningTools';
 import styles from './PhotoEditor.module.scss';
@@ -187,6 +188,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             edits={edits}
             isCropping={isCropping}
             isOriginal={editor.isComparing}
+            isSplit={editor.isSplitView}
             cropRatio={editor.cropRatio}
             onCropPreview={editor.changeCrop}
             onCropCommit={editor.commit}
@@ -209,6 +211,18 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
           </svg>
           {texts.compare}
         </button>
+        <button
+          type="button"
+          className={styles.tool}
+          aria-pressed={editor.isSplitView}
+          title={texts.split.hint}
+          onClick={editor.toggleSplitView}
+        >
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4" />
+          </svg>
+          {texts.split.button}
+        </button>
         <button type="button" className={styles.tool} onClick={editor.applyAuto} disabled={!image}>
           <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
@@ -219,6 +233,11 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
         <button type="button" className={styles.tool} onClick={editor.resetAll}>
           {texts.resetAll}
         </button>
+        <PhotoShortcuts
+          isOpen={editor.isShortcutsOpen}
+          onToggle={editor.toggleShortcuts}
+          onClose={editor.closeShortcuts}
+        />
       </div>
 
       <div className={styles.panel}>
