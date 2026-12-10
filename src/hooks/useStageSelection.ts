@@ -29,11 +29,10 @@ const getRect = (start: Point, end: Point) => ({
 });
 
 const findElementsIn = (stage: Konva.Stage, rect: ReturnType<typeof getRect>) => {
-  const layer = stage.getLayers()[0];
   return stage
     .find('.element')
     .filter((node) => node.isListening() && node.isVisible())
-    .filter((node) => Konva.Util.haveIntersection(rect, node.getClientRect({ relativeTo: layer })))
+    .filter((node) => Konva.Util.haveIntersection(rect, node.getClientRect({ relativeTo: stage })))
     .map((node) => node.id());
 };
 

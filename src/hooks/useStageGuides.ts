@@ -82,12 +82,12 @@ const useStageGuides = (options: StageGuidesOptions) => {
   const handleDragMove = (event: KonvaEventObject<DragEvent>) => {
     const node = event.target;
     const targets = targetsRef.current;
-    const layer = node.getLayer();
-    if (node !== leadRef.current || !targets || !layer) return;
+    const stage = node.getStage();
+    if (node !== leadRef.current || !targets || !stage) return;
     if (event.evt?.altKey) return drawGuides(NO_GUIDES);
 
     const nodes = getMovedNodes(node);
-    const box = guideUtils.getUnion(nodes.map((moved) => moved.getClientRect({ relativeTo: layer })));
+    const box = guideUtils.getUnion(nodes.map((moved) => moved.getClientRect({ relativeTo: stage })));
     const threshold = guideUtils.getThreshold(scale);
     const snapX = guideUtils.findAxisSnap('x', box, targets, threshold);
     const snapY = guideUtils.findAxisSnap('y', box, targets, threshold);

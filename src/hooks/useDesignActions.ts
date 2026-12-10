@@ -3,6 +3,7 @@ import type { Theme } from '../content/types';
 import type { ReplaceOptions, UpdateOptions } from '../context/designContext';
 import { elementFactory } from '../design/elementFactory';
 import type { HistoryAction } from '../design/history';
+import { pageUtils, type PagesResult } from '../design/pageUtils';
 import { selectionUtils } from '../design/selectionUtils';
 import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from '../design/types';
 
@@ -14,13 +15,20 @@ type DesignActionsOptions = {
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
   setEditingId: Dispatch<SetStateAction<string | null>>;
   setFramingId: Dispatch<SetStateAction<string | null>>;
+  setPageIndex: Dispatch<SetStateAction<number>>;
+  pageIndexRef: RefObject<number>;
 };
 
 const useDesignActions = (options: DesignActionsOptions) => {
-  const { dispatch, documentRef, setSelectedIds, setEditingId, setFramingId } = options;
+  const { dispatch, documentRef, setSelectedIds, setEditingId, setFramingId, setPageIndex, pageIndexRef } = options;
 
   return useMemo(() => {
     const getElements = () => documentRef.current.elements;
+
+    const toCurrentPage = (elements: DesignElement[]) => {
+      const offset = pageIndexRef.current * pageUtils.getPageWidth(documentRef.current);
+      return pageUtils.shiftElements(elements, offset);
+    };
 
     const clearModes = () => {
       setEditingId(null);
@@ -53,20 +61,64 @@ const useDesignActions = (options: DesignActionsOptions) => {
 
     const load = (document: DesignDocument) => {
       setSelectedIds([]);
+      setPageIndex(0);
       clearModes();
       dispatch({ type: 'load', document });
     };
 
     const addElement = (element: DesignElement, options?: { index?: number }) => {
-      dispatch({ type: 'addElement', element, index: options?.index });
+      const [placed] = toCurrentPage([element]);
+      dispatch({ type: 'addElement', element: placed, index: options?.index });
       setSelectedIds([element.id]);
       clearModes();
     };
 
     const addElements = (elements: DesignElement[]) => {
-      dispatch({ type: 'addElements', elements });
+      dispatch({ type: 'addElements', elements: toCurrentPage(elements) });
       setSelectedIds(elements.map((element) => element.id));
       clearModes();
+    };
+
+    const showPage = (index: number) => {
+      applySelection([]);
+      setPageIndex(index);
+    };
+
+    const applyPages = (result: PagesResult, nextIndex: number) => {
+      dispatch({ type: 'setPages', elements: result.elements, pageCount: result.pageCount });
+      showPage(nextIndex);
+    };
+
+    const getPageOperation = () => ({ document: documentRef.current, index: pageIndexRef.current });
+
+    const addPage = () => {
+      const operation = getPageOperation();
+      if (!pageUtils.canAddPage(operation.document)) return;
+
+      applyPages(pageUtils.insertPage({ ...operation, index: operation.index + 1 }), operation.index + 1);
+    };
+
+    const duplicatePage = () => {
+      const operation = getPageOperation();
+      if (!pageUtils.canAddPage(operation.document)) return;
+
+      applyPages(pageUtils.duplicatePage(operation, elementFactory.createId), operation.index + 1);
+    };
+
+    const removePage = () => {
+      const operation = getPageOperation();
+      const pageCount = pageUtils.getPageCount(operation.document);
+      if (pageCount < 2) return;
+
+      applyPages(pageUtils.removePage(operation), Math.min(operation.index, pageCount - 2));
+    };
+
+    const movePage = (toIndex: number) => {
+      const operation = getPageOperation();
+      const isInside = toIndex >= 0 && toIndex < pageUtils.getPageCount(operation.document);
+      if (!isInside || toIndex === operation.index) return;
+
+      applyPages(pageUtils.swapPages(operation, toIndex), toIndex);
     };
 
     const removeElements = (ids: string[]) => {
@@ -149,11 +201,16 @@ const useDesignActions = (options: DesignActionsOptions) => {
       ungroupElements,
       setTheme,
       moveElement,
+      setPageIndex: showPage,
+      addPage,
+      duplicatePage,
+      removePage,
+      movePage,
       undo,
       redo,
       endCoalesce,
     };
-  }, [dispatch, documentRef, setSelectedIds, setEditingId, setFramingId]);
+  }, [dispatch, documentRef, setSelectedIds, setEditingId, setFramingId, setPageIndex, pageIndexRef]);
 };
 
 export { useDesignActions };

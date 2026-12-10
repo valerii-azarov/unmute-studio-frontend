@@ -38,7 +38,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
               onReset={onReset}
               onRestart={onRestart}
             />
-            <ComingSoon items={['pages', 'templates']} />
+            <ComingSoon items={['templates']} />
           </>
         );
       case 'elements':

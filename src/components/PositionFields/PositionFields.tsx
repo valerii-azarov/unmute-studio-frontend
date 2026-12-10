@@ -4,6 +4,7 @@ import type { Format } from '../../content/types';
 import { ui } from '../../content/ui';
 import { selectionUtils, type AlignMode } from '../../design/selectionUtils';
 import type { DesignElement, ElementPatch } from '../../design/types';
+import { useDesign } from '../../hooks/useDesign';
 import { AlignButtons } from '../AlignButtons/AlignButtons';
 import { NumberField } from '../NumberField/NumberField';
 import styles from './PositionFields.module.scss';
@@ -30,6 +31,7 @@ const normalizeAngle = (angle: number) => {
 };
 
 const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
+  const { pageOffset } = useDesign();
   const texts = ui.freeMode.arrange;
   const anchors = elementNodeUtils.getAnchors(element);
   const isText = element.type === 'text';
@@ -37,6 +39,7 @@ const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
   const hasFreeHeight = anchors.includes('top-center');
   const isProportional = !isText && !anchors.includes('middle-left');
   const height = selectionUtils.getHeight(element);
+  const pageX = element.x - pageOffset;
   const flips: FlipOption[] = [
     { key: 'flipX', label: texts.flipX, isActive: Boolean(element.flipX) },
     { key: 'flipY', label: texts.flipY, isActive: Boolean(element.flipY) },
@@ -44,9 +47,11 @@ const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
 
   const handleAlign = (mode: AlignMode) => {
     const { width, height: pageHeight } = FORMATS[format];
-    const [update] = selectionUtils.align([element], mode, { x: 0, y: 0, width, height: pageHeight });
+    const [update] = selectionUtils.align([element], mode, { x: pageOffset, y: 0, width, height: pageHeight });
     onChange(update.patch);
   };
+
+  const handleX = (value: number) => onChange({ x: value + pageOffset });
 
   const handleWidth = (value: number) => {
     const width = Math.max(MIN_SIZE, value);
@@ -67,7 +72,7 @@ const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
       <h3 className={styles.title}>{texts.title}</h3>
       {!isLocked && <AlignButtons label={texts.alignToPage} onAlign={handleAlign} />}
       <div className={styles.grid}>
-        <NumberField label={texts.x} value={element.x} isDisabled={isLocked} onCommit={(x) => onChange({ x })} />
+        <NumberField label={texts.x} value={pageX} isDisabled={isLocked} onCommit={handleX} />
         <NumberField label={texts.y} value={element.y} isDisabled={isLocked} onCommit={(y) => onChange({ y })} />
         <NumberField label={texts.width} value={element.width} isDisabled={isLocked} onCommit={handleWidth} />
         <NumberField

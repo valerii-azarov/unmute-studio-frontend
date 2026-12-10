@@ -10,6 +10,11 @@ const TITLE_STEPS: Record<Format, [number, number][]> = {
     [30, 100],
     [Infinity, 84],
   ],
+  square: [
+    [16, 104],
+    [30, 88],
+    [Infinity, 76],
+  ],
   story: [
     [16, 136],
     [30, 116],

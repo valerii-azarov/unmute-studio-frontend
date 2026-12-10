@@ -1,6 +1,7 @@
 import { layoutConfig } from '../config/layoutConfig';
 import { transitionConfig } from '../config/transitionConfig';
 import { FORMAT_RATIOS } from '../content/formats';
+import { isFormat } from '../content/ids';
 import { routeUtils } from '../routes/utils/routeUtils';
 import { asyncUtils } from '../utils/asyncUtils';
 import { animationUtils, type Box } from './animationUtils';
@@ -18,7 +19,7 @@ const RETARGET_MIN_SHARE = 0.45;
 const RETARGET_THRESHOLD_PX = 1.5;
 const OPEN_SHARES = { homeRecede: 0.55, editorFadeIn: 0.4, snapshotFadeIn: 0.25 };
 const CLOSE_SHARES = { editorFadeOut: 0.2, homeFadeIn: 0.45, cardFadeIn: 0.35, cardFadeDelay: 0.55 };
-const DESKTOP_LAYOUT = { panel: 420, padding: 40, sizeLabel: 34 };
+const DESKTOP_LAYOUT = { panel: 420, padding: 40, pageStrip: 80 };
 const MOBILE_LAYOUT = { header: 68, stageTop: 4, side: 16, maxHeightShare: 0.62 };
 const MAX_SNAPSHOT_PIXEL_RATIO = 2;
 const GHOST_Z_INDEX = '1000';
@@ -32,12 +33,12 @@ const fitBox = (area: Box, ratio: number): Box => {
 const estimateStage = (ratio: number): Box => {
   const { innerWidth: width, innerHeight: height } = window;
   if (width >= layoutConfig.desktopMinWidth) {
-    const { panel, padding, sizeLabel } = DESKTOP_LAYOUT;
+    const { panel, padding, pageStrip } = DESKTOP_LAYOUT;
     const area = {
       left: panel + padding,
       top: padding,
       width: width - panel - padding * 2,
-      height: height - padding * 2 - sizeLabel,
+      height: height - padding * 2 - pageStrip,
     };
     return fitBox(area, ratio);
   }
@@ -48,7 +49,7 @@ const estimateStage = (ratio: number): Box => {
 };
 
 const getFormatRatio = (card: HTMLElement) => {
-  return card.dataset.format === 'story' ? FORMAT_RATIOS.story : FORMAT_RATIOS.post;
+  return isFormat(card.dataset.format) ? FORMAT_RATIOS[card.dataset.format] : FORMAT_RATIOS.post;
 };
 
 const isSameBox = (first: Box, second: Box) => {

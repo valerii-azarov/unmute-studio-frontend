@@ -9,14 +9,17 @@ import { elementNodeUtils } from '../../canvas/ElementNode/utils/elementNodeUtil
 import { layoutConfig } from '../../config/layoutConfig';
 import { FORMATS } from '../../content/formats';
 import { designTokens } from '../../design/designTokens';
+import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { usePhotoDrop } from '../../hooks/usePhotoDrop';
+import { usePageThumbnails } from '../../hooks/usePageThumbnails';
 import { useStageFileDrop } from '../../hooks/useStageFileDrop';
 import { useStageGuides } from '../../hooks/useStageGuides';
 import { useStageSelection } from '../../hooks/useStageSelection';
 import { useTransformerAttach } from '../../hooks/useTransformerAttach';
+import { PageStrip } from '../PageStrip/PageStrip';
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import styles from './DesignStage.module.scss';
 
@@ -66,11 +69,12 @@ const keepMinimumBox = (oldBox: Box, newBox: Box) => {
 
 type DesignStageProps = {
   stageRef: RefObject<Konva.Stage | null>;
+  onDownloadPage: () => void;
 };
 
-const DesignStage = ({ stageRef }: DesignStageProps) => {
+const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
-  const { selectOnly, framingId, endCoalesce } = useDesign();
+  const { selectOnly, framingId, endCoalesce, pageOffset, pageCount } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const gestureRef = useRef(0);
@@ -79,6 +83,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
   const scale = useScaleToFit(boxRef, width, height);
   const palette = designTokens.PALETTES[document.theme];
   const editing = selected?.type === 'text' && editingId === selected.id ? selected : null;
+  const editingOnPage = editing ? { ...editing, x: editing.x - pageOffset } : null;
   const isMultiple = selection.length > 1;
   const isLocked = selection.some((element) => element.locked);
   const singleAnchors = selected ? elementNodeUtils.getAnchors(selected) : [];
@@ -98,6 +103,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
     selectedIds,
   });
 
+  const thumbnails = usePageThumbnails({ stageRef, document, pageCount });
   const photoDrop = usePhotoDrop({ stageRef, scale });
   const fileDrop = useStageFileDrop({ stageRef, photoDrop });
 
@@ -184,21 +190,22 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               onDragMove={handleDragMove}
               onDragEnd={handleDragEnd}
             >
-              <Layer>
-                <Rect name="background" width={width} height={height} fill={palette[document.background]} />
+              <Layer x={-pageOffset}>
+                <Rect name="background" width={width * pageCount} height={height} fill={palette[document.background]} />
                 {document.elements.map((element) => {
                   return (
-                    <ElementNode
-                      key={element.id}
-                      element={element}
-                      palette={palette}
-                      isEditing={element.id === editing?.id}
-                      isFraming={element.id === framingId}
-                      onChange={handleElementChange}
-                      onFocusChange={handleFocusChange}
-                      onFocusEnd={endCoalesce}
-                      onStartEditing={handleStartEditing}
-                    />
+                    <Group key={element.id} {...pageUtils.getClip(element, document)}>
+                      <ElementNode
+                        element={element}
+                        palette={palette}
+                        isEditing={element.id === editing?.id}
+                        isFraming={element.id === framingId}
+                        onChange={handleElementChange}
+                        onFocusChange={handleFocusChange}
+                        onFocusEnd={endCoalesce}
+                        onStartEditing={handleStartEditing}
+                      />
+                    </Group>
                   );
                 })}
               </Layer>
@@ -220,10 +227,10 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
               </Layer>
             </Stage>
           )}
-          {editing && scale > 0 && (
+          {editingOnPage && scale > 0 && (
             <TextEditOverlay
-              key={editing.id}
-              element={editing}
+              key={editingOnPage.id}
+              element={editingOnPage}
               palette={palette}
               width={width}
               height={height}
@@ -233,11 +240,7 @@ const DesignStage = ({ stageRef }: DesignStageProps) => {
           )}
         </div>
       </div>
-      <p className={styles.size}>
-        <span className={styles.sizeFormat}>{FORMATS[document.format].label}</span>
-        <span className={styles.sizeDivider} aria-hidden="true" />
-        {width} × {height}
-      </p>
+      <PageStrip thumbnails={thumbnails} onDownloadPage={onDownloadPage} />
     </div>
   );
 };

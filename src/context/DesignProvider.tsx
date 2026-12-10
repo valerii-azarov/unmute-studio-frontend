@@ -1,5 +1,6 @@
 import { useMemo, useReducer, useState, type ReactNode } from 'react';
 import { createHistory, withHistory } from '../design/history';
+import { pageUtils } from '../design/pageUtils';
 import type { DesignDocument } from '../design/types';
 import { useDesignActions } from '../hooks/useDesignActions';
 import { useLatestRef } from '../hooks/useLatestRef';
@@ -15,9 +16,21 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [framingId, setFramingId] = useState<string | null>(null);
+  const [storedPageIndex, setPageIndex] = useState(0);
   const { present: document, loadId, past, future } = history;
+  const pageCount = pageUtils.getPageCount(document);
+  const pageIndex = Math.min(storedPageIndex, pageCount - 1);
   const documentRef = useLatestRef(document);
-  const actions = useDesignActions({ dispatch, documentRef, setSelectedIds, setEditingId, setFramingId });
+  const pageIndexRef = useLatestRef(pageIndex);
+  const actions = useDesignActions({
+    dispatch,
+    documentRef,
+    setSelectedIds,
+    setEditingId,
+    setFramingId,
+    setPageIndex,
+    pageIndexRef,
+  });
   const canUndo = past.length > 0;
   const canRedo = future.length > 0;
 
@@ -39,11 +52,14 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
       selectionKey: ids.length ? ids.join(' ') : null,
       editingId: isEditing ? editingId : null,
       framingId: isFraming ? framingId : null,
+      pageIndex,
+      pageCount,
+      pageOffset: pageIndex * pageUtils.getPageWidth(document),
       loadId,
       canUndo,
       canRedo,
     };
-  }, [actions, document, selectedIds, editingId, framingId, loadId, canUndo, canRedo]);
+  }, [actions, document, selectedIds, editingId, framingId, pageIndex, pageCount, loadId, canUndo, canRedo]);
 
   return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;
 };

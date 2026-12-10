@@ -11,6 +11,7 @@ type DesignAction =
   | { type: 'updateElement'; id: string; patch: ElementPatch; coalesceKey?: string }
   | { type: 'updateElements'; updates: ElementUpdate[]; coalesceKey?: string }
   | { type: 'replaceElements'; elements: DesignElement[]; coalesceKey?: string }
+  | { type: 'setPages'; elements: DesignElement[]; pageCount: number }
   | { type: 'setTheme'; theme: Theme };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
@@ -81,6 +82,8 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return updateElements(state, action.updates);
     case 'replaceElements':
       return { ...state, elements: action.elements };
+    case 'setPages':
+      return { ...state, elements: action.elements, pageCount: action.pageCount };
     case 'setTheme':
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
   }

@@ -27,10 +27,12 @@ const countByFormat = (designs: DesignSummary[], format: Format) => {
 const getStats = (designs: DesignSummary[]) => {
   const { counts } = ui.home;
   const posts = countByFormat(designs, 'post');
+  const squares = countByFormat(designs, 'square');
   const stories = countByFormat(designs, 'story');
   return [
     pluralize(designs.length, counts.designs),
     posts > 0 && pluralize(posts, counts.posts),
+    squares > 0 && pluralize(squares, counts.squares),
     stories > 0 && pluralize(stories, counts.stories),
   ]
     .filter(Boolean)
@@ -40,6 +42,7 @@ const getStats = (designs: DesignSummary[]) => {
 const getFilterCounts = (designs: DesignSummary[]): Record<DesignFilter, number> => ({
   all: designs.length,
   post: countByFormat(designs, 'post'),
+  square: countByFormat(designs, 'square'),
   story: countByFormat(designs, 'story'),
 });
 

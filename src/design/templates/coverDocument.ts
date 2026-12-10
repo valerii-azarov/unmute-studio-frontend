@@ -15,6 +15,7 @@ type CoverSizes = {
 
 const COVER: Record<Format, CoverSizes> = {
   post: { numberSize: 760, numberTop: 120, subtitleSize: 34, photoGap: 56 },
+  square: { numberSize: 560, numberTop: 100, subtitleSize: 30, photoGap: 44 },
   story: { numberSize: 980, numberTop: 330, subtitleSize: 38, photoGap: 72 },
 };
 

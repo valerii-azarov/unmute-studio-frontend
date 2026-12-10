@@ -9,9 +9,12 @@ type EditorActionsProps = {
 };
 
 const EditorActions = ({ hasError, isExporting, onDownload }: EditorActionsProps) => {
-  const { canUndo, canRedo, undo, redo } = useDesign();
+  const { canUndo, canRedo, undo, redo, pageCount } = useDesign();
   const texts = ui.editorActions;
-  const downloadText = isExporting ? ui.download.busy : texts.download;
+  const isAllPages = pageCount > 1;
+  const idleText = isAllPages ? texts.downloadAll : texts.download;
+  const downloadText = isExporting ? ui.download.busy : idleText;
+  const downloadLabel = isAllPages ? `${texts.downloadAllLabel}: ${pageCount}` : texts.downloadLabel;
 
   return (
     <div className={styles.actions}>
@@ -49,7 +52,7 @@ const EditorActions = ({ hasError, isExporting, onDownload }: EditorActionsProps
         onClick={onDownload}
         disabled={isExporting}
         data-busy={isExporting}
-        aria-label={texts.downloadLabel}
+        aria-label={downloadLabel}
       >
         <svg className={styles.downloadIcon} viewBox="0 0 16 16" aria-hidden="true">
           <path className={styles.arrow} d="M8 2v8M4.5 6.5 8 10l3.5-3.5" />

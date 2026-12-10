@@ -7,9 +7,11 @@ const FORMAT_OPTIONS: { value: Format; label: string }[] = Object.values(FORMATS
   label: format.label,
 }));
 
+const CLASSIC_FORMAT_OPTIONS = FORMAT_OPTIONS.filter((option) => option.value !== 'square');
+
 const THEME_OPTIONS: { value: Theme; label: string }[] = [
   { value: 'dark', label: ui.themes.dark },
   { value: 'light', label: ui.themes.light },
 ];
 
-export { FORMAT_OPTIONS, THEME_OPTIONS };
+export { CLASSIC_FORMAT_OPTIONS, FORMAT_OPTIONS, THEME_OPTIONS };

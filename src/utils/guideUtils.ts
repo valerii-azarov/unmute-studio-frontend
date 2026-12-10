@@ -66,10 +66,11 @@ const getEdgesY = (box: Box) => [box.y, box.y + box.height / 2, box.y + box.heig
 
 const collectTargets = (stage: Konva.Stage, format: Format, excludeIds: string[]): GuideTargets => {
   const targets = getCanvasTargets(format);
-  const layer = stage.getLayers()[0];
+  const { width } = FORMATS[format];
   stage.find('.element').forEach((node) => {
     if (excludeIds.includes(node.id()) || !node.isVisible()) return;
-    const box = node.getClientRect({ relativeTo: layer });
+    const box = node.getClientRect({ relativeTo: stage });
+    if (box.x > width || box.x + box.width < 0) return;
     targets.vertical.push(...getEdgesX(box));
     targets.horizontal.push(...getEdgesY(box));
     targets.boxes.push(box);

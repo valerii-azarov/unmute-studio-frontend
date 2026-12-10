@@ -25,6 +25,7 @@ type SelectionPropertiesProps = {
 
 const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) => {
   const { document, updateElements, groupElements, ungroupElements, duplicateElements, removeElements } = useDesign();
+  const { pageOffset } = useDesign();
   const textStyle = useTextStyleClipboard();
   const [alignTarget, setAlignTarget] = useState<AlignTarget>('selection');
   const texts = ui.freeMode.selection;
@@ -39,7 +40,7 @@ const SelectionProperties = ({ selection, onDone }: SelectionPropertiesProps) =>
   const canPasteStyle = textStyle.hasCopiedStyle && movable.some((element) => element.type === 'text');
   const canDistribute = movable.length >= selectionUtils.MIN_DISTRIBUTED;
   const { width, height } = FORMATS[document.format];
-  const page = { x: 0, y: 0, width, height };
+  const page = { x: pageOffset, y: 0, width, height };
   const title = isGroup ? texts.group : `${texts.title}: ${selection.length}`;
   const targetOptions: TargetOption[] = [
     { value: 'selection', label: arrange.relativeOptions.selection },

@@ -1,15 +1,15 @@
+import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { useLayerDrag } from '../../hooks/useLayerDrag';
 import { LayerRow } from '../LayerRow/LayerRow';
 import styles from './LayersPanel.module.scss';
 
 const LayersPanel = () => {
-  const { document, moveElement } = useDesign();
-  const rows = [...document.elements].reverse();
-  const lastIndex = rows.length - 1;
+  const { document, pageIndex, moveElement } = useDesign();
+  const rows = document.elements.filter((element) => pageUtils.isOnPage(element, pageIndex, document)).reverse();
   const drag = useLayerDrag({
     rowCount: rows.length,
-    onDrop: (id, targetIndex) => moveElement(id, lastIndex - targetIndex),
+    onDrop: (id, targetIndex) => moveElement(id, document.elements.indexOf(rows[targetIndex])),
   });
 
   return (

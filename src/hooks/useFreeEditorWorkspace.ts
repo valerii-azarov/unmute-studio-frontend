@@ -21,7 +21,7 @@ type FreeEditorWorkspaceOptions = {
 
 const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveReady }: FreeEditorWorkspaceOptions) => {
   const { document, selected, selectionKey, editingId, loadId, load, select, undo, redo } = useDesign();
-  const { setEditingId, updateElement } = useDesign();
+  const { setEditingId, updateElement, pageIndex, pageCount } = useDesign();
   const sessionRef = useRef(initialSession);
   const stageRef = useRef<Konva.Stage>(null);
   const [isRestartOpen, setIsRestartOpen] = useState(false);
@@ -40,13 +40,18 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
   useSelectionShortcuts(!editingId && !isRestartOpen);
   useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
 
-  const download = () => {
+  const exportPages = (indexes: number[]) => {
     const stage = stageRef.current;
     if (!stage) return;
 
     select(null);
-    exporter.download((options) => stageExportUtils.exportStagePng(stage, options));
+    const pages = { indexes, isNumbered: pageCount > 1 };
+    exporter.download((options) => stageExportUtils.exportPages(stage, options, pages));
   };
+
+  const download = () => exportPages(Array.from({ length: pageCount }, (_, index) => index));
+
+  const downloadPage = () => exportPages([pageIndex]);
 
   const editedPhoto = selected?.type === 'image' && editingId === selected.id ? selected : null;
 
@@ -74,6 +79,7 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
     exporter,
     isRestartOpen,
     download,
+    downloadPage,
     editedPhoto,
     finishPhotoEditing,
     cancelPhotoEditing,

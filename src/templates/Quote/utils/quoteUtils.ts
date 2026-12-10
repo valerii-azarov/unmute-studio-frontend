@@ -2,7 +2,7 @@ import type { Format, Values } from '../../../content/types';
 import { fitUtils } from '../../../utils/fitUtils';
 
 const TITLE_WIDTH = 920;
-const TEXT_SIZE: Record<Format, number> = { post: 40, story: 44 };
+const TEXT_SIZE: Record<Format, number> = { post: 40, square: 36, story: 44 };
 const LONG_TEXT_LENGTH = 220;
 const LONG_TEXT_SHRINK = 4;
 
@@ -11,6 +11,11 @@ const TITLE_STEPS: Record<Format, [number, number][]> = {
     [16, 112],
     [30, 96],
     [Infinity, 82],
+  ],
+  square: [
+    [16, 96],
+    [30, 84],
+    [Infinity, 72],
   ],
   story: [
     [16, 124],

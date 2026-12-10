@@ -67,6 +67,7 @@ type ImageElement = ElementBase & {
   form?: PhotoForm;
   isFrame?: boolean;
   collage?: CollageCell;
+  isPanorama?: boolean;
 };
 
 type CollageLayout = 'columns2' | 'rows2' | 'feature3' | 'columns3' | 'grid4' | 'grid6';
@@ -147,6 +148,7 @@ type DesignDocument = {
   theme: Theme;
   background: ColorToken;
   elements: DesignElement[];
+  pageCount?: number;
 };
 
 type Palette = Record<ColorToken, string>;

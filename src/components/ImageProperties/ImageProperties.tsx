@@ -2,6 +2,7 @@ import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
 import { useDesign } from '../../hooks/useDesign';
 import type { ElementPatch, ImageElement } from '../../design/types';
+import { pageUtils } from '../../design/pageUtils';
 import { photoDropUtils } from '../../design/photoDropUtils';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
@@ -25,20 +26,28 @@ type ImagePropertiesProps = {
 };
 
 const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
-  const { setEditingId, select } = useDesign();
+  const { document, pageIndex, pageCount, setEditingId, select, replaceElements } = useDesign();
   const frames = ui.freeMode.frames;
+  const pages = ui.freeMode.pages;
   const isEmpty = !element.src;
   const isPhotoMissing = photoRefUtils.isPhotoRef(element.src);
   const hasPhoto = !isEmpty && !isPhotoMissing;
   const canRemovePhoto = !isEmpty && Boolean(element.isFrame || element.collage);
   const needsUpload = isEmpty || isPhotoMissing;
   const uploadLabel = isEmpty ? frames.addPhoto : ui.freeMode.missingPhoto.upload;
+  const canStretch = hasPhoto && pageCount > 1 && !element.collage;
 
   const handleImage = (image: LoadedImage) => {
     onChange(isEmpty ? photoDropUtils.fromUpload(image.url) : { src: image.url, focusX: undefined, zoom: undefined });
   };
 
   const handleRemovePhoto = () => onChange(photoDropUtils.EMPTY_PHOTO);
+
+  const handlePanorama = () => {
+    const panorama = { ...element, ...pageUtils.getPanoramaPatch(document, pageIndex) };
+    const others = document.elements.filter((candidate) => candidate.id !== element.id);
+    replaceElements([panorama, ...others]);
+  };
 
   return (
     <>
@@ -77,6 +86,14 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         />
       )}
       {hasPhoto && element.fit === 'cover' && <PhotoFramingFields element={element} onChange={onChange} />}
+      {canStretch && (
+        <>
+          <button type="button" className={styles.replace} onClick={handlePanorama}>
+            {pages.panorama}
+          </button>
+          <p className={styles.missing}>{pages.panoramaHint}</p>
+        </>
+      )}
       <PhotoFormFields form={element.form} onChange={onChange} />
       <ElementRangeField
         elementId={element.id}

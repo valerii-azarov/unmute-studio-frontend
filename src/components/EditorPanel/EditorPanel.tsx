@@ -1,4 +1,4 @@
-import { FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
+import { CLASSIC_FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
 import { TEMPLATES } from '../../content/templates';
 import type { Format, Photo, TemplateContent, TemplateId, Theme, Values } from '../../content/types';
 import { ui } from '../../content/ui';
@@ -46,7 +46,12 @@ const EditorPanel = ({
       <section className={styles.group}>
         <Select label={ui.editor.template} value={template.id} options={TEMPLATE_OPTIONS} onChange={onTemplateChange} />
         <div className={styles.row}>
-          <Segmented label={ui.editor.format} value={format} options={FORMAT_OPTIONS} onChange={onFormatChange} />
+          <Segmented
+            label={ui.editor.format}
+            value={format}
+            options={CLASSIC_FORMAT_OPTIONS}
+            onChange={onFormatChange}
+          />
           <Segmented label={ui.editor.theme} value={theme} options={THEME_OPTIONS} onChange={onThemeChange} />
         </div>
       </section>

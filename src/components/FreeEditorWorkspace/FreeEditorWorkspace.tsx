@@ -37,7 +37,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
         <HudFrame className={styles.stageFrame} />
-        <DesignStage stageRef={workspace.stageRef} />
+        <DesignStage stageRef={workspace.stageRef} onDownloadPage={workspace.downloadPage} />
         {saveError && (
           <p className={styles.saveError} role="status">
             {saveError}

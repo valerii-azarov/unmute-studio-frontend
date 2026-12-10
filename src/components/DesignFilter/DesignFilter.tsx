@@ -2,7 +2,7 @@ import { ui } from '../../content/ui';
 import type { DesignFilter as Filter } from '../../screens/Home/utils/homeUtils';
 import styles from './DesignFilter.module.scss';
 
-const FILTERS: Filter[] = ['all', 'post', 'story'];
+const FILTERS: Filter[] = ['all', 'post', 'square', 'story'];
 
 type DesignFilterProps = {
   value: Filter;

@@ -21,33 +21,49 @@ const canvasToBlob = (canvas: HTMLCanvasElement) => {
 const PREVIEW_WIDTH = 300;
 const PREVIEW_MAX_CHARS = 50 * 1024;
 const PREVIEW_QUALITIES = [0.7, 0.5, 0.35];
+const THUMBNAIL_WIDTH = 160;
+const THUMBNAIL_QUALITY = 0.6;
+const PNG_EXTENSION = /\.png$/;
+const PAGE_NUMBER_LENGTH = 2;
 
-const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: (exportStage: Konva.Stage) => T) => {
+type ExportPages = {
+  indexes: number[];
+  isNumbered: boolean;
+};
+
+type ExportStageRun<T> = (exportStage: Konva.Stage, showPage: (index: number) => void) => T;
+
+const withExportStage = <T>(stage: Konva.Stage, { width, height }: Size, run: ExportStageRun<T>) => {
   const container = document.createElement('div');
   const exportStage = new Konva.Stage({ container, width, height });
+  const showPage = (index: number) => exportStage.getLayers().forEach((layer) => layer.x(-index * width));
   try {
     stage
       .getLayers()
       .filter((layer) => !layer.hasName('ui'))
       .forEach((layer) => exportStage.add(layer.clone()));
     exportStage.find('.missingPhoto, .frameHint').forEach((node) => node.destroy());
-    return run(exportStage);
+    return run(exportStage, showPage);
   } finally {
     exportStage.destroy();
   }
 };
 
-const renderStagePng = async (stage: Konva.Stage, size: Size) => {
+const renderPagePngs = async (stage: Konva.Stage, size: Size, indexes: number[]) => {
   await fontUtils.loadFonts();
   await waitForStageImages(stage);
-  const canvas = withExportStage(stage, size, (exportStage) =>
-    exportStage.toCanvas({ x: 0, y: 0, width: size.width, height: size.height, pixelRatio: 1 }),
-  );
-  return canvasToBlob(canvas);
+  const canvases = withExportStage(stage, size, (exportStage, showPage) => {
+    return indexes.map((index) => {
+      showPage(index);
+      return exportStage.toCanvas({ x: 0, y: 0, width: size.width, height: size.height, pixelRatio: 1 });
+    });
+  });
+  return Promise.all(canvases.map(canvasToBlob));
 };
 
 const renderPreview = (stage: Konva.Stage, size: Size) => {
-  return withExportStage(stage, size, (exportStage) => {
+  return withExportStage(stage, size, (exportStage, showPage) => {
+    showPage(0);
     for (const quality of PREVIEW_QUALITIES) {
       const url = exportStage.toDataURL({
         x: 0,
@@ -64,14 +80,41 @@ const renderPreview = (stage: Konva.Stage, size: Size) => {
   });
 };
 
-const exportStagePng = async (stage: Konva.Stage, { width, height, filename }: ExportOptions) => {
-  const blob = await renderStagePng(stage, { width, height });
-  await exportUtils.saveBlob(blob, filename);
+const renderThumbnails = (stage: Konva.Stage, size: Size, pageCount: number) => {
+  return withExportStage(stage, size, (exportStage, showPage) => {
+    return Array.from({ length: pageCount }, (_, index) => {
+      showPage(index);
+      return exportStage.toDataURL({
+        x: 0,
+        y: 0,
+        width: size.width,
+        height: size.height,
+        pixelRatio: THUMBNAIL_WIDTH / size.width,
+        mimeType: 'image/jpeg',
+        quality: THUMBNAIL_QUALITY,
+      });
+    });
+  });
+};
+
+const getPageFilename = (filename: string, index: number) => {
+  const number = String(index + 1).padStart(PAGE_NUMBER_LENGTH, '0');
+  return filename.replace(PNG_EXTENSION, `-${number}.png`);
+};
+
+const exportPages = async (stage: Konva.Stage, options: ExportOptions, { indexes, isNumbered }: ExportPages) => {
+  const blobs = await renderPagePngs(stage, options, indexes);
+  const files = blobs.map((blob, position) => {
+    const name = isNumbered ? getPageFilename(options.filename, indexes[position]) : options.filename;
+    return new File([blob], name, { type: 'image/png' });
+  });
+  await exportUtils.saveFiles(files, options.filename.replace(PNG_EXTENSION, '.zip'));
 };
 
 const stageExportUtils = {
   renderPreview,
-  exportStagePng,
+  renderThumbnails,
+  exportPages,
 };
 
 export { stageExportUtils };

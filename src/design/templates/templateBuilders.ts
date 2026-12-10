@@ -100,7 +100,7 @@ const rebuildTemplateDocument = ({ current, values, format, photo, mode }: Rebui
   const hasTemplate = current.elements.some((element) => element.fromTemplate);
   const elements = mode === 'reset' || !hasTemplate ? insertMissing(merged, built.elements) : merged;
 
-  return { ...built, background: current.background, elements };
+  return { ...built, background: current.background, elements, pageCount: current.pageCount };
 };
 
 const getDocumentPhoto = (document: DesignDocument): Photo | null => {

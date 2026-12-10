@@ -1,6 +1,6 @@
 type TemplateId = 'cover' | 'quote' | 'event';
 
-type Format = 'post' | 'story';
+type Format = 'post' | 'square' | 'story';
 
 type Theme = 'dark' | 'light';
 

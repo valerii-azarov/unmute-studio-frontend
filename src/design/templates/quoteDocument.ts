@@ -16,6 +16,7 @@ type QuoteSizes = {
 
 const QUOTE: Record<Format, QuoteSizes> = {
   post: { numberSize: 640, numberBottom: 130, ruleTop: 52, ruleBottom: 48 },
+  square: { numberSize: 520, numberBottom: 100, ruleTop: 40, ruleBottom: 36 },
   story: { numberSize: 820, numberBottom: 320, ruleTop: 64, ruleBottom: 56 },
 };
 

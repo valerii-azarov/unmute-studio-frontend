@@ -41,6 +41,14 @@ type DesignContextValue = {
   groupElements: (ids: string[]) => void;
   ungroupElements: (ids: string[]) => void;
   setTheme: (theme: Theme) => void;
+  pageIndex: number;
+  pageCount: number;
+  pageOffset: number;
+  setPageIndex: (index: number) => void;
+  addPage: () => void;
+  duplicatePage: () => void;
+  removePage: () => void;
+  movePage: (toIndex: number) => void;
   loadId: number;
   canUndo: boolean;
   canRedo: boolean;

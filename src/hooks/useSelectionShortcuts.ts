@@ -1,4 +1,5 @@
 import { elementFactory } from '../design/elementFactory';
+import { pageUtils } from '../design/pageUtils';
 import { selectionUtils } from '../design/selectionUtils';
 import { clipboardUtils } from '../utils/clipboardUtils';
 import { domUtils } from '../utils/domUtils';
@@ -18,7 +19,7 @@ const ARROW_SHIFTS: Record<string, { x: number; y: number }> = {
 
 const useSelectionShortcuts = (isEnabled: boolean) => {
   const design = useDesign();
-  const { document, selection, selectedIds } = design;
+  const { document, selection, selectedIds, pageIndex, pageOffset } = design;
   const movable = selection.filter((element) => !element.locked);
   const textStyle = useTextStyleClipboard();
 
@@ -39,8 +40,12 @@ const useSelectionShortcuts = (isEnabled: boolean) => {
     design.addElements(selectionUtils.copyElements(elements, { offset, createId: elementFactory.createId }));
   };
 
+  const copy = (elements: typeof selection, isCut = false) => {
+    clipboardUtils.copy(pageUtils.shiftElements(elements, -pageOffset), isCut);
+  };
+
   const cut = () => {
-    clipboardUtils.copy(movable, true);
+    copy(movable, true);
     design.removeElements(movable.map((element) => element.id));
   };
 
@@ -53,7 +58,7 @@ const useSelectionShortcuts = (isEnabled: boolean) => {
   const runCommand = (code: string, isShift: boolean) => {
     switch (code) {
       case 'KeyC':
-        return clipboardUtils.copy(selection);
+        return copy(selection);
       case 'KeyX':
         return cut();
       case 'KeyV':
@@ -64,7 +69,9 @@ const useSelectionShortcuts = (isEnabled: boolean) => {
         return toggleGroup(isShift);
       case 'KeyA':
         return design.selectIds(
-          document.elements.filter((element) => !element.locked && !element.hidden).map((element) => element.id),
+          document.elements
+            .filter((element) => !element.locked && !element.hidden && pageUtils.isOnPage(element, pageIndex, document))
+            .map((element) => element.id),
         );
     }
   };

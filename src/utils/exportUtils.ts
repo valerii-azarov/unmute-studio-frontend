@@ -1,6 +1,7 @@
 import { getFontEmbedCSS, toPng } from 'html-to-image';
 import { layoutConfig } from '../config/layoutConfig';
 import { fontUtils } from './fontUtils';
+import { zipUtils } from './zipUtils';
 
 const REVOKE_URL_DELAY_MS = 10_000;
 
@@ -67,11 +68,11 @@ const isTouchDevice = () => {
   return window.matchMedia(layoutConfig.coarsePointerQuery).matches;
 };
 
-const shareFile = async (file: File) => {
-  if (!isTouchDevice() || !navigator.canShare?.({ files: [file] })) return false;
+const shareFiles = async (files: File[]) => {
+  if (!isTouchDevice() || !navigator.canShare?.({ files })) return false;
 
   try {
-    await navigator.share({ files: [file] });
+    await navigator.share({ files });
     return true;
   } catch (error) {
     return error instanceof DOMException && error.name === 'AbortError';
@@ -91,8 +92,15 @@ const downloadBlob = (blob: Blob, filename: string) => {
 
 const saveBlob = async (blob: Blob, filename: string) => {
   const file = new File([blob], filename, { type: blob.type || 'image/png' });
-  const isShared = await shareFile(file);
+  const isShared = await shareFiles([file]);
   if (!isShared) downloadBlob(blob, filename);
+};
+
+const saveFiles = async (files: File[], archiveName: string) => {
+  if (files.length === 1) return saveBlob(files[0], files[0].name);
+
+  const isShared = await shareFiles(files);
+  if (!isShared) downloadBlob(await zipUtils.createZip(files), archiveName);
 };
 
 const exportPng = async (node: HTMLElement, { width, height, filename }: ExportOptions) => {
@@ -103,6 +111,7 @@ const exportPng = async (node: HTMLElement, { width, height, filename }: ExportO
 const exportUtils = {
   exportPng,
   saveBlob,
+  saveFiles,
 };
 
 export { exportUtils, type ExportOptions, type Size };
