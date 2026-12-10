@@ -7,7 +7,7 @@ import type { PhotoEdits } from '../photo/photoTypes';
 const usePhotoCanvas = (image: HTMLImageElement | null, edits: PhotoEdits | undefined, maxSide: number) => {
   return useMemo(() => {
     const normalized = photoEditUtils.normalize(edits);
-    if (!image || photoEditUtils.isDefault(normalized)) return image;
+    if (!image || !photoEditUtils.needsProcessing(normalized)) return image;
 
     const canvas = document.createElement('canvas');
     const source = { width: image.naturalWidth, height: image.naturalHeight };

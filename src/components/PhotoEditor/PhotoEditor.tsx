@@ -12,6 +12,8 @@ import { photoEditUtils } from '../../photo/photoEditUtils';
 import { PhotoAdjustments } from '../PhotoAdjustments/PhotoAdjustments';
 import { PhotoCropTools } from '../PhotoCropTools/PhotoCropTools';
 import { PhotoCurveTools } from '../PhotoCurveTools/PhotoCurveTools';
+import { PhotoDecorTools } from '../PhotoDecorTools/PhotoDecorTools';
+import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
@@ -34,6 +36,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const [histogram, setHistogram] = useState<Histogram | null>(null);
   const isCropping = tab === 'crop' && !editor.isComparing;
   const isCurvesTab = tab === 'curves';
+  const editedRegion = tab === 'effects' && !editor.isComparing ? editor.activeRegion : null;
   const style = photoEditUtils.getStyle(edits);
   const hasStyle = photoEditUtils.hasColorWork(edits);
   const uid = user?.uid ?? null;
@@ -67,6 +70,31 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             <PhotoStyleTools uid={uid} image={image} style={style} canSave={hasStyle} onApply={editor.applyStyle} />
           </>
         ) : null;
+      case 'effects':
+        return (
+          <>
+            <PhotoEffectTools
+              effects={edits.effects}
+              regions={edits.regions}
+              activeRegionId={editor.activeRegionId}
+              onDuotoneSelect={editor.selectDuotone}
+              onOverlaySelect={editor.selectOverlay}
+              onEffectChange={editor.changeEffect}
+              onRegionAdd={editor.addRegion}
+              onRegionSelect={editor.setActiveRegionId}
+              onRegionChange={editor.changeRegion}
+              onRegionRemove={editor.removeRegion}
+              onCommit={editor.commit}
+            />
+            <PhotoDecorTools
+              decor={edits.decor}
+              onChange={editor.changeDecor}
+              onReset={editor.resetDecor}
+              onColorChange={editor.changeDecorColor}
+              onCommit={editor.commit}
+            />
+          </>
+        );
       case 'curves':
         return (
           <PhotoCurveTools
@@ -163,6 +191,10 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             onCropPreview={editor.changeCrop}
             onCropCommit={editor.commit}
             onHistogram={isCurvesTab ? setHistogram : undefined}
+            elementWidth={element.width}
+            region={editedRegion}
+            onRegionPreview={editor.previewRegion}
+            onRegionCommit={editor.commit}
           />
         ) : (
           <p className={styles.loading}>{texts.loading}</p>

@@ -1,6 +1,7 @@
 import { photoColorUniforms } from './photoColorUniforms';
 import { photoCurveUtils } from './photoCurveUtils';
 import { photoEditUtils } from './photoEditUtils';
+import { photoEffectUniforms } from './photoEffectUniforms';
 import { photoFilterUtils, type ResolvedEdits } from './photoFilterUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
 import { photoGeometryUtils } from './photoGeometryUtils';
@@ -91,6 +92,16 @@ const createEngine = (): Engine | null => {
     'uHighlightTint',
     'uShadowTint',
     'uToningBalance',
+    'uDuotoneShadow',
+    'uDuotoneHighlight',
+    'uDuotoneStrength',
+    'uOverlayColor',
+    'uOverlayOpacity',
+    'uCrop',
+    'uViewSize',
+    'uRegionCount',
+    'uRegions',
+    'uRegionParams',
   ];
   const locations = new Map(
     [...names, ...ADJUSTMENTS.map(({ key }) => getUniformName(key))].map((name) => [
@@ -151,7 +162,9 @@ const uploadTexture = ({ gl, textures }: Engine, source: HTMLImageElement) => {
   const { pixels, size } = getTextureSource(source);
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -187,6 +200,23 @@ const setUniforms = (current: Engine, texture: CachedTexture, options: RenderOpt
   ADJUSTMENTS.forEach(({ key }) => {
     gl.uniform1f(locations.get(getUniformName(key)) ?? null, edits.adjustments[key] / ADJUSTMENT_MAX);
   });
+  setEffectUniforms(current, edits, crop, view);
+};
+
+const setEffectUniforms = ({ gl, locations }: Engine, edits: PhotoEdits, crop: CropRect, view: PhotoSize) => {
+  const { duotone, overlay, regions, crop: cropValues } = photoEffectUniforms.getEffectUniforms(edits, crop);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  gl.uniform3f(location('uDuotoneShadow'), ...duotone.shadow);
+  gl.uniform3f(location('uDuotoneHighlight'), ...duotone.highlight);
+  gl.uniform1f(location('uDuotoneStrength'), duotone.strength);
+  gl.uniform3f(location('uOverlayColor'), ...overlay.color);
+  gl.uniform1f(location('uOverlayOpacity'), overlay.opacity);
+  gl.uniform4f(location('uCrop'), ...cropValues);
+  gl.uniform2f(location('uViewSize'), view.width, view.height);
+  gl.uniform1i(location('uRegionCount'), regions.count);
+  gl.uniform4fv(location('uRegions'), regions.rects);
+  gl.uniform4fv(location('uRegionParams'), regions.params);
 };
 
 const setColorUniforms = ({ gl, locations, curves }: Engine, resolved: ResolvedEdits) => {

@@ -1,4 +1,6 @@
 import { useEffect, type RefObject } from 'react';
+import { photoDecorUtils } from '../photo/photoDecorUtils';
+import { photoEditUtils } from '../photo/photoEditUtils';
 import { photoGeometryUtils } from '../photo/photoGeometryUtils';
 import { photoHistogramUtils, type Histogram } from '../photo/photoHistogramUtils';
 import { photoRenderer } from '../photo/photoRenderer';
@@ -8,6 +10,8 @@ const MAX_PREVIEW_SIDE = 2048;
 
 type PhotoPreviewOptions = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
+  decorRef: RefObject<HTMLCanvasElement | null>;
+  decorUnit: number;
   image: HTMLImageElement;
   edits: PhotoEdits;
   crop: CropRect;
@@ -16,8 +20,39 @@ type PhotoPreviewOptions = {
   onHistogram?: (histogram: Histogram) => void;
 };
 
+type DecorDrawOptions = {
+  decorCanvas: HTMLCanvasElement | null;
+  shape: HTMLCanvasElement;
+  edits: PhotoEdits;
+  size: PhotoSize;
+  unit: number;
+  pixelRatio: number;
+  isHidden: boolean;
+};
+
+const drawDecor = ({ decorCanvas, shape, edits, size, unit, pixelRatio, isHidden }: DecorDrawOptions) => {
+  if (!decorCanvas) return;
+
+  const decor =
+    isHidden || !photoEditUtils.hasDecor(edits)
+      ? null
+      : photoDecorUtils.draw({ shape, size, decor: edits.decor, unit, pixelRatio });
+  decorCanvas.style.display = decor ? 'block' : 'none';
+  if (!decor) return;
+
+  decorCanvas.width = decor.canvas.width;
+  decorCanvas.height = decor.canvas.height;
+  decorCanvas.getContext('2d')?.drawImage(decor.canvas, 0, 0);
+  Object.assign(decorCanvas.style, {
+    left: `${-decor.padding}px`,
+    top: `${-decor.padding}px`,
+    width: `${size.width + decor.padding * 2}px`,
+    height: `${size.height + decor.padding * 2}px`,
+  });
+};
+
 const usePhotoPreview = (options: PhotoPreviewOptions) => {
-  const { canvasRef, image, edits, crop, displaySize, isOriginal, onHistogram } = options;
+  const { canvasRef, decorRef, decorUnit, image, edits, crop, displaySize, isOriginal, onHistogram } = options;
   const { width, height } = displaySize;
 
   useEffect(() => {
@@ -30,12 +65,21 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
       const source = { width: image.naturalWidth, height: image.naturalHeight };
       const output = photoGeometryUtils.getOutputSize(source, edits, crop, maxSide);
       photoRenderer.render({ source: image, edits, crop, output, target: canvas, isOriginal });
+      drawDecor({
+        decorCanvas: decorRef.current,
+        shape: canvas,
+        edits,
+        size: { width, height },
+        unit: decorUnit,
+        pixelRatio,
+        isHidden: isOriginal,
+      });
       const histogram = onHistogram && !isOriginal ? photoHistogramUtils.measure(canvas) : null;
       if (histogram) onHistogram?.(histogram);
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [canvasRef, image, edits, crop, width, height, isOriginal, onHistogram]);
+  }, [canvasRef, decorRef, decorUnit, image, edits, crop, width, height, isOriginal, onHistogram]);
 };
 
 export { usePhotoPreview };

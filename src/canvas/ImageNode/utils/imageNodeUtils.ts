@@ -29,6 +29,7 @@ const getContainRect = (source: PhotoSource, width: number, height: number) => {
 };
 
 const imageNodeUtils = {
+  getSourceSize,
   getCoverCrop,
   getContainRect,
 };

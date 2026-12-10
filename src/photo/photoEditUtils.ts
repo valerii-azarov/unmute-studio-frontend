@@ -3,13 +3,16 @@ import {
   ADJUSTMENTS,
   DEFAULT_ADJUSTMENTS,
   DEFAULT_CURVES,
+  DEFAULT_DECOR,
   DEFAULT_EDITS,
+  DEFAULT_EFFECTS,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
   DEFAULT_TONING,
   HSL_COLORS,
   HSL_KEYS,
   LEVELS,
+  MAX_REGIONS,
 } from './photoPresets';
 import type { Adjustments, HslAdjustments, PhotoEdits, PhotoStyle } from './photoTypes';
 
@@ -43,6 +46,9 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
       balance: edits.toning?.balance ?? DEFAULT_TONING.balance,
     },
     filter: edits.filter ?? null,
+    effects: { ...DEFAULT_EFFECTS, ...edits.effects },
+    decor: { ...DEFAULT_DECOR, ...edits.decor },
+    regions: (edits.regions ?? []).slice(0, MAX_REGIONS),
   };
 };
 
@@ -56,6 +62,13 @@ const hasGeometry = (edits: PhotoEdits) => {
 
 const hasHsl = (hsl: HslAdjustments) => HSL_COLORS.some(({ id }) => HSL_KEYS.some((key) => hsl[id][key] !== 0));
 
+const hasEffects = ({ effects }: PhotoEdits) => {
+  return (
+    (effects.duotone !== null && effects.duotoneStrength > 0) ||
+    (effects.overlayColor !== null && effects.overlayOpacity > 0)
+  );
+};
+
 const hasColorWork = (edits: PhotoEdits) => {
   const { levels, toning } = edits;
   return (
@@ -65,19 +78,25 @@ const hasColorWork = (edits: PhotoEdits) => {
     hasHsl(edits.hsl) ||
     toning.highlights.saturation !== 0 ||
     toning.shadows.saturation !== 0 ||
-    Boolean(edits.filter?.strength)
+    Boolean(edits.filter?.strength) ||
+    hasEffects(edits) ||
+    edits.regions.length > 0
   );
 };
 
-const isDefault = (edits: PhotoEdits) => !hasGeometry(edits) && !hasColorWork(edits);
+const hasDecor = ({ decor }: PhotoEdits) => decor.shadowOpacity > 0 || decor.glowSize > 0 || decor.outlineWidth > 0;
 
-const getStyle = ({ adjustments, curves, levels, hsl, toning, filter }: PhotoEdits): PhotoStyle => {
-  return { adjustments, curves, levels, hsl, toning, filter };
+const needsProcessing = (edits: PhotoEdits) => hasGeometry(edits) || hasColorWork(edits);
+
+const isDefault = (edits: PhotoEdits) => !needsProcessing(edits) && !hasDecor(edits);
+
+const getStyle = ({ adjustments, curves, levels, hsl, toning, filter, effects }: PhotoEdits): PhotoStyle => {
+  return { adjustments, curves, levels, hsl, toning, filter, effects };
 };
 
 const withStyle = (edits: PhotoEdits, style: PhotoStyle): PhotoEdits => ({ ...edits, ...getStyle(normalize(style)) });
 
-const withoutColor = (edits: PhotoEdits): PhotoEdits => withStyle(edits, getStyle(DEFAULT_EDITS));
+const withoutColor = (edits: PhotoEdits): PhotoEdits => ({ ...withStyle(edits, getStyle(DEFAULT_EDITS)), regions: [] });
 
 const readLevels = (source: HTMLImageElement) => {
   const factor = Math.min(1, AUTO_SAMPLE_SIDE / Math.max(source.naturalWidth, source.naturalHeight));
@@ -120,6 +139,8 @@ const photoEditUtils = {
   normalize,
   isDefault,
   hasColorWork,
+  hasDecor,
+  needsProcessing,
   getStyle,
   withStyle,
   withoutColor,

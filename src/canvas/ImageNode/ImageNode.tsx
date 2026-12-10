@@ -1,8 +1,9 @@
-import { Group, Image, Rect } from 'react-konva';
+import { Group, Image, Rect, Shape } from 'react-konva';
 import type { ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useImageElement } from '../../hooks/useImageElement';
 import { usePhotoCanvas } from '../../hooks/usePhotoCanvas';
+import { usePhotoDecor } from '../../hooks/usePhotoDecor';
 import type { PhotoEdits } from '../../photo/photoTypes';
 import { MissingPhotoNode } from '../MissingPhotoNode/MissingPhotoNode';
 import { canvasUtils, HIT_FILL } from '../canvasUtils';
@@ -27,6 +28,19 @@ const ImageNode = (props: ImageNodeProps) => {
   const loaded = useImageElement(isMissing ? '' : src);
   const image = usePhotoCanvas(loaded, edits, renderSide);
   const radius = canvasUtils.clampRadius(cornerRadius, width, height);
+  const decor = usePhotoDecor({ image, edits, fit, focusY, cornerRadius: radius, width, height, renderSide });
+  const decorNode = decor && (
+    <Shape
+      name="decor"
+      listening={false}
+      width={width}
+      height={height}
+      sceneFunc={(context) => {
+        const size = { width: width + decor.padding * 2, height: height + decor.padding * 2 };
+        context.drawImage(decor.canvas, -decor.padding, -decor.padding, size.width, size.height);
+      }}
+    />
+  );
 
   if (isMissing) {
     return (
@@ -43,6 +57,7 @@ const ImageNode = (props: ImageNodeProps) => {
     return (
       <Group name="content">
         <Rect width={width} height={height} fill={HIT_FILL} />
+        {decorNode}
         <Image
           image={image}
           x={rect.x}
@@ -56,14 +71,17 @@ const ImageNode = (props: ImageNodeProps) => {
   }
 
   return (
-    <Image
-      name="content"
-      image={image}
-      width={width}
-      height={height}
-      cornerRadius={radius}
-      crop={imageNodeUtils.getCoverCrop(image, width, height, focusY)}
-    />
+    <>
+      {decorNode}
+      <Image
+        name="content"
+        image={image}
+        width={width}
+        height={height}
+        cornerRadius={radius}
+        crop={imageNodeUtils.getCoverCrop(image, width, height, focusY)}
+      />
+    </>
   );
 };
 

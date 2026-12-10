@@ -19,7 +19,7 @@ type AdjustmentGroup = 'light' | 'color' | 'details';
 
 type Adjustments = Record<AdjustmentKey, number>;
 
-type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details';
+type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -79,6 +79,40 @@ type FilterLook = {
   toning?: Partial<Record<ToningRange, ToningTone>>;
 };
 
+type EffectColor = 'lime' | 'paper' | 'ink';
+
+type DuotoneId = 'inkLime' | 'inkPaper' | 'greyPaper' | 'greyLime' | 'paperInk';
+
+type PhotoEffects = {
+  duotone: DuotoneId | null;
+  duotoneStrength: number;
+  overlayColor: EffectColor | null;
+  overlayOpacity: number;
+};
+
+type DecorKey =
+  'shadowOpacity' | 'shadowBlur' | 'shadowDistance' | 'shadowAngle' | 'glowSize' | 'glowOpacity' | 'outlineWidth';
+
+type PhotoDecor = Record<DecorKey, number> & {
+  glowColor: EffectColor;
+  outlineColor: EffectColor;
+};
+
+type RegionKind = 'pixelate' | 'blur';
+
+type RegionShape = 'rect' | 'ellipse';
+
+type PhotoRegion = {
+  id: string;
+  kind: RegionKind;
+  shape: RegionShape;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  strength: number;
+};
+
 type AspectId = 'free' | 'original' | '1:1' | '4:5' | '9:16' | '16:9' | '3:2';
 
 type QuarterTurns = 0 | 1 | 2 | 3;
@@ -103,9 +137,12 @@ type PhotoEdits = {
   hsl: HslAdjustments;
   toning: Toning;
   filter: PhotoFilter | null;
+  effects: PhotoEffects;
+  decor: PhotoDecor;
+  regions: PhotoRegion[];
 };
 
-type PhotoStyle = Pick<PhotoEdits, 'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter'>;
+type PhotoStyle = Pick<PhotoEdits, 'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter' | 'effects'>;
 
 type SavedStyle = {
   id: string;
@@ -127,6 +164,9 @@ export type {
   CurveChannel,
   CurvePoint,
   Curves,
+  DecorKey,
+  DuotoneId,
+  EffectColor,
   FilterGroup,
   FilterId,
   FilterLook,
@@ -136,12 +176,17 @@ export type {
   HslKey,
   LevelKey,
   Levels,
+  PhotoDecor,
   PhotoEdits,
+  PhotoEffects,
   PhotoFilter,
   PhotoSize,
   PhotoStyle,
+  PhotoRegion,
   PhotoTab,
   QuarterTurns,
+  RegionKind,
+  RegionShape,
   SavedStyle,
   Toning,
   ToningRange,

@@ -1,0 +1,32 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 22px;
+  border-top: 1px solid $line;
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

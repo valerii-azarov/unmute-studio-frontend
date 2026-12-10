@@ -38,6 +38,16 @@ uniform float uHslLuminance[8];
 uniform vec3 uHighlightTint;
 uniform vec3 uShadowTint;
 uniform float uToningBalance;
+uniform vec3 uDuotoneShadow;
+uniform vec3 uDuotoneHighlight;
+uniform float uDuotoneStrength;
+uniform vec3 uOverlayColor;
+uniform float uOverlayOpacity;
+uniform vec4 uCrop;
+uniform vec2 uViewSize;
+uniform int uRegionCount;
+uniform vec4 uRegions[6];
+uniform vec4 uRegionParams[6];
 
 out vec4 outColor;
 
@@ -48,6 +58,8 @@ const int HSL_COUNT = 8;
 const float HUE_SHIFT = 30.0 / 360.0;
 const float LUT_SCALE = 255.0 / 256.0;
 const float LUT_OFFSET = 0.5 / 256.0;
+const int MAX_REGIONS = 6;
+const float REGION_FEATHER = 0.08;
 
 float luma(vec3 color) {
   return dot(color, LUMA);
@@ -59,15 +71,64 @@ float hash(vec2 point) {
   return fract((p.x + p.y) * p.z);
 }
 
-vec3 average(vec2 uv, float radius) {
+vec3 straight(vec4 color) {
+  return color.rgb / max(color.a, 1e-4);
+}
+
+vec4 average(vec2 uv, float radius) {
   float lod = log2(max(radius * 0.5, 1.0));
   vec2 texel = radius / uTextureSize;
-  vec3 sum = textureLod(uImage, uv, lod).rgb;
+  vec4 sum = textureLod(uImage, uv, lod);
   for (int index = 0; index < RING_TAPS; index++) {
     float angle = float(index) * TAU / float(RING_TAPS);
-    sum += textureLod(uImage, uv + vec2(cos(angle), sin(angle)) * texel, lod).rgb;
+    sum += textureLod(uImage, uv + vec2(cos(angle), sin(angle)) * texel, lod);
   }
   return sum / float(RING_TAPS + 1);
+}
+
+vec4 averageWide(vec2 uv, float radius) {
+  float lod = log2(max(radius * 0.9, 1.0));
+  vec4 sum = textureLod(uImage, uv, lod);
+  for (int index = 0; index < RING_TAPS; index++) {
+    float angle = float(index) * TAU / float(RING_TAPS);
+    vec2 direction = vec2(cos(angle), sin(angle)) * radius / uTextureSize;
+    sum += textureLod(uImage, uv + direction, lod);
+    sum += textureLod(uImage, uv + direction * 0.5, lod);
+  }
+  return sum / float(RING_TAPS * 2 + 1);
+}
+
+float regionWeight(vec2 point, vec4 rect, vec4 params) {
+  vec2 local = (point - rect.xy) / max(rect.zw, vec2(1e-4));
+  float distanceToEdge = params.y > 0.5
+    ? length(local - 0.5) * 2.0
+    : max(abs(local.x - 0.5), abs(local.y - 0.5)) * 2.0;
+  if (params.x < 0.5) return distanceToEdge <= 1.0 ? 1.0 : 0.0;
+  return 1.0 - smoothstep(1.0 - REGION_FEATHER, 1.0, distanceToEdge);
+}
+
+vec4 pixelate(vec2 point, float strength) {
+  float longView = max(uViewSize.x, uViewSize.y);
+  vec2 block = vec2(mix(0.012, 0.06, strength) * longView) / uViewSize;
+  vec2 snapped = (floor(point / block) + 0.5) * block;
+  vec2 uv = (snapped - uCrop.xy) / uCrop.zw;
+  vec2 source = clamp((uMatrix * vec3(uv, 1.0)).xy, 0.0, 1.0);
+  float texelsPerView = max(uTextureSize.x, uTextureSize.y) / longView;
+  return textureLod(uImage, source, log2(max(block.x * uViewSize.x * texelsPerView, 1.0)));
+}
+
+vec4 applyRegions(vec4 color, vec2 point, vec2 source, float longSide) {
+  for (int index = 0; index < MAX_REGIONS; index++) {
+    if (index >= uRegionCount) break;
+
+    vec4 params = uRegionParams[index];
+    float weight = regionWeight(point, uRegions[index], params);
+    if (weight <= 0.0) continue;
+
+    vec4 hidden = params.x < 0.5 ? pixelate(point, params.z) : averageWide(source, mix(0.01, 0.05, params.z) * longSide);
+    color = mix(color, hidden, weight);
+  }
+  return color;
 }
 
 vec3 applyLight(vec3 color) {
@@ -159,6 +220,13 @@ vec3 applyToning(vec3 color) {
   return color + uHighlightTint * highlight + uShadowTint * shadow;
 }
 
+vec3 applyDuotone(vec3 color) {
+  if (uDuotoneStrength <= 0.0) return color;
+
+  float level = smoothstep(0.0, 1.0, clamp(luma(color), 0.0, 1.0));
+  return mix(color, mix(uDuotoneShadow, uDuotoneHighlight, level), uDuotoneStrength);
+}
+
 vec3 applyVignette(vec3 color, vec2 uv) {
   float distanceToCenter = length((uv - 0.5) * vec2(1.0, uOutputSize.y / uOutputSize.x)) * 1.6;
   float mask = smoothstep(0.35, 1.05, distanceToCenter);
@@ -176,13 +244,15 @@ void main() {
 
   float pixelRadius = max(uPixelRadius, 1.0);
   float longSide = max(uTextureSize.x, uTextureSize.y);
-  vec3 color = textureLod(uImage, source, log2(pixelRadius)).rgb;
+  vec4 base = textureLod(uImage, source, log2(pixelRadius));
 
-  if (uBlur > 0.0) color = average(source, max(uBlur * longSide * 0.025, pixelRadius));
-  if (uSharpness != 0.0) color += (color - average(source, pixelRadius * 1.5)) * uSharpness * 1.6;
+  if (uBlur > 0.0) base = average(source, max(uBlur * longSide * 0.025, pixelRadius));
+  if (uRegionCount > 0) base = applyRegions(base, uCrop.xy + uv * uCrop.zw, source, longSide);
+  vec3 color = straight(base);
+  if (uSharpness != 0.0) color += (color - straight(average(source, pixelRadius * 1.5))) * uSharpness * 1.6;
   if (uClarity != 0.0) {
     float midtones = 1.0 - pow(abs(luma(color) * 2.0 - 1.0), 2.0);
-    color += (color - average(source, longSide * 0.03)) * uClarity * 0.9 * midtones;
+    color += (color - straight(average(source, longSide * 0.03))) * uClarity * 0.9 * midtones;
   }
 
   color = applyLight(color);
@@ -190,10 +260,12 @@ void main() {
   color = applyColor(color);
   color = applyHsl(color);
   color = applyToning(color);
+  color = applyDuotone(color);
+  color = mix(color, uOverlayColor, uOverlayOpacity);
   color = applyVignette(color, uv);
   if (uGrain > 0.0) color += (hash(gl_FragCoord.xy) - 0.5) * uGrain * 0.22;
 
-  outColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+  outColor = vec4(clamp(color, 0.0, 1.0), base.a);
 }
 `;
 

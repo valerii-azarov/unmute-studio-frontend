@@ -1,0 +1,40 @@
+@use '../../styles/tokens' as *;
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option {
+  @include ghost-pill-button;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &[aria-checked='true'] {
+    border-color: $lime;
+    color: $paper;
+  }
+}
+
+.swatch,
+.none {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid $grey-4;
+  border-radius: 50%;
+}
+
+.none::after {
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  width: 14px;
+  height: 1.5px;
+  background: $grey-3;
+  transform: rotate(-45deg);
+  content: '';
+}

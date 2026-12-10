@@ -2,21 +2,29 @@ import { useRef, useState } from 'react';
 import type { ImageElement } from '../design/types';
 import { photoEditUtils } from '../photo/photoEditUtils';
 import { photoGeometryUtils } from '../photo/photoGeometryUtils';
+import { elementFactory } from '../design/elementFactory';
 import { DEFAULT_FILTER_STRENGTH } from '../photo/photoFilters';
-import { DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
+import { DEFAULT_DECOR, DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
+import { photoRegionUtils } from '../photo/photoRegionUtils';
 import type {
   AdjustmentKey,
   AspectId,
   CropRect,
   CurveChannel,
   CurvePoint,
+  DecorKey,
+  DuotoneId,
+  EffectColor,
   FilterId,
   HslColor,
   HslKey,
   LevelKey,
   PhotoEdits,
+  PhotoEffects,
+  PhotoRegion,
   PhotoStyle,
   PhotoTab,
+  RegionKind,
   ToningRange,
 } from '../photo/photoTypes';
 import { useEscapeKey } from './useEscapeKey';
@@ -32,11 +40,17 @@ type PhotoEditorOptions = {
 
 const TONING_START_SATURATION = 30;
 
+const DECOR_START: Record<'glowColor' | 'outlineColor', { key: DecorKey; value: number }> = {
+  glowColor: { key: 'glowSize', value: 24 },
+  outlineColor: { key: 'outlineWidth', value: 8 },
+};
+
 const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const image = useImageElement(element.src);
   const history = usePhotoEditHistory(photoEditUtils.normalize(element.edits));
   const [tab, setTab] = useState<PhotoTab>('light');
   const [isComparing, setIsComparing] = useState(false);
+  const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const straightenBaseRef = useRef<CropRect | null>(null);
   const { edits, preview, commit, apply } = history;
   const source = image ? { width: image.naturalWidth, height: image.naturalHeight } : { width: 1, height: 1 };
@@ -117,13 +131,61 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     if (edits.filter) apply({ ...edits, filter: { ...edits.filter, strength: DEFAULT_FILTER_STRENGTH } });
   };
 
+  const selectDuotone = (duotone: DuotoneId | null) => {
+    apply({ ...edits, effects: { ...edits.effects, duotone, duotoneStrength: DEFAULT_EDITS.effects.duotoneStrength } });
+  };
+
+  const selectOverlay = (overlayColor: EffectColor | null) => {
+    apply({ ...edits, effects: { ...edits.effects, overlayColor } });
+  };
+
+  const changeEffect = (key: keyof Pick<PhotoEffects, 'duotoneStrength' | 'overlayOpacity'>, value: number) => {
+    preview({ ...edits, effects: { ...edits.effects, [key]: value } });
+  };
+
+  const changeDecor = (key: DecorKey, value: number) => preview({ ...edits, decor: { ...edits.decor, [key]: value } });
+
+  const resetDecor = (key: DecorKey) => apply({ ...edits, decor: { ...edits.decor, [key]: DEFAULT_DECOR[key] } });
+
+  const changeDecorColor = (key: 'glowColor' | 'outlineColor', color: EffectColor) => {
+    const start = DECOR_START[key];
+    const size = edits.decor[start.key] || start.value;
+    apply({ ...edits, decor: { ...edits.decor, [key]: color, [start.key]: size } });
+  };
+
+  const addRegion = (kind: RegionKind) => {
+    const region = photoRegionUtils.createRegion(elementFactory.createId(), kind, edits.crop);
+    apply({ ...edits, regions: [...edits.regions, region] });
+    setActiveRegionId(region.id);
+  };
+
+  const changeRegion = (id: string, patch: Partial<PhotoRegion>, isFinal: boolean) => {
+    const next = {
+      ...edits,
+      regions: edits.regions.map((region) => (region.id === id ? { ...region, ...patch } : region)),
+    };
+    if (isFinal) apply(next);
+    else preview(next);
+  };
+
+  const previewRegion = (region: PhotoRegion) => changeRegion(region.id, region, false);
+
+  const removeRegion = (id: string) => {
+    apply({ ...edits, regions: edits.regions.filter((region) => region.id !== id) });
+    setActiveRegionId(null);
+  };
+
   const applyStyle = (style: PhotoStyle) => apply(photoEditUtils.withStyle(edits, style));
 
   const turn = () => apply(photoGeometryUtils.turnEdits(edits));
 
   const flip = (axis: 'x' | 'y') => apply(photoGeometryUtils.flipEdits(edits, axis));
 
-  const resetCrop = () => apply(photoEditUtils.withStyle(DEFAULT_EDITS, photoEditUtils.getStyle(edits)));
+  const resetCrop = () => {
+    const isTurned = edits.quarterTurns !== 0 || edits.flipX || edits.flipY;
+    const regions = isTurned ? [] : edits.regions;
+    apply({ ...photoEditUtils.withStyle(DEFAULT_EDITS, photoEditUtils.getStyle(edits)), decor: edits.decor, regions });
+  };
 
   const applyAuto = () => {
     if (image) apply({ ...edits, adjustments: photoEditUtils.getAutoAdjustments(image, edits.adjustments) });
@@ -166,6 +228,19 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     changeFilterStrength,
     resetFilterStrength,
     applyStyle,
+    activeRegion: edits.regions.find((region) => region.id === activeRegionId) ?? null,
+    activeRegionId,
+    setActiveRegionId,
+    selectDuotone,
+    selectOverlay,
+    changeEffect,
+    changeDecor,
+    resetDecor,
+    changeDecorColor,
+    addRegion,
+    changeRegion,
+    previewRegion,
+    removeRegion,
     turn,
     flip,
     resetCrop,

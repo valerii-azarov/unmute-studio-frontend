@@ -1,7 +1,7 @@
 import { storageUtils } from '../utils/storageUtils';
 import { photoEditUtils } from './photoEditUtils';
 import { FILTERS } from './photoFilters';
-import { CURVE_CHANNELS, DEFAULT_EDITS } from './photoPresets';
+import { CURVE_CHANNELS, DEFAULT_EDITS, DUOTONES, EFFECT_COLOR_IDS } from './photoPresets';
 import type { PhotoEdits, PhotoStyle, SavedStyle } from './photoTypes';
 
 type SharedStyle = Pick<SavedStyle, 'name' | 'style'>;
@@ -32,6 +32,17 @@ const isFilterValid = (filter: unknown) => {
   return FILTERS.some(({ id }) => id === filter.id);
 };
 
+const isEffectsValid = (effects: unknown) => {
+  if (effects === undefined) return true;
+  if (!isRecord(effects)) return false;
+
+  const { duotone, overlayColor, ...amounts } = effects;
+  const isDuotoneValid = duotone === null || duotone === undefined || DUOTONES.some(({ id }) => id === duotone);
+  const isOverlayValid =
+    overlayColor === null || overlayColor === undefined || EFFECT_COLOR_IDS.some((id) => id === overlayColor);
+  return isDuotoneValid && isOverlayValid && isNumberTree(amounts);
+};
+
 const hasValidCurves = (style: PhotoStyle) => {
   return CURVE_CHANNELS.every((channel) => {
     const points = style.curves[channel];
@@ -44,8 +55,8 @@ const hasValidCurves = (style: PhotoStyle) => {
 const sanitize = (value: unknown): PhotoStyle | null => {
   if (!isRecord(value)) return null;
 
-  const { filter, ...rest } = value;
-  if (!isFilterValid(filter) || !isNumberTree(rest)) return null;
+  const { filter, effects, ...rest } = value;
+  if (!isFilterValid(filter) || !isEffectsValid(effects) || !isNumberTree(rest)) return null;
 
   const style = photoEditUtils.getStyle(photoEditUtils.normalize(value as Partial<PhotoEdits>));
   return hasValidCurves(style) ? style : null;

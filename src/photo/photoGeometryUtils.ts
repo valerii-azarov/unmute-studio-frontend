@@ -164,18 +164,22 @@ const turnEdits = (edits: PhotoEdits): PhotoEdits => {
     flipY: edits.flipX,
     crop: turnCrop(edits.crop),
     aspect: keepsAspect ? edits.aspect : 'free',
+    regions: edits.regions.map((region) => ({ ...region, ...turnCrop(region) })),
   };
 };
 
+const flipRect = <T extends CropRect>(rect: T, axis: 'x' | 'y'): T => {
+  return axis === 'x' ? { ...rect, x: 1 - rect.x - rect.width } : { ...rect, y: 1 - rect.y - rect.height };
+};
+
 const flipEdits = (edits: PhotoEdits, axis: 'x' | 'y'): PhotoEdits => {
-  const { crop } = edits;
-  const flippedCrop = axis === 'x' ? { ...crop, x: 1 - crop.x - crop.width } : { ...crop, y: 1 - crop.y - crop.height };
   return {
     ...edits,
     flipX: axis === 'x' ? !edits.flipX : edits.flipX,
     flipY: axis === 'y' ? !edits.flipY : edits.flipY,
     straighten: -edits.straighten,
-    crop: flippedCrop,
+    crop: flipRect(edits.crop, axis),
+    regions: edits.regions.map((region) => flipRect(region, axis)),
   };
 };
 

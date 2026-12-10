@@ -15,7 +15,14 @@
   flex: none;
 }
 
+.decor {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
 .canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;

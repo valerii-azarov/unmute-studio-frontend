@@ -5,12 +5,17 @@ import type {
   AspectId,
   CurveChannel,
   Curves,
+  DecorKey,
+  DuotoneId,
+  EffectColor,
   HslAdjustments,
   HslColor,
   HslKey,
   LevelKey,
   Levels,
+  PhotoDecor,
   PhotoEdits,
+  PhotoEffects,
   PhotoTab,
   Toning,
 } from './photoTypes';
@@ -29,6 +34,21 @@ type AspectData = {
 type LevelData = {
   key: LevelKey;
   min: number;
+};
+
+type DuotoneData = {
+  id: DuotoneId;
+  shadow: string;
+  highlight: string;
+};
+
+type DecorGroup = 'shadow' | 'glow' | 'outline';
+
+type DecorSliderData = {
+  key: DecorKey;
+  group: DecorGroup;
+  max: number;
+  unit: string;
 };
 
 type HslColorData = {
@@ -66,7 +86,7 @@ const ASPECTS: AspectData[] = [
   { id: '3:2', ratio: 3 / 2 },
 ];
 
-const PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light', 'curves', 'color', 'hsl', 'toning', 'details'];
+const PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light', 'curves', 'color', 'hsl', 'toning', 'details', 'effects'];
 
 const CURVE_CHANNELS: CurveChannel[] = ['rgb', 'red', 'green', 'blue'];
 
@@ -112,6 +132,53 @@ const DEFAULT_TONING: Toning = {
   balance: 0,
 };
 
+const EFFECT_COLORS: Record<EffectColor, string> = {
+  lime: '#c8ff3d',
+  paper: '#edebe6',
+  ink: '#0a0a0b',
+};
+
+const EFFECT_COLOR_IDS: EffectColor[] = ['lime', 'paper', 'ink'];
+
+const DUOTONES: DuotoneData[] = [
+  { id: 'inkLime', shadow: '#0a0a0b', highlight: '#c8ff3d' },
+  { id: 'inkPaper', shadow: '#0a0a0b', highlight: '#edebe6' },
+  { id: 'greyLime', shadow: '#2a2a2e', highlight: '#c8ff3d' },
+  { id: 'greyPaper', shadow: '#55555a', highlight: '#edebe6' },
+  { id: 'paperInk', shadow: '#edebe6', highlight: '#0a0a0b' },
+];
+
+const DECOR_SLIDERS: DecorSliderData[] = [
+  { key: 'shadowOpacity', group: 'shadow', max: 100, unit: '%' },
+  { key: 'shadowBlur', group: 'shadow', max: 100, unit: '' },
+  { key: 'shadowDistance', group: 'shadow', max: 100, unit: '' },
+  { key: 'shadowAngle', group: 'shadow', max: 359, unit: '°' },
+  { key: 'glowSize', group: 'glow', max: 80, unit: '' },
+  { key: 'glowOpacity', group: 'glow', max: 100, unit: '%' },
+  { key: 'outlineWidth', group: 'outline', max: 40, unit: '' },
+];
+
+const DEFAULT_EFFECTS: PhotoEffects = {
+  duotone: null,
+  duotoneStrength: 100,
+  overlayColor: null,
+  overlayOpacity: 30,
+};
+
+const DEFAULT_DECOR: PhotoDecor = {
+  shadowOpacity: 0,
+  shadowBlur: 30,
+  shadowDistance: 20,
+  shadowAngle: 90,
+  glowSize: 0,
+  glowOpacity: 80,
+  glowColor: 'lime',
+  outlineWidth: 0,
+  outlineColor: 'lime',
+};
+
+const MAX_REGIONS = 6;
+
 const DEFAULT_ADJUSTMENTS = Object.fromEntries(ADJUSTMENTS.map(({ key }) => [key, 0])) as Adjustments;
 
 const DEFAULT_EDITS: PhotoEdits = {
@@ -127,6 +194,9 @@ const DEFAULT_EDITS: PhotoEdits = {
   hsl: DEFAULT_HSL,
   toning: DEFAULT_TONING,
   filter: null,
+  effects: DEFAULT_EFFECTS,
+  decor: DEFAULT_DECOR,
+  regions: [],
 };
 
 export {
@@ -135,16 +205,24 @@ export {
   ASPECTS,
   CURVE_CHANNELS,
   DEFAULT_ADJUSTMENTS,
+  DECOR_SLIDERS,
   DEFAULT_CURVES,
+  DEFAULT_DECOR,
   DEFAULT_EDITS,
+  DEFAULT_EFFECTS,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
   DEFAULT_TONING,
+  DUOTONES,
+  EFFECT_COLOR_IDS,
+  EFFECT_COLORS,
   HSL_COLORS,
   HSL_KEYS,
   IDENTITY_CURVE,
   LEVELS,
+  MAX_REGIONS,
   PHOTO_TABS,
   TONING_HUES,
   type AdjustmentData,
+  type DecorGroup,
 };

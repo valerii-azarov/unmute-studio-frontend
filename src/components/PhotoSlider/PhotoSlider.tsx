@@ -9,14 +9,16 @@ type PhotoSliderProps = {
   min: number;
   max: number;
   unit?: string;
+  defaultValue?: number;
   onChange: (value: number) => void;
   onCommit: () => void;
   onReset: () => void;
 };
 
-const PhotoSlider = ({ label, value, min, max, unit = '', onChange, onCommit, onReset }: PhotoSliderProps) => {
+const PhotoSlider = (props: PhotoSliderProps) => {
+  const { label, value, min, max, unit = '', defaultValue = 0, onChange, onCommit, onReset } = props;
   const id = useId();
-  const isChanged = value !== 0;
+  const isChanged = value !== defaultValue;
   const trackStyle = photoSliderUtils.getTrackStyle(value, min, max);
   const valueText = photoSliderUtils.formatValue(value, unit, min < 0);
 

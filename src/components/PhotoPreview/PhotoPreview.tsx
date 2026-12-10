@@ -4,8 +4,9 @@ import { usePhotoPreview } from '../../hooks/usePhotoPreview';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
 import type { Histogram } from '../../photo/photoHistogramUtils';
-import type { CropRect, PhotoEdits } from '../../photo/photoTypes';
+import type { CropRect, PhotoEdits, PhotoRegion } from '../../photo/photoTypes';
 import { CropOverlay } from '../CropOverlay/CropOverlay';
+import { RegionOverlay } from '../RegionOverlay/RegionOverlay';
 import styles from './PhotoPreview.module.scss';
 
 type PhotoPreviewProps = {
@@ -17,13 +18,19 @@ type PhotoPreviewProps = {
   onCropPreview: (crop: CropRect) => void;
   onCropCommit: () => void;
   onHistogram?: (histogram: Histogram) => void;
+  elementWidth: number;
+  region: PhotoRegion | null;
+  onRegionPreview: (region: PhotoRegion) => void;
+  onRegionCommit: () => void;
 };
 
 const PhotoPreview = (props: PhotoPreviewProps) => {
   const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
+  const { elementWidth, region, onRegionPreview, onRegionCommit } = props;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const decorRef = useRef<HTMLCanvasElement>(null);
   const source = { width: image.naturalWidth, height: image.naturalHeight };
   const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
   const crop = isCropping ? photoGeometryUtils.FULL_CROP : edits.crop;
@@ -32,11 +39,14 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
   const scale = useScaleToFit(boxRef, contentWidth, contentHeight);
   const displaySize = { width: contentWidth * scale, height: contentHeight * scale };
 
-  usePhotoPreview({ canvasRef, image, edits, crop, displaySize, isOriginal, onHistogram });
+  const decorUnit = displaySize.width / Math.max(elementWidth, 1);
+
+  usePhotoPreview({ canvasRef, decorRef, decorUnit, image, edits, crop, displaySize, isOriginal, onHistogram });
 
   return (
     <div ref={boxRef} className={styles.box}>
       <div ref={frameRef} className={styles.frame} style={displaySize}>
+        <canvas ref={decorRef} className={styles.decor} aria-hidden="true" />
         <canvas ref={canvasRef} className={styles.canvas} role="img" aria-label={ui.photoEditor.previewLabel} />
         {isCropping && (
           <CropOverlay
@@ -47,6 +57,15 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
             ratio={cropRatio}
             onPreview={onCropPreview}
             onCommit={onCropCommit}
+          />
+        )}
+        {region && !isCropping && (
+          <RegionOverlay
+            containerRef={frameRef}
+            region={region}
+            crop={edits.crop}
+            onPreview={onRegionPreview}
+            onCommit={onRegionCommit}
           />
         )}
       </div>
