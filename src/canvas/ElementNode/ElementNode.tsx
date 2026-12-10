@@ -61,6 +61,7 @@ const ElementNode = ({ element, palette, isEditing, onChange, onStartEditing }: 
             fit={element.fit}
             cornerRadius={element.cornerRadius}
             edits={element.edits}
+            form={element.form}
             renderSide={elementNodeUtils.getPhotoRenderSide(element)}
             width={width}
             height={height}

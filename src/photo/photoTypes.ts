@@ -113,6 +113,19 @@ type PhotoRegion = {
   strength: number;
 };
 
+type MaskId = 'none' | 'circle' | 'ellipse' | 'arch' | 'drop' | 'star' | 'heart' | 'hexagon' | 'disc';
+
+type BorderId = 'none' | 'thin' | 'inset' | 'polaroid' | 'lime';
+
+type WatermarkCorner = 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+
+type PhotoForm = {
+  mask: MaskId;
+  border: BorderId;
+  watermark: WatermarkCorner | null;
+  watermarkColor: EffectColor;
+};
+
 type AspectId = 'free' | 'original' | '1:1' | '4:5' | '9:16' | '16:9' | '3:2';
 
 type QuarterTurns = 0 | 1 | 2 | 3;
@@ -160,6 +173,7 @@ export type {
   AdjustmentKey,
   Adjustments,
   AspectId,
+  BorderId,
   CropRect,
   CurveChannel,
   CurvePoint,
@@ -176,10 +190,12 @@ export type {
   HslKey,
   LevelKey,
   Levels,
+  MaskId,
   PhotoDecor,
   PhotoEdits,
   PhotoEffects,
   PhotoFilter,
+  PhotoForm,
   PhotoSize,
   PhotoStyle,
   PhotoRegion,
@@ -191,4 +207,5 @@ export type {
   Toning,
   ToningRange,
   ToningTone,
+  WatermarkCorner,
 };

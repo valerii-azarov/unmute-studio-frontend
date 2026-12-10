@@ -1,0 +1,128 @@
+@use '../../styles/tokens' as *;
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.masks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mask {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: $touch-target;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: $surface;
+  cursor: pointer;
+  transition: border-color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+  }
+
+  &[aria-checked='true'] {
+    border-color: $lime;
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  @include ghost-pill-button;
+
+  &[aria-checked='true'] {
+    border-color: $lime;
+    color: $paper;
+  }
+}
+
+.watermark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.corners {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, $touch-target);
+  grid-template-rows: repeat(2, 34px);
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: $surface;
+}
+
+.corner {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover .cornerMark {
+    background: $grey-3;
+  }
+}
+
+.cornerMark {
+  position: absolute;
+  width: 14px;
+  height: 5px;
+  border-radius: 2px;
+  background: $grey-4;
+  transition: background-color 200ms $ease-out;
+
+  .corner[data-corner='topLeft'] & {
+    top: 8px;
+    left: 8px;
+  }
+
+  .corner[data-corner='topRight'] & {
+    top: 8px;
+    right: 8px;
+  }
+
+  .corner[data-corner='bottomLeft'] & {
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .corner[data-corner='bottomRight'] & {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .corner[aria-checked='true'] & {
+    background: $lime;
+  }
+}
+
+.hint {
+  margin: 0;
+  color: $grey-3;
+  font-size: 13px;
+  line-height: 1.4;
+}

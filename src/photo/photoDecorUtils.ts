@@ -14,15 +14,6 @@ type DecorResult = {
   padding: number;
 };
 
-type SilhouetteOptions = {
-  source: CanvasImageSource;
-  sourceRect: { x: number; y: number; width: number; height: number };
-  drawRect: { x: number; y: number; width: number; height: number };
-  size: PhotoSize;
-  cornerRadius: number;
-  pixelRatio: number;
-};
-
 type ShadowCast = {
   color: string;
   blur: number;
@@ -149,34 +140,8 @@ const draw = ({ shape, size, decor, unit, pixelRatio }: DecorOptions): DecorResu
   return { canvas, padding };
 };
 
-const createSilhouette = ({ source, sourceRect, drawRect, size, cornerRadius, pixelRatio }: SilhouetteOptions) => {
-  const canvas = createCanvas(size.width * pixelRatio, size.height * pixelRatio);
-  const context = canvas.getContext('2d');
-  if (!context) return canvas;
-
-  context.scale(pixelRatio, pixelRatio);
-  if (cornerRadius > 0) {
-    context.beginPath();
-    context.roundRect(drawRect.x, drawRect.y, drawRect.width, drawRect.height, cornerRadius);
-    context.clip();
-  }
-  context.drawImage(
-    source,
-    sourceRect.x,
-    sourceRect.y,
-    sourceRect.width,
-    sourceRect.height,
-    drawRect.x,
-    drawRect.y,
-    drawRect.width,
-    drawRect.height,
-  );
-  return canvas;
-};
-
 const photoDecorUtils = {
   draw,
-  createSilhouette,
 };
 
 export { photoDecorUtils, type DecorResult };

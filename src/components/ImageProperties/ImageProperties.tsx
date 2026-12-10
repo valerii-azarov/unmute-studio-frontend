@@ -5,6 +5,7 @@ import type { ElementPatch, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { FileButton } from '../FileButton/FileButton';
+import { PhotoFormFields } from '../PhotoFormFields/PhotoFormFields';
 import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
@@ -49,6 +50,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
         options={FIT_OPTIONS}
         onChange={(fit) => onChange({ fit })}
       />
+      <PhotoFormFields form={element.form} onChange={onChange} />
       <ElementRangeField
         elementId={element.id}
         property="cornerRadius"

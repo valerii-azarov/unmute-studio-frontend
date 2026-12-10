@@ -1,5 +1,5 @@
 import type { Format, TemplateId, Theme } from '../content/types';
-import type { PhotoEdits } from '../photo/photoTypes';
+import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
 
@@ -48,6 +48,7 @@ type ImageElement = ElementBase & {
   fit: 'cover' | 'contain';
   cornerRadius: number;
   edits?: PhotoEdits;
+  form?: PhotoForm;
 };
 
 type ShapeElement = ElementBase & {
