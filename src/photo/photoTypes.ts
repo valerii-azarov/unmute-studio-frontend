@@ -113,7 +113,22 @@ type PhotoRegion = {
   strength: number;
 };
 
-type MaskId = 'none' | 'circle' | 'ellipse' | 'arch' | 'drop' | 'star' | 'heart' | 'hexagon' | 'disc';
+type MaskId =
+  | 'none'
+  | 'rounded'
+  | 'circle'
+  | 'ellipse'
+  | 'pill'
+  | 'arch'
+  | 'drop'
+  | 'diamond'
+  | 'triangle'
+  | 'star'
+  | 'heart'
+  | 'hexagon'
+  | 'flower'
+  | 'blob'
+  | 'disc';
 
 type BorderId = 'none' | 'thin' | 'inset' | 'polaroid' | 'lime';
 

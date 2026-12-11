@@ -6,6 +6,7 @@ import type { CollageLayout } from '../../design/types';
 import { photoLibraryUtils } from '../../designs/photoLibraryUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
+import { photoFormUtils } from '../../photo/photoFormUtils';
 import type { MaskId } from '../../photo/photoTypes';
 import { imageFileUtils, type LoadedImage } from '../../utils/imageFileUtils';
 import { photoTransferUtils } from '../../utils/photoTransferUtils';
@@ -20,8 +21,6 @@ import { photoPanelUtils } from './utils/photoPanelUtils';
 import styles from './PhotoPanel.module.scss';
 
 const TEXTS = ui.freeMode.photoPanel;
-const FRAME_MASKS: MaskId[] = ['none', 'circle', 'arch', 'drop', 'ellipse', 'star', 'heart', 'hexagon', 'disc'];
-const LARGE_COLLAGES: CollageLayout[] = ['grid4', 'grid6'];
 const BACKGROUND_INDEX = 0;
 
 const PhotoPanel = () => {
@@ -33,7 +32,13 @@ const PhotoPanel = () => {
   const collages = collageUtils.LAYOUT_ORDER.map((layout) => ({
     layout,
     label: ui.freeMode.frames.layouts[layout],
-    lockedPlan: LARGE_COLLAGES.includes(layout) ? collagePlan : null,
+    lockedPlan: collageUtils.LARGE_LAYOUTS.includes(layout) ? collagePlan : null,
+  }));
+  const maskPlan = access.can('photoMasks') ? null : access.getRequiredPlan('photoMasks');
+  const frames = photoFormUtils.MASK_ORDER.map((mask) => ({
+    mask,
+    label: ui.photoEditor.form.masks[mask],
+    lockedPlan: photoFormUtils.LITE_MASKS.includes(mask) ? maskPlan : null,
   }));
 
   const handleFiles = async (files: File[]) => {
@@ -61,7 +66,10 @@ const PhotoPanel = () => {
     addElement(elementFactory.createImage(image, document).element);
   };
 
-  const handleFrame = (mask: MaskId) => addElement(elementFactory.createFrame(mask, document).element);
+  const handleFrame = (mask: MaskId, isLocked: boolean) => {
+    if (isLocked) access.requestUpgrade('photoMasks');
+    else addElement(elementFactory.createFrame(mask, document).element);
+  };
 
   const handleCollage = (layout: CollageLayout, isLocked: boolean) => {
     if (isLocked) access.requestUpgrade('largeCollages');
@@ -112,16 +120,20 @@ const PhotoPanel = () => {
 
       <PanelSection number={TEXTS.frames.number} title={TEXTS.frames.title} hint={ui.freeMode.frames.dropHint}>
         <div className={styles.tiles}>
-          {FRAME_MASKS.map((mask) => (
+          {frames.map(({ mask, label, lockedPlan }) => (
             <button
               key={mask}
               type="button"
               className={styles.tile}
-              aria-label={ui.photoEditor.form.masks[mask]}
-              title={ui.photoEditor.form.masks[mask]}
-              onClick={() => handleFrame(mask)}
+              data-locked={lockedPlan !== null}
+              aria-label={label}
+              title={label}
+              onClick={() => handleFrame(mask, lockedPlan !== null)}
             >
-              <MaskIcon mask={mask} />
+              <span className={styles.tileIcon}>
+                <MaskIcon mask={mask} />
+              </span>
+              {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
             </button>
           ))}
         </div>

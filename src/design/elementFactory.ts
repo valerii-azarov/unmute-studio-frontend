@@ -255,6 +255,12 @@ const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius:
   heart: { width: 600, height: 600, cornerRadius: 0 },
   hexagon: { width: 600, height: 600, cornerRadius: 0 },
   disc: { width: 600, height: 600, cornerRadius: 0 },
+  rounded: { width: 600, height: 600, cornerRadius: 0 },
+  pill: { width: 440, height: 720, cornerRadius: 0 },
+  diamond: { width: 600, height: 600, cornerRadius: 0 },
+  triangle: { width: 640, height: 560, cornerRadius: 0 },
+  flower: { width: 600, height: 600, cornerRadius: 0 },
+  blob: { width: 600, height: 600, cornerRadius: 0 },
 };
 
 const createFrame = (mask: MaskId, document: DesignDocument): CreatedElement => {

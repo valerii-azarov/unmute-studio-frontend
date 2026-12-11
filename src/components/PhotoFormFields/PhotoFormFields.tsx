@@ -1,12 +1,13 @@
 import { ui } from '../../content/ui';
 import type { ElementPatch } from '../../design/types';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { photoFormUtils } from '../../photo/photoFormUtils';
 import type { BorderId, EffectColor, MaskId, PhotoForm, WatermarkCorner } from '../../photo/photoTypes';
 import { EffectColorPicker } from '../EffectColorPicker/EffectColorPicker';
 import { MaskIcon } from '../MaskIcon/MaskIcon';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './PhotoFormFields.module.scss';
 
-const MASKS: MaskId[] = ['none', 'circle', 'ellipse', 'arch', 'drop', 'star', 'heart', 'hexagon', 'disc'];
 const BORDERS: BorderId[] = ['none', 'thin', 'inset', 'polaroid', 'lime'];
 const CORNERS: WatermarkCorner[] = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'];
 
@@ -18,10 +19,22 @@ type PhotoFormFieldsProps = {
 const PhotoFormFields = ({ form, onChange }: PhotoFormFieldsProps) => {
   const texts = ui.photoEditor.form;
   const current = photoFormUtils.normalize(form);
+  const access = usePlanAccess();
+  const maskPlan = access.can('photoMasks') ? null : access.getRequiredPlan('photoMasks');
+  const masks = photoFormUtils.MASK_ORDER.map((mask) => ({
+    mask,
+    label: texts.masks[mask],
+    lockedPlan: photoFormUtils.LITE_MASKS.includes(mask) && current.mask !== mask ? maskPlan : null,
+  }));
 
   const update = (patch: Partial<PhotoForm>) => {
     const next = { ...current, ...patch };
     onChange({ form: photoFormUtils.isDefault(next) ? undefined : next });
+  };
+
+  const handleMask = (mask: MaskId, isLocked: boolean) => {
+    if (isLocked) access.requestUpgrade('photoMasks');
+    else update({ mask });
   };
 
   return (
@@ -29,18 +42,22 @@ const PhotoFormFields = ({ form, onChange }: PhotoFormFieldsProps) => {
       <div className={styles.field}>
         <span className={styles.label}>{texts.mask}</span>
         <div className={styles.masks} role="radiogroup" aria-label={texts.mask}>
-          {MASKS.map((mask) => (
+          {masks.map(({ mask, label, lockedPlan }) => (
             <button
               key={mask}
               type="button"
               role="radio"
               className={styles.mask}
+              data-locked={lockedPlan !== null}
               aria-checked={current.mask === mask}
-              aria-label={texts.masks[mask]}
-              title={texts.masks[mask]}
-              onClick={() => update({ mask })}
+              aria-label={label}
+              title={label}
+              onClick={() => handleMask(mask, lockedPlan !== null)}
             >
-              <MaskIcon mask={mask} />
+              <span className={styles.maskIcon}>
+                <MaskIcon mask={mask} />
+              </span>
+              {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
             </button>
           ))}
         </div>

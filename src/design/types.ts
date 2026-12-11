@@ -81,7 +81,18 @@ type ImageElement = ElementBase & {
   isPanorama?: boolean;
 };
 
-type CollageLayout = 'columns2' | 'rows2' | 'feature3' | 'columns3' | 'grid4' | 'grid6';
+type CollageLayout =
+  | 'columns2'
+  | 'rows2'
+  | 'feature3'
+  | 'featureTop3'
+  | 'columns3'
+  | 'rows3'
+  | 'grid4'
+  | 'columns4'
+  | 'mosaic5'
+  | 'grid6'
+  | 'grid9';
 
 type CollageCell = {
   layout: CollageLayout;

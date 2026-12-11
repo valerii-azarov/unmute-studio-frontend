@@ -35,6 +35,40 @@ const LAYOUTS: Record<CollageLayout, UnitRect[]> = {
     [0.6, 0, 0.4, 0.5],
     [0.6, 0.5, 0.4, 0.5],
   ],
+  featureTop3: [
+    [0, 0, 1, 0.6],
+    [0, 0.6, 0.5, 0.4],
+    [0.5, 0.6, 0.5, 0.4],
+  ],
+  rows3: [
+    [0, 0, 1, 1 / 3],
+    [0, 1 / 3, 1, 1 / 3],
+    [0, 2 / 3, 1, 1 / 3],
+  ],
+  columns4: [
+    [0, 0, 0.25, 1],
+    [0.25, 0, 0.25, 1],
+    [0.5, 0, 0.25, 1],
+    [0.75, 0, 0.25, 1],
+  ],
+  mosaic5: [
+    [0, 0, 0.5, 1],
+    [0.5, 0, 0.25, 0.5],
+    [0.75, 0, 0.25, 0.5],
+    [0.5, 0.5, 0.25, 0.5],
+    [0.75, 0.5, 0.25, 0.5],
+  ],
+  grid9: [
+    [0, 0, 1 / 3, 1 / 3],
+    [1 / 3, 0, 1 / 3, 1 / 3],
+    [2 / 3, 0, 1 / 3, 1 / 3],
+    [0, 1 / 3, 1 / 3, 1 / 3],
+    [1 / 3, 1 / 3, 1 / 3, 1 / 3],
+    [2 / 3, 1 / 3, 1 / 3, 1 / 3],
+    [0, 2 / 3, 1 / 3, 1 / 3],
+    [1 / 3, 2 / 3, 1 / 3, 1 / 3],
+    [2 / 3, 2 / 3, 1 / 3, 1 / 3],
+  ],
   columns3: [
     [0, 0, 1 / 3, 1],
     [1 / 3, 0, 1 / 3, 1],
@@ -56,7 +90,21 @@ const LAYOUTS: Record<CollageLayout, UnitRect[]> = {
   ],
 };
 
-const LAYOUT_ORDER: CollageLayout[] = ['columns2', 'rows2', 'feature3', 'columns3', 'grid4', 'grid6'];
+const LAYOUT_ORDER: CollageLayout[] = [
+  'columns2',
+  'rows2',
+  'feature3',
+  'featureTop3',
+  'columns3',
+  'rows3',
+  'grid4',
+  'columns4',
+  'mosaic5',
+  'grid6',
+  'grid9',
+];
+
+const LARGE_LAYOUTS: CollageLayout[] = ['grid4', 'columns4', 'mosaic5', 'grid6', 'grid9'];
 
 const insetEdge = (unit: number, gap: number) => {
   const isInner = unit > EDGE_EPSILON && unit < 1 - EDGE_EPSILON;
@@ -135,6 +183,7 @@ const collageUtils = {
   COLLAGE_SIZE,
   LAYOUTS,
   LAYOUT_ORDER,
+  LARGE_LAYOUTS,
   getCellRects,
   getCells,
   isCollageImage,

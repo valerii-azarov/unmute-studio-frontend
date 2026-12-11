@@ -4,7 +4,9 @@ import { elementFactory } from '../../design/elementFactory';
 import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { CollageLayout } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { CollageIcon } from '../CollageIcon/CollageIcon';
+import { ProMark } from '../ProMark/ProMark';
 import { RangeField } from '../RangeField/RangeField';
 import styles from './CollageProperties.module.scss';
 
@@ -19,6 +21,14 @@ const CollageProperties = ({ cells }: CollagePropertiesProps) => {
   const texts = ui.freeMode.frames;
   const first = cells[0];
   const groupId = first.groupId ?? '';
+  const access = usePlanAccess();
+  const collagePlan = access.can('largeCollages') ? null : access.getRequiredPlan('largeCollages');
+  const layouts = collageUtils.LAYOUT_ORDER.map((layout) => ({
+    layout,
+    label: texts.layouts[layout],
+    isActive: first.collage.layout === layout,
+    lockedPlan: collageUtils.LARGE_LAYOUTS.includes(layout) && first.collage.layout !== layout ? collagePlan : null,
+  }));
 
   const apply = (change: CollageChange, coalesceKey?: string) => {
     const elements = collageUtils.relayout(document.elements, groupId, change, elementFactory.createId);
@@ -26,7 +36,10 @@ const CollageProperties = ({ cells }: CollagePropertiesProps) => {
     replaceElements(elements, { coalesceKey, selectedIds });
   };
 
-  const handleLayout = (layout: CollageLayout) => apply({ layout });
+  const handleLayout = (layout: CollageLayout, isLocked: boolean) => {
+    if (isLocked) access.requestUpgrade('largeCollages');
+    else apply({ layout });
+  };
 
   return (
     <div className={styles.collage}>
@@ -35,18 +48,22 @@ const CollageProperties = ({ cells }: CollagePropertiesProps) => {
       <div className={styles.field}>
         <span className={styles.label}>{texts.layout}</span>
         <div className={styles.layouts} role="radiogroup" aria-label={texts.layout}>
-          {collageUtils.LAYOUT_ORDER.map((layout) => (
+          {layouts.map(({ layout, label, isActive, lockedPlan }) => (
             <button
               key={layout}
               type="button"
               role="radio"
               className={styles.layout}
-              aria-checked={first.collage.layout === layout}
-              aria-label={texts.layouts[layout]}
-              title={texts.layouts[layout]}
-              onClick={() => handleLayout(layout)}
+              data-locked={lockedPlan !== null}
+              aria-checked={isActive}
+              aria-label={label}
+              title={label}
+              onClick={() => handleLayout(layout, lockedPlan !== null)}
             >
-              <CollageIcon layout={layout} />
+              <span className={styles.layoutIcon}>
+                <CollageIcon layout={layout} />
+              </span>
+              {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
             </button>
           ))}
         </div>

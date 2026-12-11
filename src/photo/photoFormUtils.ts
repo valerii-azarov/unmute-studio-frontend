@@ -38,9 +38,43 @@ const WATERMARK_SIZE = 0.07;
 const WATERMARK_MIN = 16;
 const WATERMARK_MARGIN = 0.05;
 const WATERMARK_MAX_WIDTH = 0.8;
-const SQUARE_MASKS = new Set<MaskId>(['circle', 'disc', 'star', 'heart', 'hexagon']);
+const ROUNDED_SHARE = 0.18;
+const POLAR_STEPS = 120;
+const FLOWER_PETALS = 8;
+const FLOWER_BASE = 0.76;
+const FLOWER_DEPTH = 0.24;
+const BLOB_BASE = 0.88;
+const BLOB_WAVES = [
+  { amplitude: 0.07, frequency: 3, phase: 0.5 },
+  { amplitude: 0.05, frequency: 5, phase: 2.1 },
+];
+const SQUARE_MASKS = new Set<MaskId>(['circle', 'disc', 'star', 'heart', 'hexagon', 'flower', 'blob']);
+const MASK_ORDER: MaskId[] = [
+  'none',
+  'rounded',
+  'circle',
+  'ellipse',
+  'pill',
+  'arch',
+  'drop',
+  'star',
+  'heart',
+  'hexagon',
+  'diamond',
+  'triangle',
+  'flower',
+  'blob',
+  'disc',
+];
+const LITE_MASKS: MaskId[] = ['diamond', 'triangle', 'flower', 'blob'];
 const WATERMARK_AREAS: Record<MaskId, number> = {
   none: 1,
+  rounded: 0.9,
+  pill: 0.75,
+  diamond: 0.5,
+  triangle: 0.4,
+  flower: 0.6,
+  blob: 0.65,
   arch: 0.85,
   drop: 0.85,
   ellipse: 0.7,
@@ -66,6 +100,34 @@ const addPolygon = (path: Path2D, rect: Rect, points: number, getRadius: (index:
     if (index === 0) path.moveTo(pointX, pointY);
     else path.lineTo(pointX, pointY);
   }
+  path.closePath();
+};
+
+const addPolar = (path: Path2D, rect: Rect, getShare: (angle: number) => number) => {
+  const { centerX, centerY, radius } = getSquare(rect);
+  for (let index = 0; index <= POLAR_STEPS; index += 1) {
+    const angle = (index / POLAR_STEPS) * Math.PI * 2;
+    const pointX = centerX + Math.cos(angle) * radius * getShare(angle);
+    const pointY = centerY + Math.sin(angle) * radius * getShare(angle);
+    if (index === 0) path.moveTo(pointX, pointY);
+    else path.lineTo(pointX, pointY);
+  }
+  path.closePath();
+};
+
+const getFlowerShare = (angle: number) => FLOWER_BASE + FLOWER_DEPTH * Math.abs(Math.cos((angle * FLOWER_PETALS) / 2));
+
+const getBlobShare = (angle: number) => {
+  return BLOB_WAVES.reduce(
+    (share, { amplitude, frequency, phase }) => share + amplitude * Math.sin(angle * frequency + phase),
+    BLOB_BASE,
+  );
+};
+
+const addLines = (path: Path2D, points: [number, number][]) => {
+  points.forEach(([pointX, pointY], index) =>
+    index === 0 ? path.moveTo(pointX, pointY) : path.lineTo(pointX, pointY),
+  );
   path.closePath();
 };
 
@@ -125,6 +187,33 @@ const createMaskPath = (mask: MaskId, rect: Rect, cornerRadius: number) => {
       break;
     case 'hexagon':
       addPolygon(path, rect, HEXAGON_SIDES, () => square.radius);
+      break;
+    case 'rounded':
+      path.roundRect(x, y, width, height, Math.min(width, height) * ROUNDED_SHARE);
+      break;
+    case 'pill':
+      path.roundRect(x, y, width, height, Math.min(width, height) / 2);
+      break;
+    case 'diamond':
+      addLines(path, [
+        [x + width / 2, y],
+        [x + width, y + height / 2],
+        [x + width / 2, y + height],
+        [x, y + height / 2],
+      ]);
+      break;
+    case 'triangle':
+      addLines(path, [
+        [x + width / 2, y],
+        [x + width, y + height],
+        [x, y + height],
+      ]);
+      break;
+    case 'flower':
+      addPolar(path, rect, getFlowerShare);
+      break;
+    case 'blob':
+      addPolar(path, rect, getBlobShare);
       break;
     default:
       path.roundRect(x, y, width, height, Math.min(cornerRadius, width / 2, height / 2));
@@ -281,6 +370,8 @@ const isDefault = (form: PhotoForm) => {
 
 const photoFormUtils = {
   DEFAULT_FORM,
+  MASK_ORDER,
+  LITE_MASKS,
   createMaskPath,
   draw,
   normalize,

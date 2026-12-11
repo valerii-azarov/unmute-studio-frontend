@@ -36,11 +36,12 @@
 
 .layouts {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   gap: 6px;
 }
 
 .layout {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -64,4 +65,19 @@
   &[aria-checked='true'] {
     border-color: $lime;
   }
+}
+
+.layoutIcon {
+  display: grid;
+  place-items: center;
+
+  .layout[data-locked='true'] & {
+    opacity: 0.45;
+  }
+}
+
+.pro {
+  position: absolute;
+  top: -6px;
+  right: -4px;
 }
