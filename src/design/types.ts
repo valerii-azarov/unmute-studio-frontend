@@ -1,6 +1,7 @@
 import type { Format, TemplateId, Theme } from '../content/types';
 import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
 import type { FONT_IDS } from './fontCatalog';
+import type { ICON_GROUPS, ICON_IDS } from './iconIds';
 import type { PaletteId } from './palettePresets';
 import type { STICKER_IDS } from './stickerIds';
 
@@ -157,15 +158,27 @@ type StickerElement = ElementBase & {
   textColor?: ColorToken;
 };
 
+type IconId = (typeof ICON_IDS)[number];
+
+type IconGroup = (typeof ICON_GROUPS)[number];
+
+type IconElement = ElementBase & {
+  type: 'icon';
+  icon: IconId;
+  color: ColorToken;
+  strokeWidth: number;
+};
+
 type DesignElement =
-  TextElement | ImageElement | ShapeElement | BrandElement | QrElement | TableElement | StickerElement;
+  TextElement | ImageElement | ShapeElement | BrandElement | QrElement | TableElement | StickerElement | IconElement;
 
 type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
   Partial<Omit<ImageElement, 'id' | 'type'>> &
   Partial<Omit<ShapeElement, 'id' | 'type' | 'fill'>> &
   Partial<Omit<QrElement, 'id' | 'type' | 'value' | 'background'>> &
   Partial<Omit<TableElement, 'id' | 'type'>> &
-  Partial<Omit<StickerElement, 'id' | 'type'>> & {
+  Partial<Omit<StickerElement, 'id' | 'type'>> &
+  Partial<Omit<IconElement, 'id' | 'type'>> & {
     fill?: ColorToken | null;
     value?: string;
     background?: ColorToken | null;
@@ -269,6 +282,9 @@ export type {
   LineDash,
   StickerElement,
   StickerId,
+  IconElement,
+  IconId,
+  IconGroup,
   PatternId,
   BackgroundGradient,
   GradientKind,

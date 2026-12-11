@@ -17,6 +17,8 @@ import type {
   BrandKind,
   DesignDocument,
   DesignElement,
+  IconElement,
+  IconId,
   ImageElement,
   QrElement,
   ShapeElement,
@@ -41,6 +43,8 @@ const TABLE_WIDTH = 820;
 const TABLE_FONT_SIZE = 30;
 const TEXT_GROUP_GAP = 28;
 const DIMMER_OPACITY = 0.5;
+const ICON_SIZE = 160;
+const ICON_STROKE_WIDTH = 2;
 
 type ShapePreset =
   | 'rect'
@@ -245,6 +249,18 @@ const createSticker = (id: StickerId, document: DesignDocument): CreatedElement 
   return { element };
 };
 
+const createIcon = (icon: IconId, document: DesignDocument): CreatedElement => {
+  const element: IconElement = {
+    ...place(document, ICON_SIZE, ICON_SIZE),
+    type: 'icon',
+    id: createId(),
+    icon,
+    color: 'fg',
+    strokeWidth: ICON_STROKE_WIDTH,
+  };
+  return { element };
+};
+
 const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius: number }> = {
   none: { width: 600, height: 750, cornerRadius: 24 },
   circle: { width: 600, height: 600, cornerRadius: 0 },
@@ -409,6 +425,7 @@ const elementFactory = {
   createBackgroundImage,
   createDimmer,
   createSticker,
+  createIcon,
   createShape,
   createBrand,
   createQr,

@@ -7,6 +7,7 @@ import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { useLiveTextSize } from '../../hooks/useLiveTextSize';
 import { personFrontUtils } from '../../design/personFrontUtils';
 import { BrandNode } from '../BrandNode/BrandNode';
+import { IconNode } from '../IconNode/IconNode';
 import { ImageNode } from '../ImageNode/ImageNode';
 import { QrNode } from '../QrNode/QrNode';
 import { RichTextNode } from '../RichTextNode/RichTextNode';
@@ -125,6 +126,8 @@ const ElementNode = memo((props: ElementNodeProps) => {
             textColor={palette[element.textColor ?? 'bg']}
           />
         );
+      case 'icon':
+        return <IconNode element={element} width={width} height={height} color={palette[element.color]} />;
       case 'table':
         return (
           <TableNode

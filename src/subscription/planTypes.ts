@@ -17,6 +17,7 @@ const PLAN_FEATURES = [
   'colorPalettes',
   'fontLibrary',
   'photoMasks',
+  'iconLibrary',
   'backgroundGradients',
 ] as const;
 

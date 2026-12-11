@@ -14,6 +14,7 @@ const PROPERTY_RANGES = {
   badgePoints: { min: 8, max: 32 },
   bend: { min: -300, max: 300 },
   tableFontSize: { min: 16, max: 60 },
+  iconStroke: { min: 0.5, max: 3, step: 0.25 },
 };
 
 const DEFAULT_STROKE_WIDTH = 4;

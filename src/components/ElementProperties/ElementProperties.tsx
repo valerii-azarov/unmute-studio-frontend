@@ -10,6 +10,7 @@ import { LayerOrder } from '../LayerOrder/LayerOrder';
 import { RangeField } from '../RangeField/RangeField';
 import { LineProperties } from '../LineProperties/LineProperties';
 import { PositionFields } from '../PositionFields/PositionFields';
+import { IconProperties } from '../IconProperties/IconProperties';
 import { QrProperties } from '../QrProperties/QrProperties';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
 import { StickerProperties } from '../StickerProperties/StickerProperties';
@@ -55,6 +56,8 @@ const ElementProperties = (props: ElementPropertiesProps) => {
         return <QrProperties element={element} palette={palette} onChange={handleChange} />;
       case 'sticker':
         return <StickerProperties element={element} palette={palette} onChange={handleChange} />;
+      case 'icon':
+        return <IconProperties element={element} palette={palette} onChange={handleChange} />;
       case 'table':
         return <TableProperties element={element} palette={palette} onChange={handleChange} />;
       case 'brand':

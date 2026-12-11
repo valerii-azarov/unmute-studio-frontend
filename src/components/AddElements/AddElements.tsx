@@ -5,6 +5,7 @@ import type { DesignDocument } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { ElementPreview } from '../ElementPreview/ElementPreview';
+import { IconLibrary } from '../IconLibrary/IconLibrary';
 import { PanelSection } from '../PanelSection/PanelSection';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './AddElements.module.scss';
@@ -44,6 +45,7 @@ type ElementSection = {
 
 const LABELS = ui.freeMode.add;
 const WIDE_RATIO = 2;
+const ICONS_POSITION = 2;
 
 const toShapeAction = (preset: ShapePreset): AddAction => ({
   key: preset,
@@ -127,15 +129,21 @@ const AddElements = () => {
     );
   };
 
+  const renderSection = ({ key, title, isWide, actions }: ElementSection, index: number) => (
+    <PanelSection key={key} number={formatNumber(index)} title={title}>
+      <div className={styles.grid} data-wide={Boolean(isWide)}>
+        {actions.map((action) => renderTile(action, isWide ? WIDE_RATIO : 1))}
+      </div>
+    </PanelSection>
+  );
+
   return (
     <div className={styles.panel}>
-      {SECTIONS.map(({ key, title, isWide, actions }, index) => (
-        <PanelSection key={key} number={formatNumber(index)} title={title}>
-          <div className={styles.grid} data-wide={Boolean(isWide)}>
-            {actions.map((action) => renderTile(action, isWide ? WIDE_RATIO : 1))}
-          </div>
-        </PanelSection>
-      ))}
+      {SECTIONS.slice(0, ICONS_POSITION).map(renderSection)}
+      <PanelSection number={formatNumber(ICONS_POSITION)} title={ui.freeMode.icons.title}>
+        <IconLibrary />
+      </PanelSection>
+      {SECTIONS.slice(ICONS_POSITION).map((section, index) => renderSection(section, ICONS_POSITION + index + 1))}
     </div>
   );
 };
