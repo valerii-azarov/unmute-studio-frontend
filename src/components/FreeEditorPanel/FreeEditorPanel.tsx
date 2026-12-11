@@ -1,15 +1,12 @@
 import type { EditorTab, Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
-import { designTokens } from '../../design/designTokens';
-import { useDesign } from '../../hooks/useDesign';
 import { AddElements } from '../AddElements/AddElements';
 import { AiPanel } from '../AiPanel/AiPanel';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DesignPanel } from '../DesignPanel/DesignPanel';
-import { ElementProperties } from '../ElementProperties/ElementProperties';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
 import { PhotoPanel } from '../PhotoPanel/PhotoPanel';
-import { SelectionProperties } from '../SelectionProperties/SelectionProperties';
+import { SelectionPanel } from '../SelectionPanel/SelectionPanel';
 import { TextPanel } from '../TextPanel/TextPanel';
 import styles from './FreeEditorPanel.module.scss';
 
@@ -28,7 +25,6 @@ type FreeEditorPanelProps = {
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onThemeChange, onReset, onRestart } = props;
   const { onSaveTemplate, templateNotice } = props;
-  const { document, selected, selection, select, updateElement, duplicateElements, removeElements } = useDesign();
   const texts = ui.editorTabs;
 
   const renderTab = (tab: EditorTab) => {
@@ -59,22 +55,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
     }
   };
 
-  if (isPropertiesOpen && selection.length > 1)
-    return <SelectionProperties selection={selection} onDone={() => select(null)} />;
-
-  if (isPropertiesOpen && selected) {
-    return (
-      <ElementProperties
-        element={selected}
-        palette={designTokens.PALETTES[document.theme]}
-        onChange={updateElement}
-        format={document.format}
-        onDuplicate={(id) => duplicateElements([id])}
-        onRemove={(id) => removeElements([id])}
-        onDone={() => select(null)}
-      />
-    );
-  }
+  if (isPropertiesOpen) return <SelectionPanel />;
 
   if (!activeTab) return null;
 

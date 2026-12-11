@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { layoutConfig } from '../config/layoutConfig';
 import type { EditorTab } from '../content/types';
+import { useMediaQuery } from './useMediaQuery';
 
 const SETTLE_DELAY_MS = 450;
 const DESKTOP_TAB: EditorTab = 'design';
@@ -23,13 +24,14 @@ const useSettledSelection = (selectionKey: string | null) => {
 const useEditorPanel = (selectionKey: string | null) => {
   const [tab, setTab] = useState<EditorTab | null>(getInitialTab);
   const [tabPickedFor, setTabPickedFor] = useState<string | null>(null);
+  const isDesktop = useMediaQuery(layoutConfig.desktopQuery);
   const isSettled = useSettledSelection(selectionKey);
   const isTabOverSelection = selectionKey !== null && tabPickedFor === selectionKey;
-  const isPropertiesOpen = selectionKey !== null && !isTabOverSelection && (tab !== null || isSettled);
-  const activeTab = isPropertiesOpen ? null : tab;
+  const isPropertiesInPanel = !isDesktop && selectionKey !== null && !isTabOverSelection && (tab !== null || isSettled);
+  const activeTab = isPropertiesInPanel ? null : tab;
 
   const openTab = (next: EditorTab) => {
-    if (selectionKey && !isTabOverSelection) {
+    if (!isDesktop && selectionKey && !isTabOverSelection) {
       setTabPickedFor(selectionKey);
       setTab(next);
       return;
@@ -39,7 +41,14 @@ const useEditorPanel = (selectionKey: string | null) => {
 
   const close = () => setTab(null);
 
-  return { activeTab, isPropertiesOpen, isOpen: isPropertiesOpen || activeTab !== null, openTab, close };
+  return {
+    activeTab,
+    isPropertiesInPanel,
+    isPropertiesAside: isDesktop && selectionKey !== null,
+    isOpen: isPropertiesInPanel || activeTab !== null,
+    openTab,
+    close,
+  };
 };
 
 export { useEditorPanel };

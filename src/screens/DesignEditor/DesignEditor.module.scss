@@ -2,6 +2,7 @@
 
 $rail-width: 84px;
 $panel-width: 340px;
+$properties-width: 320px;
 
 .editor {
   display: grid;
@@ -21,6 +22,14 @@ $panel-width: 340px;
     grid-template-areas:
       'topbar topbar topbar actions'
       'rail panel stage stage';
+  }
+
+  @media (min-width: $bp-desktop) {
+    &:has(> .properties) {
+      grid-template-areas:
+        'topbar topbar topbar actions'
+        'rail panel stage properties';
+    }
   }
 }
 
@@ -115,5 +124,26 @@ $panel-width: 340px;
 
   &[hidden] {
     display: none;
+  }
+}
+
+.properties {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    grid-area: properties;
+    display: block;
+    min-width: $properties-width;
+    min-height: 0;
+    contain: inline-size;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px;
+    border-left: 1px solid $line;
+    background: $ink;
+
+    > * {
+      @include hud-reveal;
+    }
   }
 }

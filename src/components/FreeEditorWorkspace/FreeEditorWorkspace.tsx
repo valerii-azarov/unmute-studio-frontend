@@ -10,12 +10,14 @@ import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
 import { HudFrame } from '../HudFrame/HudFrame';
 import { PhotoEditor } from '../PhotoEditor/PhotoEditor';
 import { RenameDialog } from '../RenameDialog/RenameDialog';
+import { SelectionPanel } from '../SelectionPanel/SelectionPanel';
 import styles from './FreeEditorWorkspace.module.scss';
 
 type EditorClassNames = {
   stage: string;
   rail: string;
   panel: string;
+  properties: string;
   actions: string;
 };
 
@@ -55,7 +57,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
       <aside className={classNames.panel} hidden={!panel.isOpen}>
         <FreeEditorPanel
           activeTab={panel.activeTab}
-          isPropertiesOpen={panel.isPropertiesOpen}
+          isPropertiesOpen={panel.isPropertiesInPanel}
           onClose={panel.close}
           onFormatChange={actions.changeFormat}
           onThemeChange={setTheme}
@@ -65,6 +67,12 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           templateNotice={templateNotice}
         />
       </aside>
+
+      {panel.isPropertiesAside && (
+        <aside className={classNames.properties}>
+          <SelectionPanel />
+        </aside>
+      )}
 
       <div className={classNames.actions}>
         <EditorActions
