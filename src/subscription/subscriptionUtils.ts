@@ -2,30 +2,32 @@ import { subscriptionConfig } from '../config/subscriptionConfig';
 import { ui } from '../content/ui';
 import type { Grant } from './grantUtils';
 import type { PlanId } from './planTypes';
+import type { SubscriptionSettings } from './settingsUtils';
 
-type PlanLabelInput = {
-  isLoading: boolean;
+type PlanState = {
   plan: PlanId;
   isGifted: boolean;
+  isBeta: boolean;
+  hasGrant: boolean;
 };
 
-const PLAN_RANKS: Record<PlanId, number> = { free: 0, lite: 1, pro: 2 };
-
-const getPlan = (grant: Grant | null): PlanId => {
-  const basePlan: PlanId = subscriptionConfig.isBeta ? subscriptionConfig.betaPlan : 'free';
-  if (!grant) return basePlan;
-
-  return PLAN_RANKS[grant.plan] > PLAN_RANKS[basePlan] ? grant.plan : basePlan;
+type PlanLabelInput = PlanState & {
+  isLoading: boolean;
 };
 
-const getPlanLabel = ({ isLoading, plan, isGifted }: PlanLabelInput) => {
+const getPlan = (grant: Grant | null, settings: SubscriptionSettings): PlanId => grant?.plan ?? settings.defaultPlan;
+
+const getPlanLabel = ({ isLoading, plan, isGifted, isBeta, hasGrant }: PlanLabelInput) => {
   const texts = ui.subscription;
   if (isLoading) return texts.planLoading;
   if (isGifted) return texts.planGift[plan];
-  return subscriptionConfig.isBeta ? texts.planBeta : texts.planCurrent[plan];
+  return isBeta && !hasGrant ? texts.planBeta[plan] : texts.planCurrent[plan];
 };
 
-const getBadge = (isGifted: boolean) => (isGifted ? ui.subscription.giftBadge : ui.subscription.betaBadge);
+const getBadge = ({ isGifted, isBeta, hasGrant }: Omit<PlanState, 'plan'>) => {
+  if (isGifted) return ui.subscription.giftBadge;
+  return isBeta && !hasGrant ? ui.subscription.betaBadge : null;
+};
 
 const getRemovalLimit = (plan: PlanId) => subscriptionConfig.backgroundRemovalLimits[plan];
 

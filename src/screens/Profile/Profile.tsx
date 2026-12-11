@@ -10,7 +10,6 @@ import { useDesigns } from '../../hooks/useDesigns';
 import { useSubscription } from '../../hooks/useSubscription';
 import { useUserTemplates } from '../../hooks/useUserTemplates';
 import { routeUtils } from '../../routes/utils/routeUtils';
-import { subscriptionUtils } from '../../subscription/subscriptionUtils';
 import { authUtils } from '../../utils/authUtils';
 import { profileUtils } from './utils/profileUtils';
 import styles from './Profile.module.scss';
@@ -32,12 +31,9 @@ const Profile = () => {
   const sinceLabel = profileUtils.getSinceLabel(user.metadata.creationTime);
   const isLoading = status === 'loading';
   const stats = profileUtils.getStats(designs, templates.length);
-  const planLabel = subscriptionUtils.getPlanLabel({
-    isLoading: subscription.status === 'loading',
-    plan: subscription.plan,
-    isGifted: subscription.isGifted,
-  });
-  const planBadge = subscriptionUtils.getBadge(subscription.isGifted);
+  const { planLabel } = subscription;
+  const { badge: planBadge } = subscription;
+  const planTitle = `${ui.subscription.brand} ${ui.subscription.plans[subscription.plan].name}`;
 
   const handleOpenSubscription = () => routeUtils.openFromHome({ name: 'subscription', params: {} });
 
@@ -84,8 +80,8 @@ const Profile = () => {
           <SectionHeader eyebrow={texts.subscriptionEyebrow} hint={texts.subscriptionHint} />
           <button type="button" className={styles.plan} onClick={handleOpenSubscription}>
             <span className={styles.planHead}>
-              <span className={styles.planName}>{ui.subscription.title}</span>
-              <span className={styles.planBadge}>{planBadge}</span>
+              <span className={styles.planName}>{planTitle}</span>
+              {planBadge && <span className={styles.planBadge}>{planBadge}</span>}
             </span>
             <span className={styles.planLabel}>{planLabel}</span>
             <span className={styles.planOpen}>

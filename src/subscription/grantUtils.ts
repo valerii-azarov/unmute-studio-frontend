@@ -5,7 +5,7 @@ import { asyncUtils } from '../utils/asyncUtils';
 import { isPlanId, type PlanId } from './planTypes';
 
 type Grant = {
-  plan: Exclude<PlanId, 'free'>;
+  plan: PlanId;
   note: string | null;
 };
 
@@ -19,7 +19,7 @@ const read = async (email: string): Promise<Grant | null> => {
   const reference = doc(firestore.database, GRANTS_COLLECTION, toGrantId(email));
   const snapshot = await asyncUtils.withTimeout(getDoc(reference), REMOTE_TIMEOUT_MS);
   const data = snapshot.data();
-  if (!data || !isPlanId(data.plan) || data.plan === 'free') return null;
+  if (!data || !isPlanId(data.plan)) return null;
 
   return { plan: data.plan, note: typeof data.note === 'string' && data.note.trim() ? data.note.trim() : null };
 };

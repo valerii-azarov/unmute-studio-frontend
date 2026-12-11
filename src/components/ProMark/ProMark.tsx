@@ -10,7 +10,7 @@ type ProMarkProps = {
 const ProMark = ({ tone = 'lime', className }: ProMarkProps) => {
   return (
     <span className={classNameUtils.join(styles.mark, className)} data-tone={tone}>
-      {ui.subscription.editorBadge}
+      {ui.subscription.editorBadges.pro}
     </span>
   );
 };

@@ -1044,7 +1044,12 @@ const ui = {
     greeting: 'Усе відкрито',
     title: 'UNMUTE Pro',
     lead: 'Поки триває бета, повний доступ безкоштовний для всіх.',
-    planBeta: 'Твій план — Pro на час бети',
+    leadAfterBeta: 'Обери тариф, який підходить саме тобі.',
+    planBeta: {
+      free: 'Твій план — Free',
+      lite: 'Твій план — Лайт на час бети',
+      pro: 'Твій план — Pro на час бети',
+    },
     planGift: {
       free: 'Твій план — Free',
       lite: 'Лайт — подарунок команди UNMUTE',
@@ -1111,8 +1116,9 @@ const ui = {
     },
     faqEyebrow: '03 — Як це працює',
     paymentHint: 'Оплата — у розробці.',
-    editorBadge: 'PRO',
-    editorBadgeLabel: 'UNMUTE Pro: твій план',
+    editorBadges: { free: 'FREE', lite: 'ЛАЙТ', pro: 'PRO' },
+    brand: 'UNMUTE',
+    editorBadgeLabel: 'Твій тариф UNMUTE',
     allPlans: 'Усі тарифи',
     faq: [
       {

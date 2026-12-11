@@ -8,7 +8,6 @@ import { useRemovalUsage } from '../../hooks/useRemovalUsage';
 import { useSubscription } from '../../hooks/useSubscription';
 import { routeUtils } from '../../routes/utils/routeUtils';
 import { PLAN_IDS, type PlanId } from '../../subscription/planTypes';
-import { subscriptionUtils } from '../../subscription/subscriptionUtils';
 import styles from './Subscription.module.scss';
 
 const HERO_WAVE = { barWidth: 3, gap: 7 };
@@ -22,12 +21,9 @@ const Subscription = () => {
   const subscription = useSubscription();
   const usage = useRemovalUsage();
   const texts = ui.subscription;
-  const planLabel = subscriptionUtils.getPlanLabel({
-    isLoading: subscription.status === 'loading',
-    plan: subscription.plan,
-    isGifted: subscription.isGifted,
-  });
-  const currentBadge = subscriptionUtils.getBadge(subscription.isGifted);
+  const { planLabel } = subscription;
+  const currentBadge = subscription.badge ?? undefined;
+  const lead = subscription.isBetaPlan ? texts.lead : texts.leadAfterBeta;
   const planCards = PLAN_IDS.map((plan) => ({
     plan,
     isCurrent: plan === subscription.plan,
@@ -44,15 +40,17 @@ const Subscription = () => {
           <HudFrame />
           <div className={styles.meta}>
             <span className={styles.index}>{texts.index}</span>
-            <span className={styles.status}>
-              <span className={styles.statusDot} aria-hidden="true" />
-              {texts.betaStatus}
-            </span>
+            {subscription.isBeta && (
+              <span className={styles.status}>
+                <span className={styles.statusDot} aria-hidden="true" />
+                {texts.betaStatus}
+              </span>
+            )}
           </div>
           <div className={styles.heading}>
             <p className={styles.greeting}>{texts.greeting}</p>
             <h1 className={styles.title}>{texts.title}</h1>
-            <p className={styles.lead}>{texts.lead}</p>
+            <p className={styles.lead}>{lead}</p>
           </div>
           <p className={styles.current} data-gifted={subscription.isGifted}>
             {planLabel}
