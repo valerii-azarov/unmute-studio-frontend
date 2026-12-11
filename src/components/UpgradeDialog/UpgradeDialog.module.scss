@@ -12,28 +12,62 @@
 }
 
 .dialog {
+  position: relative;
   width: min(420px, 100%);
-  padding: 24px;
+  padding: 28px 24px 24px;
   border: 1px solid $line;
   border-radius: $hud-radius;
   background: $surface-raised;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-}
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    @include hud-corners($lime, 10px);
+    pointer-events: none;
+  }
 }
 
 .title {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
-  @include group-title;
-  font-size: 20px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: $font-mono;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $grey-2;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: $lime;
+  }
+}
+
+.plan {
+  font-family: $font-display;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: $lime;
 }
 
 .text {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid $line;
   font-size: 14px;
   line-height: 1.5;
   color: $grey-1;

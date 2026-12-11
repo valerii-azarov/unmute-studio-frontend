@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { ui } from '../../content/ui';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import type { PlanFeature, PlanId } from '../../subscription/planTypes';
-import { ProMark } from '../ProMark/ProMark';
 import styles from './UpgradeDialog.module.scss';
 
 type UpgradeDialogProps = {
@@ -41,12 +40,10 @@ const UpgradeDialog = ({ feature, plan, canChoose, isChoosing, hasError, onUpgra
         aria-describedby={textId}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={styles.head}>
-          <h2 id={titleId} className={styles.title}>
-            {texts.title} {planName}
-          </h2>
-          <ProMark plan={plan} />
-        </div>
+        <h2 id={titleId} className={styles.title}>
+          <span className={styles.eyebrow}>{texts.title}</span>
+          <span className={styles.plan}>{planName}</span>
+        </h2>
         <p id={textId} className={styles.text}>
           {texts.features[feature]}
         </p>
