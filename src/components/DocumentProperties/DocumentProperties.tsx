@@ -1,6 +1,7 @@
 import { FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
 import type { Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
+import { ProMark } from '../ProMark/ProMark';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './DocumentProperties.module.scss';
 
@@ -40,6 +41,7 @@ const DocumentProperties = ({
       <p className={styles.hint}>{ui.freeMode.hint}</p>
       <button type="button" className={styles.saveTemplate} onClick={onSaveTemplate}>
         {ui.freeMode.userTemplate.save}
+        <ProMark />
       </button>
       {templateNotice && (
         <p className={styles.notice} role="status">

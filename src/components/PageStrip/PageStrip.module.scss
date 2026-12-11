@@ -96,7 +96,14 @@ $thumb-height: 52px;
   }
 }
 
+.pro {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+}
+
 .add {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;

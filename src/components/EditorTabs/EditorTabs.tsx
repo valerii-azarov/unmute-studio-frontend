@@ -1,5 +1,7 @@
 import type { EditorTab } from '../../content/types';
+import { proFeatures } from '../../content/proFeatures';
 import { ui } from '../../content/ui';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './EditorTabs.module.scss';
 
 const TAB_ICONS: Record<EditorTab, string[]> = {
@@ -93,6 +95,7 @@ const EditorTabs = ({ activeTab, onSelect }: EditorTabsProps) => {
           className={styles.tab}
           aria-pressed={activeTab === tab}
           data-soon={SOON_TABS.includes(tab)}
+          data-pro={proFeatures.isProTab(tab)}
           onClick={() => onSelect(tab)}
         >
           <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
@@ -101,6 +104,7 @@ const EditorTabs = ({ activeTab, onSelect }: EditorTabsProps) => {
             ))}
           </svg>
           <span className={styles.label}>{texts.tabs[tab]}</span>
+          {proFeatures.isProTab(tab) && <ProMark className={styles.pro} />}
         </button>
       ))}
     </nav>

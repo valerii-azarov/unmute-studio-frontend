@@ -1,5 +1,7 @@
 import type { SoonTab } from '../../content/types';
+import { proFeatures } from '../../content/proFeatures';
 import { ui } from '../../content/ui';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './ComingSoon.module.scss';
 
 type ComingSoonProps = {
@@ -9,11 +11,15 @@ type ComingSoonProps = {
 const ComingSoon = ({ tab }: ComingSoonProps) => {
   const texts = ui.editorTabs;
   const { intro, items } = texts.soonTabs[tab];
+  const isPro = proFeatures.isProTab(tab);
 
   return (
     <section className={styles.soon} aria-label={texts.soonTitle}>
       <div className={styles.lead}>
-        <span className={styles.status}>{texts.soon}</span>
+        <span className={styles.badges}>
+          <span className={styles.status}>{texts.soon}</span>
+          {isPro && <ProMark className={styles.pro} />}
+        </span>
         <p className={styles.intro}>{intro}</p>
       </div>
       <h3 className={styles.title}>{texts.soonTitle}</h3>

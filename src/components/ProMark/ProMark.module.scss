@@ -1,0 +1,21 @@
+@use '../../styles/tokens' as *;
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: $lime;
+  color: $ink;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+
+  &[data-tone='ink'] {
+    background: $ink;
+    color: $lime;
+  }
+}

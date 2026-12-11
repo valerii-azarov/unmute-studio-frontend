@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ui } from '../../content/ui';
 import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './PageStrip.module.scss';
 
 type PageAction = {
@@ -98,6 +99,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
             <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
+            <ProMark className={styles.pro} />
           </button>
         )}
       </div>

@@ -63,7 +63,7 @@
     color: $paper;
   }
 
-  &[data-soon='true']::after {
+  &[data-soon='true']:not([data-pro='true'])::after {
     content: '';
     position: absolute;
     top: 8px;
@@ -73,6 +73,12 @@
     border-radius: 50%;
     background: $grey-4;
   }
+}
+
+.pro {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
 }
 
 .icon {

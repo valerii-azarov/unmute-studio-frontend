@@ -11,6 +11,7 @@ import { PhotoFormFields } from '../PhotoFormFields/PhotoFormFields';
 import { PhotoFramingFields } from '../PhotoFramingFields/PhotoFramingFields';
 import { PhotoSaveActions } from '../PhotoSaveActions/PhotoSaveActions';
 import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
+import { ProMark } from '../ProMark/ProMark';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './ImageProperties.module.scss';
@@ -66,6 +67,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
             <circle cx="10" cy="17" r="2" />
           </svg>
           {ui.photoEditor.open}
+          <ProMark tone="ink" />
         </button>
       )}
       {hasPhoto && <PhotoStyleActions element={element} />}
