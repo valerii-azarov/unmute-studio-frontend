@@ -6,10 +6,13 @@ const DesignEditor = lazyScreenUtils.lazyScreen(() => import('../screens/DesignE
 
 const Editor = lazyScreenUtils.lazyScreen(() => import('../screens/Editor/Editor'), 'Editor');
 
+const Profile = lazyScreenUtils.lazyScreen(() => import('../screens/Profile/Profile'), 'Profile');
+
 const screens = {
   Home,
   DesignEditor,
   Editor,
+  Profile,
 };
 
 export { screens };

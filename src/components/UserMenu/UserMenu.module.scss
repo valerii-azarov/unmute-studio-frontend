@@ -140,6 +140,41 @@ $avatar-large-size: 44px;
   white-space: nowrap;
 }
 
+.profileLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: $touch-target;
+  padding: 0 14px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: transparent;
+  color: $paper;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $grey-4;
+    background: $surface-hover;
+    outline: none;
+  }
+}
+
+.profileArrow {
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid $lime;
+  border-right: 1.5px solid $lime;
+  transform: rotate(45deg);
+}
+
 .note {
   margin: 0;
   padding-top: 14px;

@@ -1,39 +1,13 @@
 import { useRef, useState } from 'react';
 import { ui } from '../../content/ui';
+import { Avatar } from '../Avatar/Avatar';
 import { HoldButton } from '../HoldButton/HoldButton';
 import { useAuth } from '../../hooks/useAuth';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { routeUtils } from '../../routes/utils/routeUtils';
 import { authUtils } from '../../utils/authUtils';
 import styles from './UserMenu.module.scss';
-
-type AvatarProps = {
-  photoUrl: string | null;
-  initials: string;
-  className: string;
-};
-
-const Avatar = ({ photoUrl, initials, className }: AvatarProps) => {
-  const [hasBrokenPhoto, setHasBrokenPhoto] = useState(false);
-
-  if (photoUrl && !hasBrokenPhoto) {
-    return (
-      <img
-        className={className}
-        src={photoUrl}
-        alt=""
-        referrerPolicy="no-referrer"
-        onError={() => setHasBrokenPhoto(true)}
-      />
-    );
-  }
-
-  return (
-    <span className={className} data-initials="true" aria-hidden="true">
-      {initials}
-    </span>
-  );
-};
 
 const UserMenu = () => {
   const { user, signOut } = useAuth();
@@ -41,6 +15,11 @@ const UserMenu = () => {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = () => setIsOpen(false);
+
+  const handleOpenProfile = () => {
+    closeMenu();
+    routeUtils.openFromHome({ name: 'profile', params: {} });
+  };
   useClickOutside(menuRef, closeMenu, isOpen);
   useEscapeKey(closeMenu, isOpen);
 
@@ -75,6 +54,10 @@ const UserMenu = () => {
               {user.email && <span className={styles.email}>{user.email}</span>}
             </div>
           </div>
+          <button type="button" className={styles.profileLink} onClick={handleOpenProfile}>
+            {ui.auth.profile}
+            <span className={styles.profileArrow} aria-hidden="true" />
+          </button>
           <p className={styles.note}>{ui.auth.accountNote}</p>
           <HoldButton
             label={ui.auth.holdToSignOut}

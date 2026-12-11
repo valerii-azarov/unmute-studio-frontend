@@ -1,0 +1,439 @@
+@use '../../styles/tokens' as *;
+
+$portrait-size: 112px;
+$portrait-size-desktop: 160px;
+$disk-shift: 14px;
+
+.profile {
+  --fg: #{$paper};
+  --fg-2: #{$grey-3};
+  --lime: #{$lime};
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: $z-menu;
+  border-bottom: 1px solid transparent;
+  background: rgba($ink, 0);
+  transition:
+    background-color 300ms $ease-out,
+    border-color 300ms $ease-out,
+    backdrop-filter 300ms $ease-out;
+
+  &[data-scrolled='true'] {
+    border-bottom-color: $line;
+    background: rgba($ink, 0.72);
+    backdrop-filter: blur(16px);
+  }
+}
+
+.topbarInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 16px;
+
+  @media (min-width: $bp-desktop) {
+    padding: 14px 40px;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: $touch-target;
+  padding: 0 16px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: rgba($surface, 0.6);
+  color: $paper;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 250ms $ease-out,
+    background-color 250ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+    background: $surface-raised;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
+  }
+}
+
+.backArrow {
+  width: 8px;
+  height: 8px;
+  border-bottom: 1.5px solid $lime;
+  border-left: 1.5px solid $lime;
+  transform: rotate(45deg);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+
+  @media (min-width: $bp-desktop) {
+    gap: 64px;
+    padding: 48px 40px 64px;
+  }
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0 -8px;
+  padding: 28px 20px 20px;
+  overflow: clip;
+
+  @media (min-width: $bp-desktop) {
+    gap: 36px;
+    margin: 0 -16px;
+    padding: 36px 36px 28px;
+  }
+}
+
+.meta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.index,
+.since {
+  @include hud-caption;
+}
+
+.identity {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+
+  @media (min-width: $bp-tablet) {
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+  }
+}
+
+.portrait {
+  position: relative;
+  flex: none;
+  width: $portrait-size;
+  height: $portrait-size;
+
+  @media (min-width: $bp-desktop) {
+    width: $portrait-size-desktop;
+    height: $portrait-size-desktop;
+  }
+}
+
+.disk {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: $lime;
+  transform: translate($disk-shift, $disk-shift);
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid $line;
+  border-radius: 50%;
+  background: $surface-raised;
+  object-fit: cover;
+  font-family: $font-display;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: $paper;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 52px;
+  }
+}
+
+.heading {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.greeting {
+  margin: 0 0 -4px;
+  font-family: $font-script;
+  font-size: 30px;
+  line-height: 1;
+  color: $lime;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 40px;
+  }
+}
+
+.name {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: min(11vw, 52px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+
+  @media (min-width: $bp-desktop) {
+    font-size: min(7vw, 88px);
+  }
+}
+
+.email {
+  @include field-label;
+  margin: 0;
+  color: $grey-2;
+  overflow-wrap: anywhere;
+}
+
+.wave {
+  position: relative;
+  height: 40px;
+
+  @media (min-width: $bp-desktop) {
+    height: 56px;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  @media (min-width: $bp-desktop) {
+    gap: 24px;
+  }
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.rule {
+  flex: 1 1 40px;
+  height: 1px;
+  background: $line;
+}
+
+.eyebrow {
+  font-size: 12px;
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: 13px;
+  color: $grey-3;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 120px;
+  padding: 16px;
+  border: 1px solid $line;
+  border-radius: 18px;
+  background: $surface;
+
+  &[data-stat='designs'] {
+    grid-column: span 2;
+    border-color: $lime;
+    background: $lime;
+    color: $ink;
+
+    @media (min-width: $bp-desktop) {
+      grid-column: auto;
+    }
+  }
+
+  @media (min-width: $bp-desktop) {
+    min-height: 160px;
+    padding: 20px;
+  }
+}
+
+.statValue {
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 48px;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 64px;
+  }
+}
+
+.statLabel {
+  @include hud-caption;
+
+  [data-stat='designs'] > & {
+    color: $ink;
+  }
+}
+
+.account {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid $line;
+  border-radius: 22px;
+  background: $surface;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: 32px;
+    padding: 24px 28px;
+  }
+}
+
+.accountIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.accountName {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.accountEmail {
+  overflow: hidden;
+  font-size: 13px;
+  color: $grey-3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $grey-2;
+}
+
+.signOut {
+  min-width: 220px;
+}
+
+.soonList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.soonItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px dashed $line;
+  border-radius: 18px;
+}
+
+.soonHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.soonTitle {
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: $grey-1;
+}
+
+.soonBadge {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid $grey-4;
+  border-radius: 999px;
+  @include hud-caption;
+  font-size: 9px;
+  color: $grey-2;
+}
+
+.soonText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: $grey-3;
+}
