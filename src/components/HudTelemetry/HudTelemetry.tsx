@@ -9,7 +9,8 @@ import styles from './HudTelemetry.module.scss';
 const TEXTS = ui.hud;
 
 type HudTelemetryProps = {
-  frameRef: RefObject<HTMLDivElement | null>;
+  viewportRef: RefObject<HTMLDivElement | null>;
+  pageRef: RefObject<HTMLDivElement | null>;
   selection: DesignElement[];
   pageIndex: number;
   pageCount: number;
@@ -25,12 +26,12 @@ const getSelectionText = (selection: DesignElement[], pageOffset: number) => {
   return hudTelemetryUtils.getElementText(selection[0], pageOffset);
 };
 
-const HudTelemetry = ({ frameRef, selection, pageOffset, ...frame }: HudTelemetryProps) => {
+const HudTelemetry = ({ viewportRef, pageRef, selection, pageOffset, ...frame }: HudTelemetryProps) => {
   const pageText = useScrambleText(hudTelemetryUtils.getPageText(frame));
-  const detailText = useScrambleText(hudTelemetryUtils.getDetailText(frame));
+  const detailText = hudTelemetryUtils.getDetailText(frame);
   const selectionText = useScrambleText(getSelectionText(selection, pageOffset));
   const rotationText = selection.length === 1 ? hudTelemetryUtils.getRotationText(selection[0]) : null;
-  const cursorRef = useHudCursor({ frameRef, scale: frame.scale, idleText: TEXTS.cursorIdle });
+  const cursorRef = useHudCursor({ viewportRef, pageRef, scale: frame.scale, idleText: TEXTS.cursorIdle });
   const isSelected = selection.length > 0;
 
   return (

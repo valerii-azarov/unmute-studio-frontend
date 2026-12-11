@@ -3,6 +3,7 @@
 
 .stageFrame {
   @include editor-stage-frame;
+  z-index: 1;
 }
 
 .saveError {

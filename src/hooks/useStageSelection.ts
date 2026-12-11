@@ -61,8 +61,12 @@ const useStageSelection = ({ stageRef, scale }: StageSelectionOptions) => {
     if (!stage) return null;
 
     stage.setPointersPositions(event);
-    const position = stage.getPointerPosition();
-    return position ? { x: position.x / scale, y: position.y / scale } : null;
+    return stage.getRelativePointerPosition();
+  };
+
+  const cancel = () => {
+    cancelLongPress();
+    stopMarqueeRef.current?.();
   };
 
   const startMarquee = (event: PointerEvent, isAdding: boolean) => {
@@ -170,7 +174,7 @@ const useStageSelection = ({ stageRef, scale }: StageSelectionOptions) => {
     select(node.id());
   };
 
-  return { marqueeRef, handlePointerDown, handleClick, cancelLongPress };
+  return { marqueeRef, handlePointerDown, handleClick, cancelLongPress, cancel };
 };
 
 export { useStageSelection };

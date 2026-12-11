@@ -14,6 +14,7 @@ const THUMBNAIL_QUALITY = 0.6;
 const JPEG_QUALITY = 0.92;
 const PNG_EXTENSION = /\.png$/;
 const PAGE_NUMBER_LENGTH = 2;
+const NO_CLIP = { clipX: undefined, clipY: undefined, clipWidth: undefined, clipHeight: undefined };
 const EXPORT_HIDDEN = '.missingPhoto, .frameHint';
 const EXPORT_HIDDEN_TRANSPARENT = `${EXPORT_HIDDEN}, .background`;
 
@@ -69,7 +70,7 @@ const isOnPages = (node: Konva.Node, pages: number[]) => {
 };
 
 const cloneLayer = (layer: Konva.Layer, pages: number[]) => {
-  const copy = new Konva.Layer(layer.getAttrs());
+  const copy = new Konva.Layer({ ...layer.getAttrs(), ...NO_CLIP });
   layer
     .getChildren()
     .filter((child) => isOnPages(child, pages))

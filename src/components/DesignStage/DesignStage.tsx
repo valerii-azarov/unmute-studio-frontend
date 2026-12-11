@@ -12,7 +12,8 @@ import { FORMATS } from '../../content/formats';
 import { designTokens } from '../../design/designTokens';
 import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
-import { useScaleToFit } from '../../hooks/useScaleToFit';
+import { useCanvasGestures } from '../../hooks/useCanvasGestures';
+import { useCanvasView } from '../../hooks/useCanvasView';
 import { useSelectionConverge } from '../../hooks/useSelectionConverge';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { usePhotoDrop } from '../../hooks/usePhotoDrop';
@@ -22,9 +23,11 @@ import { useStageFileDrop } from '../../hooks/useStageFileDrop';
 import { useStageGuides } from '../../hooks/useStageGuides';
 import { useStageSelection } from '../../hooks/useStageSelection';
 import { useTransformerAttach } from '../../hooks/useTransformerAttach';
+import { useZoomShortcuts } from '../../hooks/useZoomShortcuts';
 import { HudTelemetry } from '../HudTelemetry/HudTelemetry';
 import { PageStrip } from '../PageStrip/PageStrip';
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
+import { ZoomControl } from '../ZoomControl/ZoomControl';
 import styles from './DesignStage.module.scss';
 
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia(layoutConfig.coarsePointerQuery).matches;
@@ -75,6 +78,17 @@ const keepMinimumBox = (oldBox: Box, newBox: Box) => {
   return Math.abs(newBox.width) < MIN_BOX || Math.abs(newBox.height) < MIN_BOX ? oldBox : newBox;
 };
 
+const getSelectionRect = (stage: Konva.Stage | null, ids: string[]) => {
+  const rects = stage ? ids.flatMap((id) => stage.findOne(`#${id}`)?.getClientRect({ relativeTo: stage }) ?? []) : [];
+  if (rects.length === 0) return null;
+
+  const left = Math.min(...rects.map((rect) => rect.x));
+  const top = Math.min(...rects.map((rect) => rect.y));
+  const right = Math.max(...rects.map((rect) => rect.x + rect.width));
+  const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+};
+
 type DesignStageProps = {
   stageRef: RefObject<Konva.Stage | null>;
   onDownloadPage: () => void;
@@ -84,12 +98,17 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
   const { selectOnly, framingId, endCoalesce, pageIndex, pageOffset, pageCount } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const gestureRef = useRef(0);
   const isDraggingRef = useRef(false);
   const { width, height } = FORMATS[document.format];
-  const scale = useScaleToFit(boxRef, width, height);
+  const canvasView = useCanvasView({ boxRef, areaRef, page: { width, height } });
+  const { view, box, area } = canvasView;
+  const scale = view.scale;
+  const pageStyle = { left: view.x, top: view.y, width: width * scale, height: height * scale };
+  const controlStyle = { right: box.width - area.x - area.width, bottom: box.height - area.y - area.height };
   const palette = designTokens.PALETTES[document.theme];
   const editing = selected?.type === 'text' && editingId === selected.id ? selected : null;
   const editingOnPage = editing ? { ...editing, x: editing.x - pageOffset } : null;
@@ -114,9 +133,19 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
 
   const frontElements = document.elements.filter(personFrontUtils.hasFront);
   const thumbnails = usePageThumbnails({ stageRef, document, pageCount });
-  const photoDrop = usePhotoDrop({ stageRef, scale });
+  const photoDrop = usePhotoDrop({ stageRef });
   const fileDrop = useStageFileDrop({ stageRef, photoDrop });
 
+  const handleZoomToSelection = () => {
+    const rect = getSelectionRect(stageRef.current, attachedIds);
+    if (rect) canvasView.fitRect(rect);
+  };
+
+  const gestures = useCanvasGestures({ boxRef, stageRef, canvasView, onGestureStart: stageSelection.cancel });
+  const cursorClassName = gestures.isPanning ? styles.panning : gestures.isSpaceDown ? styles.grab : '';
+  const boxClassName = `${styles.box} ${cursorClassName}`;
+
+  useZoomShortcuts({ canvasView, onZoomToSelection: handleZoomToSelection });
   useTransformerAttach({ transformerRef, stageRef, nodeIds: attachedIds, document, scale });
   useSelectionConverge({ transformerRef, nodeIds: attachedIds, padding: SELECTION_PADDING });
 
@@ -176,107 +205,99 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
 
   return (
     <div className={styles.stage}>
-      <HudTelemetry
-        frameRef={frameRef}
-        selection={selection}
-        pageIndex={pageIndex}
-        pageCount={pageCount}
-        pageOffset={pageOffset}
-        width={width}
-        height={height}
-        scale={scale}
-      />
-      <div ref={boxRef} className={styles.box}>
-        <div
-          ref={frameRef}
-          className={styles.frame}
-          style={{ width: width * scale, height: height * scale }}
-          data-vt-stage
-          onDragOver={fileDrop.handleDragOver}
-          onDragLeave={fileDrop.handleDragLeave}
-          onDrop={fileDrop.handleDrop}
-        >
-          {scale > 0 && (
-            <Stage
-              ref={stageRef}
-              className={styles.konva}
-              width={width * scale}
-              height={height * scale}
-              scaleX={scale}
-              scaleY={scale}
-              dragDistance={DRAG_DISTANCE}
-              onPointerDown={stageSelection.handlePointerDown}
-              onPointerUp={stageSelection.cancelLongPress}
-              onClick={stageSelection.handleClick}
-              onTap={stageSelection.handleClick}
-              onDragStart={handleDragStart}
-              onDragMove={handleDragMove}
-              onDragEnd={handleDragEnd}
-            >
-              <Layer x={-pageOffset}>
-                <Rect name="background" width={width * pageCount} height={height} fill={palette[document.background]} />
-                {document.elements.map((element) => {
-                  return (
-                    <Group
-                      key={element.id}
-                      name={pageUtils.getNodeNames(element, document)}
-                      visible={pageUtils.isOnPage(element, pageIndex, document)}
-                      {...pageUtils.getClip(element, document)}
-                    >
-                      <ElementNode
-                        element={element}
-                        palette={palette}
-                        isEditing={element.id === editing?.id}
-                        isFraming={element.id === framingId}
-                        onChange={handleElementChange}
-                        onFocusChange={handleFocusChange}
-                        onFocusEnd={endCoalesce}
-                        onStartEditing={handleStartEditing}
-                      />
-                    </Group>
-                  );
-                })}
-                {frontElements.map((element) => (
+      <div
+        ref={boxRef}
+        className={boxClassName}
+        data-vt-viewport
+        onDragOver={fileDrop.handleDragOver}
+        onDragLeave={fileDrop.handleDragLeave}
+        onDrop={fileDrop.handleDrop}
+      >
+        <div ref={pageRef} className={styles.page} style={pageStyle} data-vt-stage />
+        {scale > 0 && (
+          <Stage
+            ref={stageRef}
+            className={styles.konva}
+            width={box.width}
+            height={box.height}
+            x={view.x}
+            y={view.y}
+            scaleX={scale}
+            scaleY={scale}
+            dragDistance={DRAG_DISTANCE}
+            onPointerDown={stageSelection.handlePointerDown}
+            onPointerUp={stageSelection.cancelLongPress}
+            onClick={stageSelection.handleClick}
+            onTap={stageSelection.handleClick}
+            onDragStart={handleDragStart}
+            onDragMove={handleDragMove}
+            onDragEnd={handleDragEnd}
+          >
+            <Layer x={-pageOffset} clipX={pageOffset} clipY={0} clipWidth={width} clipHeight={height}>
+              <Rect name="background" width={width * pageCount} height={height} fill={palette[document.background]} />
+              {document.elements.map((element) => {
+                return (
                   <Group
-                    key={`${element.id}-front`}
-                    listening={false}
+                    key={element.id}
+                    name={pageUtils.getNodeNames(element, document)}
                     visible={pageUtils.isOnPage(element, pageIndex, document)}
                     {...pageUtils.getClip(element, document)}
                   >
                     <ElementNode
                       element={element}
                       palette={palette}
-                      isEditing={false}
-                      isFraming={false}
-                      isFront
+                      isEditing={element.id === editing?.id}
+                      isFraming={element.id === framingId}
                       onChange={handleElementChange}
                       onFocusChange={handleFocusChange}
                       onFocusEnd={endCoalesce}
                       onStartEditing={handleStartEditing}
                     />
                   </Group>
-                ))}
-              </Layer>
-              <Layer name="ui">
-                <Group ref={guides.guidesRef} listening={false} />
-                <Rect ref={stageSelection.marqueeRef} {...MARQUEE_STYLE} />
-                <Rect ref={photoDrop.highlightRef} {...DROP_HIGHLIGHT_STYLE} />
-                <Transformer
-                  {...TRANSFORMER_STYLE}
-                  ref={transformerRef}
-                  enabledAnchors={anchors}
-                  rotateEnabled={!isLocked}
-                  keepRatio={keepRatio}
-                  anchorDragBoundFunc={guides.snapAnchor}
-                  onTransformStart={handleTransformStart}
-                  onTransform={() => personFrontUtils.syncFronts(stageRef.current)}
-                  onTransformEnd={guides.clearGuides}
-                  boundBoxFunc={keepMinimumBox}
-                />
-              </Layer>
-            </Stage>
-          )}
-          {editingOnPage && scale > 0 && (
+                );
+              })}
+              {frontElements.map((element) => (
+                <Group
+                  key={`${element.id}-front`}
+                  listening={false}
+                  visible={pageUtils.isOnPage(element, pageIndex, document)}
+                  {...pageUtils.getClip(element, document)}
+                >
+                  <ElementNode
+                    element={element}
+                    palette={palette}
+                    isEditing={false}
+                    isFraming={false}
+                    isFront
+                    onChange={handleElementChange}
+                    onFocusChange={handleFocusChange}
+                    onFocusEnd={endCoalesce}
+                    onStartEditing={handleStartEditing}
+                  />
+                </Group>
+              ))}
+            </Layer>
+            <Layer name="ui">
+              <Group ref={guides.guidesRef} listening={false} />
+              <Rect ref={stageSelection.marqueeRef} {...MARQUEE_STYLE} />
+              <Rect ref={photoDrop.highlightRef} {...DROP_HIGHLIGHT_STYLE} />
+              <Transformer
+                {...TRANSFORMER_STYLE}
+                ref={transformerRef}
+                enabledAnchors={anchors}
+                rotateEnabled={!isLocked}
+                keepRatio={keepRatio}
+                anchorDragBoundFunc={guides.snapAnchor}
+                onTransformStart={handleTransformStart}
+                onTransform={() => personFrontUtils.syncFronts(stageRef.current)}
+                onTransformEnd={guides.clearGuides}
+                boundBoxFunc={keepMinimumBox}
+              />
+            </Layer>
+          </Stage>
+        )}
+        {editingOnPage && scale > 0 && (
+          <div className={styles.overlay} style={pageStyle}>
             <TextEditOverlay
               key={editingOnPage.id}
               element={editingOnPage}
@@ -286,10 +307,30 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
               scale={scale}
               onCommit={handleTextCommit}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
-      <PageStrip thumbnails={thumbnails} onDownloadPage={onDownloadPage} />
+      <HudTelemetry
+        viewportRef={boxRef}
+        pageRef={pageRef}
+        selection={selection}
+        pageIndex={pageIndex}
+        pageCount={pageCount}
+        pageOffset={pageOffset}
+        width={width}
+        height={height}
+        scale={scale}
+      />
+      <div ref={areaRef} className={styles.area} />
+      <div className={styles.strip}>
+        <PageStrip thumbnails={thumbnails} onDownloadPage={onDownloadPage} />
+      </div>
+      <ZoomControl
+        style={controlStyle}
+        canvasView={canvasView}
+        hasSelection={attachedIds.length > 0}
+        onZoomToSelection={handleZoomToSelection}
+      />
     </div>
   );
 };

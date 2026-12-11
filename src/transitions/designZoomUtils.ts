@@ -78,14 +78,27 @@ const cloneCard = (card: HTMLElement) => {
   return clone;
 };
 
+const drawCropped = (context: CanvasRenderingContext2D, layer: HTMLCanvasElement, page: DOMRect) => {
+  const rect = layer.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  const ratioX = layer.width / rect.width;
+  const ratioY = layer.height / rect.height;
+  const sourceX = (page.left - rect.left) * ratioX;
+  const sourceY = (page.top - rect.top) * ratioY;
+  const { width, height } = context.canvas;
+  context.drawImage(layer, sourceX, sourceY, page.width * ratioX, page.height * ratioY, 0, 0, width, height);
+};
+
 const snapshotStage = (stage: HTMLElement) => {
-  const { width, height } = stage.getBoundingClientRect();
+  const page = stage.getBoundingClientRect();
   const ratio = Math.min(window.devicePixelRatio || 1, MAX_SNAPSHOT_PIXEL_RATIO);
   const output = document.createElement('canvas');
-  output.width = Math.max(1, Math.round(width * ratio));
-  output.height = Math.max(1, Math.round(height * ratio));
+  output.width = Math.max(1, Math.round(page.width * ratio));
+  output.height = Math.max(1, Math.round(page.height * ratio));
   const context = output.getContext('2d');
-  stage.querySelectorAll('canvas').forEach((layer) => context?.drawImage(layer, 0, 0, output.width, output.height));
+  const viewport = stage.closest('[data-vt-viewport]') ?? stage;
+  if (context) viewport.querySelectorAll('canvas').forEach((layer) => drawCropped(context, layer, page));
   output.style.display = 'block';
   return output;
 };

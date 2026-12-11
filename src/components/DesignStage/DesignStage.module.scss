@@ -11,22 +11,50 @@
 }
 
 .box {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
 }
 
-.frame {
+.area {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.strip {
   position: relative;
-  flex: none;
-  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.grab {
+  cursor: grab;
+}
+
+.panning {
+  cursor: grabbing;
+}
+
+.page {
+  position: absolute;
+  pointer-events: none;
   box-shadow:
     0 0 0 1px $line,
     0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.overlay {
+  position: absolute;
+  overflow: hidden;
 }
 
 .konva {

@@ -6,14 +6,13 @@ import { useDesign } from './useDesign';
 
 type PhotoDropOptions = {
   stageRef: RefObject<Konva.Stage | null>;
-  scale: number;
 };
 
 const containsPoint = (rect: Konva.IRect, point: Konva.Vector2d) => {
   return point.x >= rect.x && point.x <= rect.x + rect.width && point.y >= rect.y && point.y <= rect.y + rect.height;
 };
 
-const usePhotoDrop = ({ stageRef, scale }: PhotoDropOptions) => {
+const usePhotoDrop = ({ stageRef }: PhotoDropOptions) => {
   const { document, selectedIds, replaceElements } = useDesign();
   const highlightRef = useRef<Konva.Rect>(null);
   const draggedIdRef = useRef<string | null>(null);
@@ -40,13 +39,7 @@ const usePhotoDrop = ({ stageRef, scale }: PhotoDropOptions) => {
       highlight.visible(false);
       return;
     }
-    const rect = node.getClientRect();
-    highlight.setAttrs({
-      x: rect.x / scale,
-      y: rect.y / scale,
-      width: rect.width / scale,
-      height: rect.height / scale,
-    });
+    highlight.setAttrs(node.getClientRect({ relativeTo: node.getStage() ?? undefined }));
     highlight.visible(true);
   };
 

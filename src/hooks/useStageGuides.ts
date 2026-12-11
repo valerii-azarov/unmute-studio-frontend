@@ -102,20 +102,23 @@ const useStageGuides = (options: StageGuidesOptions) => {
 
   const snapAnchor = (_previous: Konva.Vector2d, position: Konva.Vector2d, event?: MouseEvent) => {
     const targets = targetsRef.current;
+    const stage = stageRef.current;
     const anchor = transformerRef.current?.getActiveAnchor() ?? '';
     const hasRotation = anchor === 'rotater' || guideUtils.isRotated(rotation);
-    if (!targets || hasRotation || event?.altKey) {
+    if (!targets || !stage || hasRotation || event?.altKey) {
       drawGuides(NO_GUIDES);
       return position;
     }
 
+    const transform = stage.getAbsoluteTransform().copy();
+    const point = transform.copy().invert().point(position);
     const threshold = guideUtils.getThreshold(scale);
     const verticalTargets = guideUtils.movesX(anchor) ? targets.vertical : [];
     const horizontalTargets = guideUtils.movesY(anchor) ? targets.horizontal : [];
-    const x = guideUtils.snapValue(position.x / scale, verticalTargets, threshold);
-    const y = guideUtils.snapValue(position.y / scale, horizontalTargets, threshold);
+    const x = guideUtils.snapValue(point.x, verticalTargets, threshold);
+    const y = guideUtils.snapValue(point.y, horizontalTargets, threshold);
     drawGuides({ vertical: x.lines, horizontal: y.lines, gaps: [] });
-    return { x: x.value * scale, y: y.value * scale };
+    return transform.point({ x: x.value, y: y.value });
   };
 
   return { guidesRef, prepareTargets, clearGuides, handleDragStart, handleDragMove, snapAnchor };
