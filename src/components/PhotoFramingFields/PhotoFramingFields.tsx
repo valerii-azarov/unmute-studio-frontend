@@ -5,6 +5,7 @@ import { PROPERTY_RANGES } from '../../design/propertyRanges';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { FaceFramingButton } from '../FaceFramingButton/FaceFramingButton';
 import { RangeField } from '../RangeField/RangeField';
 import styles from './PhotoFramingFields.module.scss';
 
@@ -35,6 +36,7 @@ const PhotoFramingFields = ({ element, onChange }: PhotoFramingFieldsProps) => {
 
   return (
     <div className={styles.framing}>
+      {!element.isPanorama && <FaceFramingButton element={element} onChange={onChange} />}
       <button
         type="button"
         className={isFraming ? styles.toggleActive : styles.toggle}
