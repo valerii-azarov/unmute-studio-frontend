@@ -1,8 +1,10 @@
 import { createPortal } from 'react-dom';
 import type { BrushMode } from '../../ai/cutoutBrushUtils';
 import { ui } from '../../content/ui';
+import { useBrushGestures } from '../../hooks/useBrushGestures';
 import { useCutoutBrush } from '../../hooks/useCutoutBrush';
 import { useCutoutBrushShortcuts } from '../../hooks/useCutoutBrushShortcuts';
+import { useStageZoom } from '../../hooks/useStageZoom';
 import { RangeField } from '../RangeField/RangeField';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './CutoutBrush.module.scss';
@@ -24,6 +26,8 @@ type CutoutBrushProps = {
 
 const CutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrushProps) => {
   const brush = useCutoutBrush({ cutoutSrc, originalSrc, onDone, onCancel });
+  const zoom = useStageZoom();
+  const gestureHandlers = useBrushGestures(brush, zoom);
   const texts = ui.cutoutBrush;
   const frameStyle = brush.imageSize ? { '--ratio': brush.imageSize.width / brush.imageSize.height } : undefined;
   const stageMessage = brush.loadState === 'failed' ? texts.failed : texts.loading;
@@ -82,28 +86,35 @@ const CutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrushPr
         </button>
       </header>
 
-      <div className={styles.stage}>
+      <div ref={zoom.stageRef} className={styles.stage} {...gestureHandlers}>
         {brush.loadState !== 'ready' && <p className={styles.loading}>{stageMessage}</p>}
-        <div
-          className={styles.frame}
-          style={frameStyle}
-          data-ready={brush.loadState === 'ready'}
-          data-mode={brush.mode}
-        >
-          <img className={styles.ghost} src={originalSrc} alt="" draggable={false} />
-          <canvas
-            ref={brush.canvasRef}
-            className={styles.canvas}
-            aria-label={texts.canvasLabel}
-            {...brush.pointerHandlers}
-          />
+        <div ref={zoom.viewportRef} className={styles.viewport}>
           <div
-            ref={brush.ringRef}
-            className={styles.ring}
-            style={{ '--ring-size': `${brush.brushSize}px` }}
-            aria-hidden="true"
-          />
+            className={styles.frame}
+            style={frameStyle}
+            data-ready={brush.loadState === 'ready'}
+            data-mode={brush.mode}
+          >
+            <img className={styles.ghost} src={originalSrc} alt="" draggable={false} />
+            <canvas ref={brush.canvasRef} className={styles.canvas} aria-label={texts.canvasLabel} />
+          </div>
         </div>
+        <div
+          ref={brush.ringRef}
+          className={styles.ring}
+          style={{ '--ring-size': `${brush.brushSize}px` }}
+          aria-hidden="true"
+        />
+        {zoom.isZoomed && (
+          <button
+            type="button"
+            className={styles.fit}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={zoom.reset}
+          >
+            {texts.fit}
+          </button>
+        )}
       </div>
 
       <div className={styles.panel}>
@@ -127,6 +138,8 @@ const CutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrushPr
           />
         </div>
         <p className={styles.hint}>{texts.hints[brush.mode]}</p>
+        <p className={styles.touchHint}>{texts.zoomHints.touch}</p>
+        <p className={styles.mouseHint}>{texts.zoomHints.mouse}</p>
         <button type="button" className={styles.reset} onClick={brush.reset} disabled={!brush.canUndo}>
           {texts.reset}
         </button>

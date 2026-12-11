@@ -23,7 +23,7 @@ const PERCENT = 100;
 
 const getContext = (canvas: HTMLCanvasElement | null) => canvas?.getContext('2d') ?? null;
 
-const toImagePoint = (canvas: HTMLCanvasElement, event: PointerEvent<HTMLCanvasElement>): BrushPoint => {
+const toImagePoint = (canvas: HTMLCanvasElement, event: PointerEvent<HTMLElement>): BrushPoint => {
   const rect = canvas.getBoundingClientRect();
   return {
     x: ((event.clientX - rect.left) / rect.width) * canvas.width,
@@ -81,12 +81,12 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     redraw([]);
   }, [imageSize, redraw]);
 
-  const moveRing = (event: PointerEvent<HTMLCanvasElement>) => {
+  const moveRing = (event: PointerEvent<HTMLElement>) => {
     const ring = ringRef.current;
     const canvas = canvasRef.current;
     if (!ring || !canvas) return;
 
-    const rect = canvas.getBoundingClientRect();
+    const rect = ring.parentElement?.getBoundingClientRect() ?? canvas.getBoundingClientRect();
     ring.style.setProperty('--ring-x', `${event.clientX - rect.left}px`);
     ring.style.setProperty('--ring-y', `${event.clientY - rect.top}px`);
     ring.dataset.visible = 'true';
@@ -96,13 +96,13 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     if (ringRef.current && !activeRef.current) ringRef.current.dataset.visible = 'false';
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
     const canvas = canvasRef.current;
     const context = getContext(canvas);
     const layers = layersRef.current;
     if (!canvas || !context || !layers || activeRef.current || isSaving) return;
 
-    canvas.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
     const point = toImagePoint(canvas, event);
     const radius = (brushSize / 2) * getImageScale(canvas);
     const stroke: BrushStroke = { mode, radius, softness: softness / PERCENT, points: [point] };
@@ -111,7 +111,7 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     moveRing(event);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     moveRing(event);
     const active = activeRef.current;
     const canvas = canvasRef.current;
@@ -125,7 +125,7 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     cutoutBrushUtils.drawSegment(context, layers, active.stroke, previous, point);
   };
 
-  const handlePointerUp = (event: PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
     const active = activeRef.current;
     if (!active || active.pointerId !== event.pointerId) return;
 
@@ -133,6 +133,14 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     setStrokes((current) => [...current, active.stroke]);
     setRedoStrokes([]);
     if (event.pointerType !== 'mouse') hideRing();
+  };
+
+  const cancelStroke = () => {
+    if (!activeRef.current) return;
+
+    activeRef.current = null;
+    redraw(strokes);
+    hideRing();
   };
 
   const undo = useCallback(() => {
@@ -197,13 +205,11 @@ const useCutoutBrush = ({ cutoutSrc, originalSrc, onDone, onCancel }: CutoutBrus
     redo,
     reset,
     done,
-    pointerHandlers: {
-      onPointerDown: handlePointerDown,
-      onPointerMove: handlePointerMove,
-      onPointerUp: handlePointerUp,
-      onPointerCancel: handlePointerUp,
-      onPointerLeave: hideRing,
-    },
+    startStroke: handlePointerDown,
+    continueStroke: handlePointerMove,
+    endStroke: handlePointerUp,
+    cancelStroke,
+    hideRing,
   };
 };
 
