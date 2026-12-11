@@ -11,6 +11,7 @@ import { ImageNode } from '../ImageNode/ImageNode';
 import { QrNode } from '../QrNode/QrNode';
 import { RichTextNode } from '../RichTextNode/RichTextNode';
 import { ShapeNode } from '../ShapeNode/ShapeNode';
+import { StickerNode } from '../StickerNode/StickerNode';
 import { TableNode } from '../TableNode/TableNode';
 import { elementNodeUtils } from './utils/elementNodeUtils';
 
@@ -112,6 +113,16 @@ const ElementNode = memo((props: ElementNodeProps) => {
             height={height}
             color={palette[element.color]}
             background={element.background ? palette[element.background] : null}
+          />
+        );
+      case 'sticker':
+        return (
+          <StickerNode
+            element={element}
+            width={width}
+            height={height}
+            color={palette[element.color]}
+            textColor={palette[element.textColor ?? 'bg']}
           />
         );
       case 'table':

@@ -12,6 +12,7 @@ const PLAN_FEATURES = [
   'textEffects',
   'largeCollages',
   'backgroundPatterns',
+  'stickerPacks',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];

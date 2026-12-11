@@ -6,6 +6,7 @@ import { photoFormUtils } from '../photo/photoFormUtils';
 import type { MaskId } from '../photo/photoTypes';
 import { tableLayoutUtils } from '../utils/tableLayoutUtils';
 import { collageUtils } from './collageUtils';
+import { stickerArt } from './stickerArt';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import type { TextLine } from '../content/textPresets';
@@ -19,6 +20,8 @@ import type {
   ImageElement,
   QrElement,
   ShapeElement,
+  StickerElement,
+  StickerId,
   TableElement,
   TextElement,
 } from './types';
@@ -225,6 +228,23 @@ const createDimmer = (document: DesignDocument): ShapeElement => {
   };
 };
 
+const createSticker = (id: StickerId, document: DesignDocument): CreatedElement => {
+  const art = stickerArt.STICKER_ART[id];
+  const isWide = art.width >= art.height;
+  const width = isWide ? art.size : Math.round((art.size * art.width) / art.height);
+  const height = isWide ? Math.round((art.size * art.height) / art.width) : art.size;
+  const element: StickerElement = {
+    ...place(document, width, height),
+    type: 'sticker',
+    id: createId(),
+    sticker: id,
+    color: art.group === 'icons' ? 'fg' : 'lime',
+    text: art.text,
+    textColor: art.text ? 'on-lime' : undefined,
+  };
+  return { element };
+};
+
 const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius: number }> = {
   none: { width: 600, height: 750, cornerRadius: 24 },
   circle: { width: 600, height: 600, cornerRadius: 0 },
@@ -382,6 +402,7 @@ const elementFactory = {
   createImages,
   createBackgroundImage,
   createDimmer,
+  createSticker,
   createShape,
   createBrand,
   createQr,

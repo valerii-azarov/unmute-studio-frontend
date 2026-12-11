@@ -19,6 +19,8 @@ const getElementColors = (element: DesignElement): (ColorToken | null | undefine
       return [element.color, element.background];
     case 'table':
       return [element.color, element.lineColor];
+    case 'sticker':
+      return [element.color, element.textColor];
     case 'image':
       return [];
   }
@@ -43,6 +45,8 @@ const recolorElement = (element: DesignElement, { from, to }: ColorSwap): Design
       return { ...element, color: swap(element.color), background: swap(element.background) };
     case 'table':
       return { ...element, color: swap(element.color), lineColor: swap(element.lineColor) };
+    case 'sticker':
+      return { ...element, color: swap(element.color), textColor: swap(element.textColor) };
     case 'image':
       return element;
   }

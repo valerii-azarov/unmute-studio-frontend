@@ -9,7 +9,6 @@ type SoonTab =
   | 'templates'
   | 'brand'
   | 'styles'
-  | 'stickers'
   | 'draw'
   | 'charts'
   | 'video'
@@ -24,7 +23,7 @@ type SoonTab =
   | 'bio'
   | 'print';
 
-type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'background' | 'layers' | 'preview' | SoonTab;
+type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'background' | 'stickers' | 'layers' | 'preview' | SoonTab;
 
 type AiGuideStep = 'remove' | 'backdrop' | 'front';
 

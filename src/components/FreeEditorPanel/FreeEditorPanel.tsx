@@ -11,6 +11,7 @@ import { LayersPanel } from '../LayersPanel/LayersPanel';
 import { PhotoPanel } from '../PhotoPanel/PhotoPanel';
 import { PreviewPanel } from '../PreviewPanel/PreviewPanel';
 import { SelectionPanel } from '../SelectionPanel/SelectionPanel';
+import { StickerPanel } from '../StickerPanel/StickerPanel';
 import { TextPanel } from '../TextPanel/TextPanel';
 import styles from './FreeEditorPanel.module.scss';
 
@@ -53,6 +54,8 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return <PhotoPanel />;
       case 'background':
         return <BackgroundPanel />;
+      case 'stickers':
+        return <StickerPanel />;
       case 'preview':
         return <PreviewPanel stageRef={stageRef} />;
       case 'layers':

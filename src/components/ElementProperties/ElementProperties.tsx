@@ -12,6 +12,7 @@ import { LineProperties } from '../LineProperties/LineProperties';
 import { PositionFields } from '../PositionFields/PositionFields';
 import { QrProperties } from '../QrProperties/QrProperties';
 import { ShapeProperties } from '../ShapeProperties/ShapeProperties';
+import { StickerProperties } from '../StickerProperties/StickerProperties';
 import { TableProperties } from '../TableProperties/TableProperties';
 import { TextProperties } from '../TextProperties/TextProperties';
 import styles from './ElementProperties.module.scss';
@@ -52,6 +53,8 @@ const ElementProperties = (props: ElementPropertiesProps) => {
         );
       case 'qr':
         return <QrProperties element={element} palette={palette} onChange={handleChange} />;
+      case 'sticker':
+        return <StickerProperties element={element} palette={palette} onChange={handleChange} />;
       case 'table':
         return <TableProperties element={element} palette={palette} onChange={handleChange} />;
       case 'brand':

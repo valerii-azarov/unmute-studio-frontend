@@ -1,5 +1,6 @@
 import type { Format, TemplateId, Theme } from '../content/types';
 import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
+import type { STICKER_IDS } from './stickerIds';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
 
@@ -133,13 +134,25 @@ type TableElement = ElementBase & {
   hasHeader: boolean;
 };
 
-type DesignElement = TextElement | ImageElement | ShapeElement | BrandElement | QrElement | TableElement;
+type StickerId = (typeof STICKER_IDS)[number];
+
+type StickerElement = ElementBase & {
+  type: 'sticker';
+  sticker: StickerId;
+  color: ColorToken;
+  text?: string;
+  textColor?: ColorToken;
+};
+
+type DesignElement =
+  TextElement | ImageElement | ShapeElement | BrandElement | QrElement | TableElement | StickerElement;
 
 type ElementPatch = Partial<Omit<TextElement, 'id' | 'type'>> &
   Partial<Omit<ImageElement, 'id' | 'type'>> &
   Partial<Omit<ShapeElement, 'id' | 'type' | 'fill'>> &
   Partial<Omit<QrElement, 'id' | 'type' | 'value' | 'background'>> &
-  Partial<Omit<TableElement, 'id' | 'type'>> & {
+  Partial<Omit<TableElement, 'id' | 'type'>> &
+  Partial<Omit<StickerElement, 'id' | 'type'>> & {
     fill?: ColorToken | null;
     value?: string;
     background?: ColorToken | null;
@@ -231,6 +244,8 @@ export type {
   FontWeight,
   ImageElement,
   LineDash,
+  StickerElement,
+  StickerId,
   PatternId,
   Palette,
   PhotoBackdrop,

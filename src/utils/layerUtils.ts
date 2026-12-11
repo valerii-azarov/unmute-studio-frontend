@@ -24,6 +24,8 @@ const getLayerName = (element: DesignElement) => {
       return names.qr;
     case 'table':
       return names.table;
+    case 'sticker':
+      return `${ui.freeMode.elementTitles.sticker} · ${ui.freeMode.stickers.names[element.sticker]}`;
   }
 };
 
