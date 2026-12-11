@@ -130,7 +130,7 @@ const renderPreview = (stage: Konva.Stage, size: Size) => {
   });
 };
 
-const renderThumbnails = (stage: Konva.Stage, size: Size, indexes: number[]) => {
+const renderThumbnails = (stage: Konva.Stage, size: Size, indexes: number[], width = THUMBNAIL_WIDTH) => {
   return withExportStage(stage, { ...size, pages: indexes }, (exportStage, showPage) => {
     return indexes.map((index) => {
       showPage(index);
@@ -139,7 +139,7 @@ const renderThumbnails = (stage: Konva.Stage, size: Size, indexes: number[]) => 
         y: 0,
         width: size.width,
         height: size.height,
-        pixelRatio: THUMBNAIL_WIDTH / size.width,
+        pixelRatio: width / size.width,
         mimeType: 'image/jpeg',
         quality: THUMBNAIL_QUALITY,
       });

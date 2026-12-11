@@ -50,7 +50,7 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   print: ['M7 8V3h10v5', 'M4 8h16v8H4z', 'M7 13h10v8H7z'],
 };
 
-const READY_TABS: EditorTab[] = ['design', 'text', 'photos', 'background', 'elements', 'ai', 'layers'];
+const READY_TABS: EditorTab[] = ['design', 'text', 'photos', 'background', 'elements', 'ai', 'layers', 'preview'];
 
 const SOON_TABS: EditorTab[] = [
   'templates',
@@ -64,7 +64,6 @@ const SOON_TABS: EditorTab[] = [
   'motion',
   'resize',
   'check',
-  'preview',
   'print',
   'projects',
   'planner',

@@ -10,9 +10,10 @@ type PageThumbnailsOptions = {
   stageRef: RefObject<Konva.Stage | null>;
   document: DesignDocument;
   pageCount: number;
+  width?: number;
 };
 
-const usePageThumbnails = ({ stageRef, document, pageCount }: PageThumbnailsOptions) => {
+const usePageThumbnails = ({ stageRef, document, pageCount, width }: PageThumbnailsOptions) => {
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const partsRef = useRef<unknown[][]>([]);
 
@@ -25,7 +26,7 @@ const usePageThumbnails = ({ stageRef, document, pageCount }: PageThumbnailsOpti
       if (!changed.length && thumbnails.length === pageCount) return;
 
       const rendered = changed.length
-        ? stageExportUtils.renderThumbnails(stage, FORMATS[document.format], changed)
+        ? stageExportUtils.renderThumbnails(stage, FORMATS[document.format], changed, width)
         : [];
       setThumbnails((previous) => pages.map((index) => rendered[changed.indexOf(index)] ?? previous[index]));
     };
@@ -34,7 +35,7 @@ const usePageThumbnails = ({ stageRef, document, pageCount }: PageThumbnailsOpti
       if (stageRef.current) renderChanged(stageRef.current);
     }, RENDER_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [stageRef, document, pageCount, thumbnails.length]);
+  }, [stageRef, document, pageCount, width, thumbnails.length]);
 
   return thumbnails;
 };

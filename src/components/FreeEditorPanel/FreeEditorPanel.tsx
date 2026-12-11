@@ -1,3 +1,5 @@
+import type Konva from 'konva';
+import type { RefObject } from 'react';
 import type { EditorTab, Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
 import { AddElements } from '../AddElements/AddElements';
@@ -7,11 +9,13 @@ import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DesignPanel } from '../DesignPanel/DesignPanel';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
 import { PhotoPanel } from '../PhotoPanel/PhotoPanel';
+import { PreviewPanel } from '../PreviewPanel/PreviewPanel';
 import { SelectionPanel } from '../SelectionPanel/SelectionPanel';
 import { TextPanel } from '../TextPanel/TextPanel';
 import styles from './FreeEditorPanel.module.scss';
 
 type FreeEditorPanelProps = {
+  stageRef: RefObject<Konva.Stage | null>;
   activeTab: EditorTab | null;
   isPropertiesOpen: boolean;
   onClose: () => void;
@@ -25,7 +29,7 @@ type FreeEditorPanelProps = {
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onThemeChange, onReset, onRestart } = props;
-  const { onSaveTemplate, templateNotice } = props;
+  const { onSaveTemplate, templateNotice, stageRef } = props;
   const texts = ui.editorTabs;
 
   const renderTab = (tab: EditorTab) => {
@@ -49,6 +53,8 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return <PhotoPanel />;
       case 'background':
         return <BackgroundPanel />;
+      case 'preview':
+        return <PreviewPanel stageRef={stageRef} />;
       case 'layers':
         return <LayersPanel />;
       case 'ai':

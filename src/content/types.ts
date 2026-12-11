@@ -17,7 +17,6 @@ type SoonTab =
   | 'motion'
   | 'resize'
   | 'check'
-  | 'preview'
   | 'projects'
   | 'planner'
   | 'comments'
@@ -25,7 +24,7 @@ type SoonTab =
   | 'bio'
   | 'print';
 
-type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'background' | 'layers' | SoonTab;
+type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'background' | 'layers' | 'preview' | SoonTab;
 
 type AiGuideStep = 'remove' | 'backdrop' | 'front';
 
