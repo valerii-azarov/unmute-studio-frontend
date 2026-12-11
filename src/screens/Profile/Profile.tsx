@@ -1,8 +1,8 @@
 import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { Avatar } from '../../components/Avatar/Avatar';
-import { HoldButton } from '../../components/HoldButton/HoldButton';
 import { HudFrame } from '../../components/HudFrame/HudFrame';
 import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
+import { SignOutButton } from '../../components/SignOutButton/SignOutButton';
 import { Topbar } from '../../components/Topbar/Topbar';
 import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
@@ -104,16 +104,6 @@ const Profile = () => {
               {user.email && <span className={styles.accountEmail}>{user.email}</span>}
             </div>
             <p className={styles.accountNote}>{texts.accountNote}</p>
-            <div className={styles.signOut}>
-              <HoldButton
-                label={ui.auth.holdToSignOut}
-                holdingLabel={ui.auth.holdingSignOut}
-                hintLabel={ui.auth.holdLonger}
-                doneLabel={ui.auth.signedOutMuted}
-                ariaLabel={ui.auth.holdSignOutLabel}
-                onComplete={signOut}
-              />
-            </div>
           </div>
         </section>
 
@@ -131,6 +121,13 @@ const Profile = () => {
             ))}
           </ul>
         </section>
+
+        <footer className={styles.footer}>
+          <p className={styles.footerNote}>{texts.signOutNote}</p>
+          <div className={styles.signOut}>
+            <SignOutButton onSignOut={signOut} />
+          </div>
+        </footer>
       </main>
     </div>
   );
