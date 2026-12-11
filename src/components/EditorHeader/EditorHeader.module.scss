@@ -185,12 +185,24 @@
   }
 }
 
-.cloud {
+.statusAction {
   display: inline-flex;
-  align-items: center;
-  margin-left: 6px;
-  padding: 4px;
+  min-width: 0;
+  padding: 0;
   border: 0;
   background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
   cursor: pointer;
+
+  .statusText {
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  &:hover .statusText {
+    color: $lime;
+  }
 }

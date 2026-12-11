@@ -1,6 +1,5 @@
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
-import { ProMark } from '../ProMark/ProMark';
 import styles from './EditorHeader.module.scss';
 
 type EditorHeaderProps = {
@@ -15,6 +14,12 @@ type EditorHeaderProps = {
 const EditorHeader = (props: EditorHeaderProps) => {
   const { title, note, isBeta = false, saveStatus = null, onBack, onDeviceStatusClick } = props;
   const isDeviceAction = saveStatus === 'device' && Boolean(onDeviceStatusClick);
+  const statusNode = saveStatus && (
+    <span className={styles.status} data-status={saveStatus} role="status">
+      <span className={styles.statusDot} />
+      <span className={styles.statusText}>{ui.freeMode.sync[saveStatus]}</span>
+    </span>
+  );
 
   return (
     <div className={styles.header}>
@@ -28,21 +33,18 @@ const EditorHeader = (props: EditorHeaderProps) => {
         <span className={styles.meta}>
           {isBeta && <span className={styles.beta}>{ui.topbar.beta}</span>}
           {note && <span className={styles.note}>{note}</span>}
-          {saveStatus && (
-            <span className={styles.status} data-status={saveStatus} role="status">
-              <span className={styles.statusDot} />
-              <span className={styles.statusText}>{ui.freeMode.sync[saveStatus]}</span>
-            </span>
-          )}
-          {isDeviceAction && (
+          {isDeviceAction ? (
             <button
               type="button"
-              className={styles.cloud}
+              className={styles.statusAction}
+              title={ui.freeMode.sync.cloudLabel}
               aria-label={ui.freeMode.sync.cloudLabel}
               onClick={onDeviceStatusClick}
             >
-              <ProMark />
+              {statusNode}
             </button>
+          ) : (
+            statusNode
           )}
         </span>
       </div>
