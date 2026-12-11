@@ -5,6 +5,7 @@ type Format = 'post' | 'square' | 'story';
 type Theme = 'dark' | 'light';
 
 type SoonTab =
+  | 'ai'
   | 'templates'
   | 'uploads'
   | 'brand'

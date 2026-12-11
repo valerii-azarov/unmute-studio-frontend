@@ -8,6 +8,10 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   text: ['M5 6V4h14v2', 'M12 4v16', 'M9 20h6'],
   photos: ['M4 5h16v14H4z', 'm4 16 5-5 4 4 2-2 5 5', 'M15.5 8.5h.01'],
   layers: ['m12 3 9 5-9 5-9-5z', 'm3 13 9 5 9-5', 'm3 17.5 9 5 9-5'],
+  ai: [
+    'M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z',
+    'M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
+  ],
   templates: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z'],
   uploads: ['M12 15V4', 'm7.5 8.5 4.5-4.5 4.5 4.5', 'M4 15v5h16v-5'],
   brand: ['M12 3.5 14.6 8.8l5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
@@ -47,6 +51,7 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
 const READY_TABS: EditorTab[] = ['design', 'elements', 'text', 'photos', 'layers'];
 
 const SOON_TABS: EditorTab[] = [
+  'ai',
   'templates',
   'uploads',
   'brand',
