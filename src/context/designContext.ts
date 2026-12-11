@@ -22,6 +22,7 @@ type DesignContextValue = {
   selectedId: string | null;
   selected: DesignElement | null;
   selectionKey: string | null;
+  requestProperties: () => void;
   editingId: string | null;
   framingId: string | null;
   select: (id: string | null) => void;

@@ -17,6 +17,7 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
   const [editingId, setEditingId] = useState<string | null>(null);
   const [framingId, setFramingId] = useState<string | null>(null);
   const [storedPageIndex, setPageIndex] = useState(0);
+  const [propertiesRequest, setPropertiesRequest] = useState(0);
   const { present: document, loadId, past, future } = history;
   const pageCount = pageUtils.getPageCount(document);
   const pageIndex = Math.min(storedPageIndex, pageCount - 1);
@@ -44,12 +45,13 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
 
     return {
       ...actions,
+      requestProperties: () => setPropertiesRequest((count) => count + 1),
       document,
       selectedIds: ids,
       selection,
       selected,
       selectedId: selected ? selected.id : null,
-      selectionKey: ids.length ? ids.join(' ') : null,
+      selectionKey: ids.length ? `${ids.join(' ')}#${propertiesRequest}` : null,
       editingId: isEditing ? editingId : null,
       framingId: isFraming ? framingId : null,
       pageIndex,
@@ -59,7 +61,19 @@ const DesignProvider = ({ createInitialDocument, children }: DesignProviderProps
       canUndo,
       canRedo,
     };
-  }, [actions, document, selectedIds, editingId, framingId, pageIndex, pageCount, loadId, canUndo, canRedo]);
+  }, [
+    actions,
+    document,
+    selectedIds,
+    editingId,
+    framingId,
+    pageIndex,
+    pageCount,
+    loadId,
+    canUndo,
+    canRedo,
+    propertiesRequest,
+  ]);
 
   return <DesignContext.Provider value={value}>{children}</DesignContext.Provider>;
 };

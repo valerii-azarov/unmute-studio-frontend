@@ -166,8 +166,9 @@ const useStageSelection = ({ stageRef, scale }: StageSelectionOptions) => {
     cancelLongPress();
     if (skipClickRef.current) return;
 
-    const { selectedIds, document, select } = designRef.current;
+    const { selectedIds, document, select, requestProperties } = designRef.current;
     const node = event.target.findAncestor('.element', true);
+    if (node) requestProperties();
     if (!node || selectedIds.length < 2 || !selectedIds.includes(node.id())) return;
     if (selectionUtils.isWholeGroup(selectedIds, document.elements)) return;
 
