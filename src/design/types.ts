@@ -58,6 +58,7 @@ type TextElement = ElementBase & {
 type ImageElement = ElementBase & {
   type: 'image';
   src: string;
+  originalSrc?: string;
   focusY: number;
   focusX?: number;
   zoom?: number;

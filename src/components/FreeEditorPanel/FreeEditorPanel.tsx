@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { AddElements } from '../AddElements/AddElements';
+import { AiPanel } from '../AiPanel/AiPanel';
 import { ColorReplaceFields } from '../ColorReplaceFields/ColorReplaceFields';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DocumentProperties } from '../DocumentProperties/DocumentProperties';
@@ -55,6 +56,8 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return <AddElements group="photos" />;
       case 'layers':
         return <LayersPanel />;
+      case 'ai':
+        return <AiPanel />;
       default:
         return <ComingSoon tab={tab} />;
     }

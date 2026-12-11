@@ -6,6 +6,7 @@ import { pageUtils } from '../../design/pageUtils';
 import { photoDropUtils } from '../../design/photoDropUtils';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
+import { BackgroundRemovalButton } from '../BackgroundRemovalButton/BackgroundRemovalButton';
 import { FileButton } from '../FileButton/FileButton';
 import { PhotoFormFields } from '../PhotoFormFields/PhotoFormFields';
 import { PhotoFramingFields } from '../PhotoFramingFields/PhotoFramingFields';
@@ -39,7 +40,11 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const canStretch = hasPhoto && pageCount > 1 && !element.collage;
 
   const handleImage = (image: LoadedImage) => {
-    onChange(isEmpty ? photoDropUtils.fromUpload(image.url) : { src: image.url, focusX: undefined, zoom: undefined });
+    onChange(
+      isEmpty
+        ? photoDropUtils.fromUpload(image.url)
+        : { src: image.url, originalSrc: undefined, focusX: undefined, zoom: undefined },
+    );
   };
 
   const handleRemovePhoto = () => onChange(photoDropUtils.EMPTY_PHOTO);
@@ -70,6 +75,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
           <ProMark tone="ink" />
         </button>
       )}
+      {hasPhoto && <BackgroundRemovalButton element={element} onChange={onChange} />}
       {hasPhoto && <PhotoStyleActions element={element} />}
       <FileButton className={needsUpload ? styles.upload : styles.replace} onImage={handleImage}>
         {needsUpload ? uploadLabel : ui.freeMode.props.replacePhoto}

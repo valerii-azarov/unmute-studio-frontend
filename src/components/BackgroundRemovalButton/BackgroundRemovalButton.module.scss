@@ -1,0 +1,70 @@
+@use '../../styles/tokens' as *;
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.button {
+  @include tool-button;
+  width: 100%;
+  border-color: $lime;
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: $lime;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+
+  .button[aria-busy='true'] & {
+    animation: pulse 0.9s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button[aria-busy='true'] & {
+      animation: none;
+    }
+  }
+}
+
+.label {
+  min-width: 0;
+}
+
+.hint,
+.message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: $grey-3;
+}
+
+.message {
+  color: $error;
+}
+
+.restore {
+  @include tool-button;
+  width: 100%;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}

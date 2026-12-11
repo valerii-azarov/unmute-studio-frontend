@@ -2,7 +2,7 @@ import type { DesignElement, ImageElement } from './types';
 
 const DEFAULT_FOCUS_Y = 50;
 
-type PhotoFields = Pick<ImageElement, 'src' | 'edits' | 'focusX' | 'focusY' | 'zoom'>;
+type PhotoFields = Pick<ImageElement, 'src' | 'originalSrc' | 'edits' | 'focusX' | 'focusY' | 'zoom'>;
 
 type DropResult = {
   elements: DesignElement[];
@@ -11,14 +11,16 @@ type DropResult = {
 
 const EMPTY_PHOTO: PhotoFields = {
   src: '',
+  originalSrc: undefined,
   edits: undefined,
   focusX: undefined,
   focusY: DEFAULT_FOCUS_Y,
   zoom: undefined,
 };
 
-const takePhoto = ({ src, edits, focusX, focusY, zoom }: ImageElement): PhotoFields => ({
+const takePhoto = ({ src, originalSrc, edits, focusX, focusY, zoom }: ImageElement): PhotoFields => ({
   src,
+  originalSrc,
   edits,
   focusX,
   focusY,

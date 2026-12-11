@@ -1,0 +1,47 @@
+@use '../../styles/tokens' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ready {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid $lime;
+  border-radius: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  color: $paper;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.text {
+  margin: 0;
+  color: $grey-2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pick {
+  @include primary-tool-button;
+  width: 100%;
+}
+
+.privacy {
+  margin: 0;
+  color: $grey-3;
+  font-size: 12px;
+  line-height: 1.45;
+}
