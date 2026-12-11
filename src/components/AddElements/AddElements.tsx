@@ -1,9 +1,6 @@
 import { ui } from '../../content/ui';
 import { elementFactory, type AddableBrand, type ShapePreset } from '../../design/elementFactory';
 import { useDesign } from '../../hooks/useDesign';
-import type { LoadedImage } from '../../utils/imageFileUtils';
-import { AddFrames } from '../AddFrames/AddFrames';
-import { FileButton } from '../FileButton/FileButton';
 import styles from './AddElements.module.scss';
 
 const SHAPE_PRESETS: ShapePreset[] = ['rect', 'ellipse', 'triangle', 'polygon', 'star', 'arrow', 'bubble', 'badge'];
@@ -21,11 +18,7 @@ type AddAction = {
   create: () => CreatedElement;
 };
 
-type AddElementsProps = {
-  group: 'elements' | 'photos';
-};
-
-const AddElements = ({ group }: AddElementsProps) => {
+const AddElements = () => {
   const { document, addElement } = useDesign();
   const labels = ui.freeMode.add;
 
@@ -69,10 +62,6 @@ const AddElements = ({ group }: AddElementsProps) => {
 
   const add = ({ element, index }: CreatedElement) => addElement(element, { index });
 
-  const handleImage = (image: LoadedImage) => {
-    add(elementFactory.createImage(image, document));
-  };
-
   const renderButtons = (actions: AddAction[]) => {
     return actions.map(({ key, label, className, create }) => (
       <button key={key} type="button" className={className} onClick={() => add(create())}>
@@ -80,20 +69,6 @@ const AddElements = ({ group }: AddElementsProps) => {
       </button>
     ));
   };
-
-  if (group === 'photos') {
-    return (
-      <div className={styles.group}>
-        <div className={styles.block}>
-          <FileButton className={styles.upload} onImage={handleImage}>
-            {labels.photoUpload}
-          </FileButton>
-          <p className={styles.hint}>{labels.photoHint}</p>
-        </div>
-        <AddFrames />
-      </div>
-    );
-  }
 
   return (
     <div className={styles.group}>

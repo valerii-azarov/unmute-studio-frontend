@@ -1,0 +1,93 @@
+@use '../../styles/tokens' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.background {
+  @include tool-button;
+  width: 100%;
+}
+
+.error {
+  @include error-text;
+  margin: 0;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.photo {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  cursor: pointer;
+  transition: border-color 200ms $ease-out;
+
+  &:hover {
+    border-color: $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.photoImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: $touch-target;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  cursor: pointer;
+  transition: border-color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+
+  .tile[data-locked='true'] & {
+    opacity: 0.45;
+  }
+}
+
+.pro {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+}

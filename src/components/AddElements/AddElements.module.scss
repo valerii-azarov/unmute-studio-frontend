@@ -25,15 +25,3 @@
 .button {
   @include tool-button;
 }
-
-.upload {
-  @include primary-tool-button;
-  width: 100%;
-}
-
-.hint {
-  margin: 0;
-  color: $grey-3;
-  font-size: 13px;
-  line-height: 1.45;
-}

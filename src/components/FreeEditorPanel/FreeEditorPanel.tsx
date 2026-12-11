@@ -8,6 +8,7 @@ import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DesignPanel } from '../DesignPanel/DesignPanel';
 import { ElementProperties } from '../ElementProperties/ElementProperties';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
+import { PhotoPanel } from '../PhotoPanel/PhotoPanel';
 import { SelectionProperties } from '../SelectionProperties/SelectionProperties';
 import { TextPanel } from '../TextPanel/TextPanel';
 import styles from './FreeEditorPanel.module.scss';
@@ -44,11 +45,11 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
           />
         );
       case 'elements':
-        return <AddElements group="elements" />;
+        return <AddElements />;
       case 'text':
         return <TextPanel />;
       case 'photos':
-        return <AddElements group="photos" />;
+        return <PhotoPanel />;
       case 'layers':
         return <LayersPanel />;
       case 'ai':

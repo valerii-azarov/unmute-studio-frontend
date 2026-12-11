@@ -179,6 +179,32 @@ const createImage = (image: LoadedImage, document: DesignDocument): CreatedEleme
   return { element };
 };
 
+const createImages = (images: LoadedImage[], document: DesignDocument): ImageElement[] => {
+  return images.reduce<ImageElement[]>((created, image) => {
+    const current = { ...document, elements: [...document.elements, ...created] };
+    const { element } = createImage(image, current);
+    return element.type === 'image' ? [...created, element] : created;
+  }, []);
+};
+
+const createBackgroundImage = (image: LoadedImage, document: DesignDocument): ImageElement => {
+  const { width, height } = FORMATS[document.format];
+  return {
+    x: 0,
+    y: 0,
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    type: 'image',
+    id: createId(),
+    src: image.url,
+    focusY: DEFAULT_FOCUS_Y,
+    fit: 'cover',
+    cornerRadius: 0,
+  };
+};
+
 const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius: number }> = {
   none: { width: 600, height: 750, cornerRadius: 24 },
   circle: { width: 600, height: 600, cornerRadius: 0 },
@@ -333,6 +359,8 @@ const elementFactory = {
   createText,
   createTextGroup,
   createImage,
+  createImages,
+  createBackgroundImage,
   createShape,
   createBrand,
   createQr,

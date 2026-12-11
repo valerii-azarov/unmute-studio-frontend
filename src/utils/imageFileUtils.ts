@@ -28,6 +28,13 @@ const loadUrl = (url: string) => {
   });
 };
 
+const measureUrl = async (url: string): Promise<LoadedImage> => {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return { url, width: image.naturalWidth, height: image.naturalHeight };
+};
+
 const convertHeic = async (file: File) => {
   const { heicTo } = await import('heic-to');
   return heicTo({ blob: file, type: 'image/jpeg', quality: HEIC_QUALITY });
@@ -72,10 +79,18 @@ const readImage = async (file: File) => {
   return shrinkImage(loaded, file.type.toLowerCase());
 };
 
+const readImages = async (files: File[]) => {
+  const results = await Promise.allSettled(files.map(readImage));
+  const images = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
+  return { images, failedCount: results.length - images.length };
+};
+
 const imageFileUtils = {
   IMAGE_ACCEPT,
   isImageFile,
   readImage,
+  readImages,
+  measureUrl,
 };
 
 export { imageFileUtils, type LoadedImage };

@@ -14,6 +14,7 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   personInFront: 'pro',
   textCombos: 'lite',
   textEffects: 'pro',
+  largeCollages: 'lite',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

@@ -10,6 +10,7 @@ const PLAN_FEATURES = [
   'personInFront',
   'textCombos',
   'textEffects',
+  'largeCollages',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];
