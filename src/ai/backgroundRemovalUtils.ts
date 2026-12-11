@@ -120,6 +120,7 @@ const isNoPerson = (error: unknown) => error instanceof Error && error.message =
 
 const backgroundRemovalUtils = {
   removeBackground,
+  encodeCutout,
   isNoPerson,
   hasModel: () => hasModel,
 };
