@@ -64,7 +64,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
       case 'preview':
         return <PreviewPanel stageRef={stageRef} />;
       case 'layers':
-        return <LayersPanel />;
+        return <LayersPanel onOpenBackground={() => onOpenTab('background')} />;
       case 'ai':
         return <AiPanel />;
       default:

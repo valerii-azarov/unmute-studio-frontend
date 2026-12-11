@@ -1,18 +1,17 @@
+import type { IconNode } from 'lucide';
 import { createElement } from 'react';
-import { iconCatalog } from '../../design/iconCatalog';
-import type { IconId } from '../../design/types';
 import { iconDrawUtils } from '../../utils/iconDrawUtils';
 
 const VIEW_BOX = `0 0 ${iconDrawUtils.ICON_VIEWBOX} ${iconDrawUtils.ICON_VIEWBOX}`;
 const GLYPH_STROKE = 2;
 
 type IconGlyphProps = {
-  icon: IconId;
+  node: IconNode;
   className?: string;
 };
 
-const IconGlyph = ({ icon, className }: IconGlyphProps) => {
-  const parts = iconCatalog.ICON_NODES[icon].map(([tag, attrs], index) => createElement(tag, { key: index, ...attrs }));
+const IconGlyph = ({ node, className }: IconGlyphProps) => {
+  const parts = node.map(([tag, attrs], index) => createElement(tag, { key: index, ...attrs }));
 
   return (
     <svg

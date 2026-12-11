@@ -29,6 +29,7 @@ type ElementBase = {
   height: number;
   rotation: number;
   opacity: number;
+  name?: string;
   locked?: boolean;
   hidden?: boolean;
   fromTemplate?: boolean;

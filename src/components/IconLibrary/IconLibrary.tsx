@@ -80,7 +80,7 @@ const IconLibrary = () => {
             title={label}
             onClick={() => handleIcon(icon, lockedPlan !== null)}
           >
-            <IconGlyph icon={icon} className={styles.glyph} />
+            <IconGlyph node={iconCatalog.ICON_NODES[icon]} className={styles.glyph} />
             {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
           </button>
         ))}

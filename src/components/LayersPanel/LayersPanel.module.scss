@@ -3,7 +3,49 @@
 .group {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 12px;
+  font-family: $font-mono;
+  font-size: 11px;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+}
+
+.page {
+  color: $paper;
+}
+
+.count {
+  color: $grey-3;
+}
+
+.bulk {
+  display: flex;
+  gap: 6px;
+}
+
+.bulkButton {
+  @include tool-button;
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.empty {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px dashed $line;
+  border-radius: $hud-radius;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $grey-3;
 }
 
 .list {
@@ -13,4 +55,66 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.background {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 4px 14px 4px 24px;
+  border: 1px dashed $line;
+  border-radius: $hud-radius;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.backgroundThumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid $line;
+  border-radius: calc(#{$hud-radius} - 2px);
+}
+
+.backgroundText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.backgroundTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: $paper;
+}
+
+.backgroundKind {
+  font-family: $font-mono;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $grey-3;
+}
+
+.chevron {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid $grey-2;
+  border-right: 1.5px solid $grey-2;
+  transform: rotate(45deg);
 }

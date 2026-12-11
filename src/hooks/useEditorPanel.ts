@@ -5,6 +5,7 @@ import { useMediaQuery } from './useMediaQuery';
 
 const SETTLE_DELAY_MS = 450;
 const DESKTOP_TAB: EditorTab = 'design';
+const SELECTION_TAB: EditorTab = 'layers';
 
 const getInitialTab = () => (window.matchMedia(layoutConfig.desktopQuery).matches ? DESKTOP_TAB : null);
 
@@ -26,7 +27,7 @@ const useEditorPanel = (selectionKey: string | null) => {
   const [tabPickedFor, setTabPickedFor] = useState<string | null>(null);
   const isDesktop = useMediaQuery(layoutConfig.desktopQuery);
   const isSettled = useSettledSelection(selectionKey);
-  const isTabOverSelection = selectionKey !== null && tabPickedFor === selectionKey;
+  const isTabOverSelection = selectionKey !== null && (tabPickedFor === selectionKey || tab === SELECTION_TAB);
   const isPropertiesInPanel = !isDesktop && selectionKey !== null && !isTabOverSelection && (tab !== null || isSettled);
   const activeTab = isPropertiesInPanel ? null : tab;
 

@@ -4,14 +4,13 @@ import { fitUtils } from './fitUtils';
 
 const TEXT_PREVIEW_LENGTH = 28;
 
-const getLayerName = (element: DesignElement) => {
+const getAutoName = (element: DesignElement) => {
   const names = ui.freeMode.layers.names;
   switch (element.type) {
     case 'text': {
       const plain = fitUtils.plainText(element.text).replace(/\s+/g, ' ').trim();
       if (!plain) return names.emptyText;
-      const preview = plain.length > TEXT_PREVIEW_LENGTH ? `${plain.slice(0, TEXT_PREVIEW_LENGTH).trimEnd()}…` : plain;
-      return `${ui.freeMode.elementTitles.text} · ${preview}`;
+      return plain.length > TEXT_PREVIEW_LENGTH ? `${plain.slice(0, TEXT_PREVIEW_LENGTH).trimEnd()}…` : plain;
     }
     case 'image':
       if (element.collage) return `${names.collageCell} ${element.collage.index + 1}`;
@@ -25,14 +24,20 @@ const getLayerName = (element: DesignElement) => {
     case 'table':
       return names.table;
     case 'sticker':
-      return `${ui.freeMode.elementTitles.sticker} · ${ui.freeMode.stickers.names[element.sticker]}`;
+      return ui.freeMode.stickers.names[element.sticker];
     case 'icon':
-      return `${ui.freeMode.elementTitles.icon} · ${ui.freeMode.icons.names[element.icon]}`;
+      return ui.freeMode.icons.names[element.icon];
   }
 };
 
+const getLayerName = (element: DesignElement) => element.name?.trim() || getAutoName(element);
+
+const getLayerKind = (element: DesignElement) => ui.freeMode.elementTitles[element.type];
+
 const layerUtils = {
+  getAutoName,
   getLayerName,
+  getLayerKind,
 };
 
 export { layerUtils };

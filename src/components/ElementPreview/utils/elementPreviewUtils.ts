@@ -2,7 +2,11 @@ import { canvasUtils } from '../../../canvas/canvasUtils';
 import { lineGeometryUtils } from '../../../canvas/ShapeNode/utils/lineGeometryUtils';
 import { shapeGeometryUtils } from '../../../canvas/ShapeNode/utils/shapeGeometryUtils';
 import type { DesignElement, Palette, QrElement, ShapeElement, TableElement } from '../../../design/types';
+import { iconCatalog } from '../../../design/iconCatalog';
+import { stickerArt } from '../../../design/stickerArt';
 import { brandElementDrawUtils } from '../../../utils/brandElementDrawUtils';
+import { iconDrawUtils } from '../../../utils/iconDrawUtils';
+import { stickerDrawUtils } from '../../../utils/stickerDrawUtils';
 
 const PADDING_SHARE = 0.16;
 const MIN_LINE_THICKNESS = 6;
@@ -223,6 +227,29 @@ const drawContent = (context: CanvasRenderingContext2D, element: DesignElement, 
         width: box.width,
         height: box.height,
         color: palette[element.color],
+      });
+      return;
+    }
+    case 'sticker': {
+      context.translate(frame.width * PADDING_SHARE, frame.height * PADDING_SHARE);
+      stickerDrawUtils.drawSticker(context, {
+        art: stickerArt.STICKER_ART[element.sticker],
+        width: frame.width * (1 - PADDING_SHARE * 2),
+        height: frame.height * (1 - PADDING_SHARE * 2),
+        color: palette[element.color],
+        text: element.text,
+        textColor: palette[element.textColor ?? 'bg'],
+      });
+      return;
+    }
+    case 'icon': {
+      context.translate(frame.width * PADDING_SHARE, frame.height * PADDING_SHARE);
+      iconDrawUtils.drawIcon(context, {
+        node: iconCatalog.ICON_NODES[element.icon],
+        width: frame.width * (1 - PADDING_SHARE * 2),
+        height: frame.height * (1 - PADDING_SHARE * 2),
+        color: palette[element.color],
+        strokeWidth: element.strokeWidth,
       });
       return;
     }
