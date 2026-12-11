@@ -710,15 +710,20 @@ const ui = {
       error: 'Не вдалося відкрити деякі файли. Спробуйте інше фото.',
     },
     textPanel: {
-      styles: { number: '01', title: 'Стилі UNMUTE', hint: 'Натисніть — текст з’явиться в центрі сторінки.' },
-      combos: {
+      styles: { number: '01', title: 'Стилі тексту', hint: 'Натисніть — текст з’явиться в центрі сторінки.' },
+      pairs: {
         number: '02',
+        title: 'Пари шрифтів',
+        hint: 'Заголовок і текст, що добре виглядають разом. Шрифт будь-якого тексту — у його властивостях.',
+      },
+      combos: {
+        number: '03',
         title: 'Готові поєднання',
         hint: 'Додаються групою — рухайте разом, двічі торкніться, щоб змінити текст.',
       },
-      effects: { number: '03', title: 'Ефектні заголовки' },
+      effects: { number: '04', title: 'Ефектні заголовки' },
       markup: {
-        number: '04',
+        number: '05',
         title: 'Розмітка в тексті',
         items: [
           { sample: '*слово*', text: 'лаймова плашка' },
@@ -956,7 +961,25 @@ const ui = {
     fonts: {
       display: 'Unbounded',
       body: 'Manrope',
-      script: 'Рукопис',
+      montserrat: 'Montserrat',
+      inter: 'Inter',
+      rubik: 'Rubik',
+      comfortaa: 'Comfortaa',
+      playfair: 'Playfair Display',
+      lora: 'Lora',
+      robotoSlab: 'Roboto Slab',
+      oswald: 'Oswald',
+      script: 'Marck Script',
+      caveat: 'Caveat',
+      pacifico: 'Pacifico',
+    },
+    fontPicker: {
+      groups: {
+        sans: 'Без засічок',
+        serif: 'Із засічками',
+        accent: 'Акцентні',
+        script: 'Рукописні',
+      },
     },
     weights: {
       400: 'Звичайний',
@@ -1324,6 +1347,7 @@ const ui = {
         backgroundStyles: 'Розмий фон за людиною або заміни його фірмовим кольором — після «Прибрати фон».',
         textCombos: 'Усі готові поєднання текстів: маніфест, картка спікера та інші. У Free — анонс і цитата.',
         largeCollages: 'Колажі на 4 і 6 фото. У Free — колажі на 2 і 3 фото.',
+        fontLibrary: 'Усі шрифти й пари шрифтів: Rubik, Comfortaa, Lora, Roboto Slab, Oswald, Pacifico.',
         colorPalettes:
           'Усі палітри: ще 7 наборів кольорів для макета. У Free — темна, світла, корал, пісок і чистий аркуш.',
         elementPacks: 'Усі елементи: ще 3 фігури, 3 лінії, 3 позначки й таблиця.',
@@ -1374,6 +1398,7 @@ const ui = {
           'Усі наліпки',
           'Усі елементи',
           'Усі палітри',
+          'Усі шрифти',
           'Бренд-кит',
         ],
       },

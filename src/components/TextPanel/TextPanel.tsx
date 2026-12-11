@@ -1,10 +1,21 @@
-import { TEXT_COMBOS, TEXT_EFFECTS, type TextCombo, type TextEffectPreset } from '../../content/textPresets';
+import {
+  FONT_PAIRS,
+  PAIR_BODY,
+  PAIR_HEADING,
+  TEXT_COMBOS,
+  TEXT_EFFECTS,
+  type FontPair,
+  type TextCombo,
+  type TextEffectPreset,
+} from '../../content/textPresets';
 import { ui } from '../../content/ui';
 import { elementFactory } from '../../design/elementFactory';
+import { fontCatalog } from '../../design/fontCatalog';
 import { textStyles, type TextPreset } from '../../design/textStyles';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import type { PlanFeature } from '../../subscription/planTypes';
+import { fontUtils } from '../../utils/fontUtils';
 import { PanelSection } from '../PanelSection/PanelSection';
 import { ProMark } from '../ProMark/ProMark';
 import { textPanelUtils } from './utils/textPanelUtils';
@@ -39,6 +50,14 @@ const TextPanel = () => {
     runOrUpgrade(combo.feature, () => addElements(elementFactory.createTextGroup(combo.lines, document)));
   };
 
+  const addPair = (pair: FontPair, isLocked: boolean) => {
+    if (isLocked) return access.requestUpgrade('fontLibrary');
+
+    void fontUtils.loadFonts(textPanelUtils.getPairFonts(pair)).then(() => {
+      addElements(elementFactory.createTextGroup(textPanelUtils.getPairLines(pair), document));
+    });
+  };
+
   const addEffect = ({ line }: TextEffectPreset) => {
     runOrUpgrade('textEffects', () => {
       const { element, index } = elementFactory.createText(line.preset, document, line);
@@ -51,6 +70,22 @@ const TextPanel = () => {
     label: SAMPLES[preset],
     className: styles[`preset_${preset}`],
   }));
+
+  const fontPlan = getLockedPlan('fontLibrary');
+
+  const pairs = FONT_PAIRS.map((pair) => {
+    const isFree = textPanelUtils.getPairFonts(pair).every((font) => fontCatalog.FONTS[font].isFree);
+    return {
+      ...pair,
+      lockedPlan: isFree ? null : fontPlan,
+      headingStyle: {
+        fontFamily: fontCatalog.FONTS[pair.heading.font].family,
+        fontWeight: pair.heading.fontWeight,
+        textTransform: pair.heading.uppercase ? ('uppercase' as const) : undefined,
+      },
+      bodyStyle: { fontFamily: fontCatalog.FONTS[pair.body.font].family, fontWeight: pair.body.fontWeight },
+    };
+  });
 
   const combos = TEXT_COMBOS.map((combo) => ({
     ...combo,
@@ -80,6 +115,33 @@ const TextPanel = () => {
         </div>
       </PanelSection>
 
+      <PanelSection number={TEXTS.pairs.number} title={TEXTS.pairs.title} hint={TEXTS.pairs.hint}>
+        <div className={styles.cards}>
+          {pairs.map((pair) => (
+            <button
+              key={pair.id}
+              type="button"
+              className={styles.card}
+              data-locked={pair.lockedPlan !== null}
+              onClick={() => addPair(pair, pair.lockedPlan !== null)}
+            >
+              {pair.lockedPlan && <ProMark plan={pair.lockedPlan} className={styles.pro} />}
+              <span className={styles.pairPreview} aria-hidden="true">
+                <span className={styles.pairHeading} style={pair.headingStyle}>
+                  {PAIR_HEADING}
+                </span>
+                <span className={styles.pairBody} style={pair.bodyStyle}>
+                  {PAIR_BODY}
+                </span>
+              </span>
+              <span className={styles.cardFooter}>
+                <span className={styles.cardLabel}>{pair.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </PanelSection>
+
       <PanelSection number={TEXTS.combos.number} title={TEXTS.combos.title} hint={TEXTS.combos.hint}>
         <div className={styles.cards}>
           {combos.map((combo) => (
@@ -90,6 +152,7 @@ const TextPanel = () => {
               data-locked={combo.lockedPlan !== null}
               onClick={() => addCombo(combo)}
             >
+              {combo.lockedPlan && <ProMark plan={combo.lockedPlan} className={styles.pro} />}
               <span className={styles.comboPreview} aria-hidden="true">
                 {combo.previewLines.map((line) => (
                   <span key={line.key} className={line.className}>
@@ -99,7 +162,6 @@ const TextPanel = () => {
               </span>
               <span className={styles.cardFooter}>
                 <span className={styles.cardLabel}>{combo.label}</span>
-                {combo.lockedPlan && <ProMark plan={combo.lockedPlan} />}
               </span>
             </button>
           ))}
@@ -116,12 +178,12 @@ const TextPanel = () => {
               data-locked={effect.lockedPlan !== null}
               onClick={() => addEffect(effect)}
             >
+              {effect.lockedPlan && <ProMark plan={effect.lockedPlan} className={styles.pro} />}
               <span className={styles.effectPreview} aria-hidden="true">
                 <span className={effect.sampleClassName}>{effect.line.text}</span>
               </span>
               <span className={styles.cardFooter}>
                 <span className={styles.cardLabel}>{effect.label}</span>
-                {effect.lockedPlan && <ProMark plan={effect.lockedPlan} />}
               </span>
             </button>
           ))}

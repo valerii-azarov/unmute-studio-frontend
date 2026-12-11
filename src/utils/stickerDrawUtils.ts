@@ -1,4 +1,4 @@
-import { designTokens } from '../design/designTokens';
+import { fontCatalog } from '../design/fontCatalog';
 import type { StickerArt } from '../design/stickerArt';
 
 const TEXT_WEIGHT = 800;
@@ -30,7 +30,7 @@ const drawText = (context: CanvasRenderingContext2D, art: StickerArt, text: stri
   if (!box) return;
 
   const label = text.toUpperCase();
-  const family = designTokens.FONT_FAMILIES.display;
+  const family = fontCatalog.FONTS.display.family;
   let fontSize = box.height * TEXT_FILL;
   context.font = `${TEXT_WEIGHT} ${fontSize}px ${family}`;
   const measured = context.measureText(label).width;

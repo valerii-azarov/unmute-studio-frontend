@@ -1,0 +1,124 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.current {
+  @include field-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: $touch-target;
+  padding: 8px 12px;
+  color: $paper;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.currentName {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid $grey-2;
+  border-bottom: 1.5px solid $grey-2;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 200ms $ease-out;
+
+  &[data-open='true'] {
+    transform: translateY(2px) rotate(-135deg);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupTitle {
+  @include field-label;
+  padding: 0 8px 4px;
+}
+
+.option,
+.optionActive {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: $hud-radius;
+  background: transparent;
+  color: $grey-1;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 200ms $ease-out;
+
+  &:hover {
+    background: rgba($paper, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: -2px;
+  }
+
+  &[data-loading='true'] {
+    opacity: 0.5;
+  }
+
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}
+
+.optionActive {
+  background: rgba($lime, 0.1);
+  color: $lime;
+}
+
+.optionName {
+  overflow: hidden;
+  font-size: 18px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .option[data-locked='true'] & {
+    opacity: 0.45;
+  }
+}

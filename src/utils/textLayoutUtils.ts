@@ -1,5 +1,5 @@
 import { richTextUtils, type Segment } from '../brand/RichText/utils/richTextUtils';
-import { designTokens } from '../design/designTokens';
+import { fontCatalog } from '../design/fontCatalog';
 import type { TextElement } from '../design/types';
 import { textCurveUtils, type ArcLayout } from './textCurveUtils';
 import { textEffectUtils, type TextEffectStyle } from './textEffectUtils';
@@ -109,7 +109,7 @@ const supportsLetterSpacing = () => {
 };
 
 const getFont = (style: Pick<TextStyle, 'font' | 'fontSize' | 'fontWeight'>) => {
-  return `${style.fontWeight} ${style.fontSize}px ${designTokens.FONT_FAMILIES[style.font]}`;
+  return `${style.fontWeight} ${style.fontSize}px ${fontCatalog.FONTS[style.font].family}`;
 };
 
 const measureWidth = (context: CanvasRenderingContext2D, text: string, letterSpacing: number) => {

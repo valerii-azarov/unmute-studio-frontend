@@ -1,11 +1,12 @@
 import { TEXT_MAX_LENGTH } from '../../content/limits';
 import { ui } from '../../content/ui';
 import type { UpdateOptions } from '../../context/designContext';
-import { designTokens } from '../../design/designTokens';
+import { fontCatalog } from '../../design/fontCatalog';
 import type { ElementPatch, FontToken, Palette, TextAlign, TextElement, TextList } from '../../design/types';
 import { useDesign } from '../../hooks/useDesign';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
+import { FontPicker } from '../FontPicker/FontPicker';
 import { Segmented } from '../Segmented/Segmented';
 import { TextEffectFields } from '../TextEffectFields/TextEffectFields';
 import { TextField } from '../TextField/TextField';
@@ -13,11 +14,6 @@ import { TextPhotoFill } from '../TextPhotoFill/TextPhotoFill';
 import { TextStyleActions } from '../TextStyleActions/TextStyleActions';
 import { textPropertiesUtils } from './utils/textPropertiesUtils';
 import styles from './TextProperties.module.scss';
-
-const FONT_OPTIONS = designTokens.FONT_TOKENS.map((font) => ({
-  value: font,
-  label: ui.freeMode.fonts[font],
-}));
 
 const ALIGN_OPTIONS: { value: TextAlign; label: string }[] = [
   { value: 'left', label: ui.freeMode.aligns.left },
@@ -59,13 +55,13 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
   const { endCoalesce } = useDesign();
   const texts = ui.freeMode.textMore;
   const isCurved = Boolean(element.curve);
-  const weights = designTokens.FONT_WEIGHTS[element.font];
+  const weights = fontCatalog.FONTS[element.font].weights;
   const weightOptions = weights.map((weight) => ({ value: String(weight), label: ui.freeMode.weights[weight] }));
 
   const handleFontChange = (font: FontToken) => {
     onChange({
       font,
-      fontWeight: textPropertiesUtils.getNearestWeight(element.fontWeight, designTokens.FONT_WEIGHTS[font]),
+      fontWeight: textPropertiesUtils.getNearestWeight(element.fontWeight, fontCatalog.FONTS[font].weights),
     });
   };
 
@@ -85,12 +81,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         onChange={(text) => onChange({ text }, { coalesceKey: `text:${element.id}` })}
       />
       <TextStyleActions element={element} onChange={onChange} />
-      <Segmented
-        label={ui.freeMode.props.font}
-        value={element.font}
-        options={FONT_OPTIONS}
-        onChange={handleFontChange}
-      />
+      <FontPicker label={ui.freeMode.props.font} value={element.font} onChange={handleFontChange} />
       {weightOptions.length > 1 && (
         <Segmented
           label={ui.freeMode.props.weight}

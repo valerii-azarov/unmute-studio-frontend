@@ -1,6 +1,6 @@
 import { Group, Rect, Text } from 'react-konva';
 import { ui } from '../../content/ui';
-import { designTokens } from '../../design/designTokens';
+import { fontCatalog } from '../../design/fontCatalog';
 
 const MISSING_FONT_RATIO = 0.08;
 const MISSING_FONT_MIN = 26;
@@ -38,7 +38,7 @@ const MissingPhotoNode = ({ width, height, radius, placeholder, textColor }: Mis
         height={height}
         padding={fontSize}
         text={ui.freeMode.missingPhoto.canvas}
-        fontFamily={designTokens.FONT_FAMILIES.body}
+        fontFamily={fontCatalog.FONTS.body.family}
         fontStyle={MISSING_FONT_WEIGHT}
         fontSize={fontSize}
         lineHeight={MISSING_LINE_HEIGHT}

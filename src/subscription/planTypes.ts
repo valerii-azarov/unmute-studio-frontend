@@ -15,6 +15,7 @@ const PLAN_FEATURES = [
   'stickerPacks',
   'elementPacks',
   'colorPalettes',
+  'fontLibrary',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];

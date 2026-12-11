@@ -1,7 +1,7 @@
 import type Konva from 'konva';
 import { Group, Shape, Text } from 'react-konva';
 import { ui } from '../../content/ui';
-import { designTokens } from '../../design/designTokens';
+import { fontCatalog } from '../../design/fontCatalog';
 import { photoFormUtils } from '../../photo/photoFormUtils';
 import type { MaskId } from '../../photo/photoTypes';
 import { canvasUtils } from '../canvasUtils';
@@ -68,7 +68,7 @@ const EmptyFrameNode = ({ mask, width, height, radius, fill, textColor }: EmptyF
           y={top + iconSize + fontSize * ICON_GAP_RATIO}
           width={width}
           text={ui.freeMode.frames.hint}
-          fontFamily={designTokens.FONT_FAMILIES.body}
+          fontFamily={fontCatalog.FONTS.body.family}
           fontStyle={HINT_FONT_WEIGHT}
           fontSize={fontSize}
           fill={textColor}

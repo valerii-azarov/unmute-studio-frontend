@@ -1,6 +1,6 @@
 import type { Theme } from '../content/types';
 import { palettePresets } from './palettePresets';
-import type { ColorToken, DesignDocument, FontToken, FontWeight, Palette } from './types';
+import type { ColorToken, DesignDocument, Palette } from './types';
 
 const BRAND_COLORS = {
   ink: '#0a0a0b',
@@ -38,20 +38,6 @@ const PALETTES: Record<Theme, Palette> = {
   },
 };
 
-const FONT_FAMILIES: Record<FontToken, string> = {
-  display: 'Unbounded, "Arial Black", sans-serif',
-  body: 'Manrope, "Helvetica Neue", Arial, sans-serif',
-  script: '"Marck Script", cursive',
-};
-
-const FONT_WEIGHTS: Record<FontToken, FontWeight[]> = {
-  display: [400, 600, 800],
-  body: [400, 500, 700],
-  script: [400],
-};
-
-const FONT_TOKENS: FontToken[] = ['display', 'body', 'script'];
-
 const BACKGROUND_TOKENS: ColorToken[] = ['bg', 'fg', 'lime', 'fg-2', 'fg-3', 'line'];
 
 const getPalette = ({ theme, paletteId }: Pick<DesignDocument, 'theme' | 'paletteId'>) => {
@@ -62,9 +48,6 @@ const designTokens = {
   PALETTES,
   getPalette,
   BACKGROUND_TOKENS,
-  FONT_TOKENS,
-  FONT_FAMILIES,
-  FONT_WEIGHTS,
 };
 
 export { designTokens };

@@ -1,5 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
-import { designTokens } from '../../../design/designTokens';
+import { fontCatalog } from '../../../design/fontCatalog';
 import type { Palette, TextElement } from '../../../design/types';
 
 const MARKER_INDENT_PX = 28;
@@ -12,7 +12,7 @@ const getTextareaStyle = (element: TextElement, palette: Palette): CSSProperties
     top: element.y,
     width: element.width,
     transform: `rotate(${element.rotation}deg)`,
-    fontFamily: designTokens.FONT_FAMILIES[element.font],
+    fontFamily: fontCatalog.FONTS[element.font].family,
     fontWeight: element.fontWeight,
     fontSize: element.fontSize,
     lineHeight: element.lineHeight,

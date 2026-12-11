@@ -5,7 +5,9 @@ import { FreeEditorWorkspace, type EditorClassNames } from '../../components/Fre
 import { DesignProvider } from '../../context/DesignProvider';
 import type { SaveStatus } from '../../design/types';
 import { useAuth } from '../../hooks/useAuth';
+import { fontCatalog } from '../../design/fontCatalog';
 import { useFontsReady } from '../../hooks/useFontsReady';
+import { fontUtils } from '../../utils/fontUtils';
 import { useOpenedDesign } from '../../hooks/useOpenedDesign';
 
 type FreeEditorProps = {
@@ -26,9 +28,9 @@ const FreeEditor = ({
   onHome,
 }: FreeEditorProps) => {
   const { user } = useAuth();
-  const isFontsReady = useFontsReady();
   const restored = useOpenedDesign(user?.uid ?? null, designId);
   const opened = restored.opened;
+  const isFontsReady = useFontsReady(opened ? fontUtils.getDocumentFonts(opened.document) : fontCatalog.BASE_FONTS);
   const title = opened?.session.title ?? '';
 
   useEffect(() => {

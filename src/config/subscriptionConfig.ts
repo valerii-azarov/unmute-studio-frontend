@@ -19,6 +19,7 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   stickerPacks: 'lite',
   elementPacks: 'lite',
   colorPalettes: 'lite',
+  fontLibrary: 'lite',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

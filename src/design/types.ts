@@ -1,11 +1,12 @@
 import type { Format, TemplateId, Theme } from '../content/types';
 import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
+import type { FONT_IDS } from './fontCatalog';
 import type { PaletteId } from './palettePresets';
 import type { STICKER_IDS } from './stickerIds';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
 
-type FontToken = 'display' | 'body' | 'script';
+type FontToken = (typeof FONT_IDS)[number];
 
 type FontWeight = 400 | 500 | 600 | 700 | 800;
 
