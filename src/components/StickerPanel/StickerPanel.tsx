@@ -11,6 +11,7 @@ import styles from './StickerPanel.module.scss';
 const TEXTS = ui.freeMode.stickers;
 const LABEL_SIZE = 0.7;
 const LABEL_WIDTH = 0.86;
+const GLYPH_WIDTH = 0.9;
 
 type StickerTileProps = {
   id: StickerId;
@@ -19,7 +20,8 @@ type StickerTileProps = {
 const StickerPreview = ({ id }: StickerTileProps) => {
   const art = stickerArt.STICKER_ART[id];
   const isStroke = art.mode === 'stroke';
-  const box = art.textBox;
+  const mainLabel = art.textBox && art.text ? [{ box: art.textBox, text: art.text }] : [];
+  const labels = [...(art.labels ?? []), ...mainLabel];
 
   return (
     <svg className={styles.art} data-group={art.group} viewBox={`0 0 ${art.width} ${art.height}`} aria-hidden="true">
@@ -32,23 +34,31 @@ const StickerPreview = ({ id }: StickerTileProps) => {
           strokeWidth={isStroke ? art.strokeWidth : undefined}
         />
       ))}
-      {box && art.text && (
+      {art.ink?.map((path) => (
+        <path key={path} d={path} className={styles.ink} strokeWidth={art.inkStroke} />
+      ))}
+      {labels.map(({ box, text }) => (
         <text
+          key={text}
           className={styles.label}
           x={box.x + box.width / 2}
           y={box.y + box.height / 2}
           fontSize={box.height * LABEL_SIZE}
-          textLength={box.width * LABEL_WIDTH}
+          textLength={Math.min(box.width * LABEL_WIDTH, text.length * box.height * LABEL_SIZE * GLYPH_WIDTH)}
           lengthAdjust="spacingAndGlyphs"
         >
-          {art.text}
+          {text}
         </text>
-      )}
+      ))}
     </svg>
   );
 };
 
-const StickerPanel = () => {
+type StickerPanelProps = {
+  onOpenIcons: () => void;
+};
+
+const StickerPanel = ({ onOpenIcons }: StickerPanelProps) => {
   const { document, addElement } = useDesign();
   const access = usePlanAccess();
   const lockedPlan = access.can('stickerPacks') ? null : access.getRequiredPlan('stickerPacks');
@@ -89,7 +99,16 @@ const StickerPanel = () => {
     );
   };
 
-  return <div className={styles.panel}>{stickerArt.STICKER_GROUPS.map(renderGroup)}</div>;
+  return (
+    <div className={styles.panel}>
+      {stickerArt.STICKER_GROUPS.map(renderGroup)}
+      <PanelSection number={TEXTS.groups.icons.number} title={TEXTS.groups.icons.title} hint={TEXTS.iconsMoved}>
+        <button type="button" className={styles.button} onClick={onOpenIcons}>
+          {TEXTS.openIcons}
+        </button>
+      </PanelSection>
+    </div>
+  );
 };
 
 export { StickerPanel };

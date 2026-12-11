@@ -1,5 +1,5 @@
 import { fontCatalog } from '../design/fontCatalog';
-import type { StickerArt } from '../design/stickerArt';
+import type { StickerArt, StickerBox } from '../design/stickerArt';
 
 const TEXT_WEIGHT = 800;
 const TEXT_FILL = 0.78;
@@ -25,8 +25,7 @@ const getPath = (data: string) => {
   return path;
 };
 
-const drawText = (context: CanvasRenderingContext2D, art: StickerArt, text: string, color: string) => {
-  const box = art.textBox;
+const drawText = (context: CanvasRenderingContext2D, box: StickerBox | undefined, text: string, color: string) => {
   if (!box) return;
 
   const label = text.toUpperCase();
@@ -60,7 +59,11 @@ const drawSticker = (
     if (art.mode === 'stroke') context.stroke(getPath(data));
     else context.fill(getPath(data), 'evenodd');
   });
-  if (text) drawText(context, art, text, textColor);
+  context.strokeStyle = textColor;
+  context.lineWidth = art.inkStroke ?? 0;
+  art.ink?.forEach((data) => context.stroke(getPath(data)));
+  art.labels?.forEach((label) => drawText(context, label.box, label.text, textColor));
+  if (text) drawText(context, art.textBox, text, textColor);
   context.restore();
 };
 

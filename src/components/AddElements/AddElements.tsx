@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ui } from '../../content/ui';
 import { designTokens } from '../../design/designTokens';
 import { elementFactory, type AddableBrand, type ShapePreset } from '../../design/elementFactory';
@@ -92,7 +93,13 @@ const PREVIEWS = new Map(
 
 const formatNumber = (index: number) => String(index + 1).padStart(2, '0');
 
-const AddElements = () => {
+type AddElementsProps = {
+  isRevealingIcons: boolean;
+  onIconsRevealed: () => void;
+};
+
+const AddElements = ({ isRevealingIcons, onIconsRevealed }: AddElementsProps) => {
+  const iconsRef = useRef<HTMLDivElement>(null);
   const { document, addElement } = useDesign();
   const access = usePlanAccess();
   const palette = designTokens.getPalette(document);
@@ -104,6 +111,13 @@ const AddElements = () => {
     const { element, index } = action.create(document);
     addElement(element, { index });
   };
+
+  useEffect(() => {
+    if (!isRevealingIcons) return;
+
+    iconsRef.current?.scrollIntoView({ block: 'start' });
+    onIconsRevealed();
+  }, [isRevealingIcons, onIconsRevealed]);
 
   const artStyle = { background: palette.bg };
 
@@ -140,9 +154,11 @@ const AddElements = () => {
   return (
     <div className={styles.panel}>
       {SECTIONS.slice(0, ICONS_POSITION).map(renderSection)}
-      <PanelSection number={formatNumber(ICONS_POSITION)} title={ui.freeMode.icons.title}>
-        <IconLibrary />
-      </PanelSection>
+      <div ref={iconsRef} className={styles.icons}>
+        <PanelSection number={formatNumber(ICONS_POSITION)} title={ui.freeMode.icons.title}>
+          <IconLibrary />
+        </PanelSection>
+      </div>
       {SECTIONS.slice(ICONS_POSITION).map((section, index) => renderSection(section, ICONS_POSITION + index + 1))}
     </div>
   );

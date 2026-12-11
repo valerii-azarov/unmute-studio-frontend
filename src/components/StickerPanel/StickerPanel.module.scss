@@ -10,7 +10,8 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 
-  &[data-group='badges'] {
+  &[data-group='badges'],
+  &[data-group='social'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -45,7 +46,7 @@
   height: 100%;
   overflow: visible;
 
-  &[data-group='icons'] {
+  &[data-group='social'] {
     color: $paper;
   }
 
@@ -65,6 +66,13 @@
   fill: currentColor;
 }
 
+.ink {
+  fill: none;
+  stroke: $ink;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .label {
   fill: $ink;
   font-family: Unbounded, sans-serif;
@@ -77,4 +85,9 @@
   position: absolute;
   top: -6px;
   right: -4px;
+}
+
+.button {
+  @include tool-button;
+  width: 100%;
 }

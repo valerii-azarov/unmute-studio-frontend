@@ -6,7 +6,7 @@ import { photoFormUtils } from '../photo/photoFormUtils';
 import type { MaskId } from '../photo/photoTypes';
 import { tableLayoutUtils } from '../utils/tableLayoutUtils';
 import { collageUtils } from './collageUtils';
-import { stickerArt } from './stickerArt';
+import { stickerArt, type StickerGroup } from './stickerArt';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
 import type { TextLine } from '../content/textPresets';
@@ -15,6 +15,7 @@ import type {
   BrandElement,
   CollageLayout,
   BrandKind,
+  ColorToken,
   DesignDocument,
   DesignElement,
   IconElement,
@@ -44,6 +45,12 @@ const TABLE_FONT_SIZE = 30;
 const TEXT_GROUP_GAP = 28;
 const DIMMER_OPACITY = 0.5;
 const ICON_SIZE = 160;
+const STICKER_TEXT_COLORS: Record<StickerGroup, ColorToken> = {
+  marks: 'on-lime',
+  badges: 'on-lime',
+  social: 'bg',
+  icons: 'bg',
+};
 const ICON_STROKE_WIDTH = 2;
 
 type ShapePreset =
@@ -242,9 +249,9 @@ const createSticker = (id: StickerId, document: DesignDocument): CreatedElement 
     type: 'sticker',
     id: createId(),
     sticker: id,
-    color: art.group === 'icons' ? 'fg' : 'lime',
+    color: art.group === 'icons' || art.group === 'social' ? 'fg' : 'lime',
     text: art.text,
-    textColor: art.text ? 'on-lime' : undefined,
+    textColor: art.text ? STICKER_TEXT_COLORS[art.group] : undefined,
   };
   return { element };
 };

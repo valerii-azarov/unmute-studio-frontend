@@ -33,6 +33,19 @@ const STICKER_IDS = [
   'bolt',
   'gift',
   'ticket',
+  'starBurst',
+  'flag',
+  'rosette',
+  'ticketBadge',
+  'speech',
+  'stamp',
+  'save',
+  'swipe',
+  'mention',
+  'linkSticker',
+  'likes',
+  'poll',
+  'countdown',
 ] as const;
 
 export { STICKER_IDS };

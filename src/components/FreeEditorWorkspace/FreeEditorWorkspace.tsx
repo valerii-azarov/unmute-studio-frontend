@@ -58,6 +58,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           activeTab={panel.activeTab}
           isPropertiesOpen={panel.isPropertiesInPanel}
           onClose={panel.close}
+          onOpenTab={panel.openTab}
           onFormatChange={actions.changeFormat}
           onReset={actions.reset}
           onRestart={workspace.openRestart}

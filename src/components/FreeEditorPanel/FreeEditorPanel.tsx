@@ -1,5 +1,5 @@
 import type Konva from 'konva';
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import type { EditorTab, Format } from '../../content/types';
 import { ui } from '../../content/ui';
 import { AddElements } from '../AddElements/AddElements';
@@ -20,6 +20,7 @@ type FreeEditorPanelProps = {
   activeTab: EditorTab | null;
   isPropertiesOpen: boolean;
   onClose: () => void;
+  onOpenTab: (tab: EditorTab) => void;
   onFormatChange: (format: Format) => void;
   onReset: () => void;
   onRestart: () => void;
@@ -29,8 +30,14 @@ type FreeEditorPanelProps = {
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onReset, onRestart } = props;
-  const { onSaveTemplate, templateNotice, stageRef } = props;
+  const { onSaveTemplate, templateNotice, stageRef, onOpenTab } = props;
   const texts = ui.editorTabs;
+  const [isRevealingIcons, setIsRevealingIcons] = useState(false);
+
+  const handleOpenIcons = () => {
+    setIsRevealingIcons(true);
+    onOpenTab('elements');
+  };
 
   const renderTab = (tab: EditorTab) => {
     switch (tab) {
@@ -45,7 +52,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
           />
         );
       case 'elements':
-        return <AddElements />;
+        return <AddElements isRevealingIcons={isRevealingIcons} onIconsRevealed={() => setIsRevealingIcons(false)} />;
       case 'text':
         return <TextPanel />;
       case 'photos':
@@ -53,7 +60,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
       case 'background':
         return <BackgroundPanel />;
       case 'stickers':
-        return <StickerPanel />;
+        return <StickerPanel onOpenIcons={handleOpenIcons} />;
       case 'preview':
         return <PreviewPanel stageRef={stageRef} />;
       case 'layers':
