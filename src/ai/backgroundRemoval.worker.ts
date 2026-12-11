@@ -1,66 +1,59 @@
-import { ImageSegmenter } from '@mediapipe/tasks-vision';
-import wasmLoaderPath from '@mediapipe/tasks-vision/vision_wasm_module_internal.js?url';
-import wasmBinaryPath from '@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url';
+import * as ort from 'onnxruntime-web/wasm';
+import wasmPath from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import type { SegmentRequest, SegmentResponse, SegmentResult } from './backgroundRemovalTypes';
+import { mattingUtils } from './mattingUtils';
 
-const MODEL_PATH = '/models/selfie_multiclass_256x256.tflite';
-const BACKGROUND_CATEGORY = 0;
-const EDGE_LOW = 0.4;
-const EDGE_HIGH = 0.8;
-const BLOCKED_HOSTS = ['googleapis.com'];
+const MODEL_PATH = '/models/modnet_fp16.onnx';
+const CHANNELS = 3;
+const CHANNEL_MAX = 255;
+const NORMALIZE_SHIFT = 0.5;
 
-const nativeFetch = globalThis.fetch.bind(globalThis);
+ort.env.wasm.wasmPaths = { wasm: wasmPath };
+ort.env.wasm.numThreads = 1;
 
-const getRequestUrl = (input: RequestInfo | URL) => (input instanceof Request ? input.url : String(input));
+let sessionPromise: Promise<ort.InferenceSession> | null = null;
 
-const isBlocked = (input: RequestInfo | URL) => {
-  const { hostname } = new URL(getRequestUrl(input), globalThis.location.href);
-  return BLOCKED_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
-};
-
-globalThis.fetch = (input, init) => {
-  if (isBlocked(input)) return Promise.reject(new TypeError('Blocked'));
-  return nativeFetch(input, init);
-};
-
-let segmenterPromise: Promise<ImageSegmenter> | null = null;
-
-const getSegmenter = () => {
-  segmenterPromise ??= ImageSegmenter.createFromOptions(
-    { wasmLoaderPath, wasmBinaryPath },
-    {
-      baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
-      runningMode: 'IMAGE',
-      outputConfidenceMasks: true,
-      outputCategoryMask: false,
+const getSession = () => {
+  sessionPromise ??= ort.InferenceSession.create(MODEL_PATH, { executionProviders: ['wasm'] }).catch(
+    (error: unknown) => {
+      sessionPromise = null;
+      throw error;
     },
   );
-  return segmenterPromise;
+  return sessionPromise;
 };
 
-const smoothStep = (value: number) => {
-  const amount = Math.min(1, Math.max(0, (value - EDGE_LOW) / (EDGE_HIGH - EDGE_LOW)));
-  return amount * amount * (3 - 2 * amount);
-};
-
-const toAlpha = (background: Float32Array) => {
-  const alpha = new Uint8ClampedArray(background.length);
-  for (let index = 0; index < background.length; index += 1) {
-    alpha[index] = Math.round(smoothStep(1 - background[index]) * 255);
+const toTensor = ({ data, width, height }: ImageData) => {
+  const planeSize = width * height;
+  const values = new Float32Array(CHANNELS * planeSize);
+  for (let pixel = 0; pixel < planeSize; pixel += 1) {
+    for (let channel = 0; channel < CHANNELS; channel += 1) {
+      values[channel * planeSize + pixel] =
+        (data[pixel * 4 + channel] / CHANNEL_MAX - NORMALIZE_SHIFT) / NORMALIZE_SHIFT;
+    }
   }
-  return alpha;
+  return new ort.Tensor('float32', values, [1, CHANNELS, height, width]);
 };
 
-const segment = async ({ id, image }: SegmentRequest): Promise<SegmentResult> => {
-  const segmenter = await getSegmenter();
-  const result = segmenter.segment(image);
-  const mask = result.confidenceMasks?.[BACKGROUND_CATEGORY];
-  if (!mask) throw new Error('No mask');
+const predictMatte = async (input: ImageData) => {
+  const session = await getSession();
+  const outputs = await session.run({ [session.inputNames[0]]: toTensor(input) });
+  const matte = outputs[session.outputNames[0]].data;
+  if (!(matte instanceof Float32Array)) throw new Error('Unexpected matte type');
+  return matte;
+};
 
-  const alpha = toAlpha(mask.getAsFloat32Array());
-  const response: SegmentResult = { type: 'done', id, alpha: alpha.buffer, width: mask.width, height: mask.height };
-  result.close();
-  return response;
+const segment = async ({ id, input, photo }: SegmentRequest): Promise<SegmentResult> => {
+  const alpha = mattingUtils.cleanMatte(await predictMatte(input));
+  const matte = { alpha, width: input.width, height: input.height };
+  const hasPerson = mattingUtils.hasPerson(alpha);
+  const { width, height } = photo;
+
+  if (!hasPerson) return { type: 'done', id, pixels: photo.data.buffer, width, height, hasPerson };
+
+  const blurred = mattingUtils.estimateLayers(input.data, matte);
+  const result = mattingUtils.cutOut(photo, matte, blurred);
+  return { type: 'done', id, pixels: result.data.buffer, width, height, hasPerson };
 };
 
 const reply = (response: SegmentResponse, transfer: Transferable[] = []) => {
@@ -69,6 +62,6 @@ const reply = (response: SegmentResponse, transfer: Transferable[] = []) => {
 
 globalThis.addEventListener('message', (event: MessageEvent<SegmentRequest>) => {
   segment(event.data)
-    .then((response) => reply(response, [response.alpha]))
+    .then((response) => reply(response, [response.pixels]))
     .catch((error: unknown) => reply({ type: 'error', id: event.data.id, message: String(error) }));
 });

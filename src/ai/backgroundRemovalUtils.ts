@@ -10,10 +10,12 @@ type Size = {
   height: number;
 };
 
-const INPUT_MAX_SIDE = 1024;
+const MODEL_SHORT_SIDE = 512;
+const MODEL_MAX_SIDE = 640;
+const MODEL_STEP = 32;
 const OUTPUT_MAX_SIDE = 2560;
-const PERSON_ALPHA = 128;
-const MIN_PERSON_SHARE = 0.01;
+const CUTOUT_TYPE = 'image/webp';
+const CUTOUT_QUALITY = 0.95;
 const NO_PERSON_MESSAGE = 'No person';
 
 const pending = new Map<number, Pending>();
@@ -47,6 +49,13 @@ const scaleToFit = ({ width, height }: Size, maxSide: number): Size => {
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 };
 
+const roundToStep = (value: number) => Math.max(MODEL_STEP, Math.round(value / MODEL_STEP) * MODEL_STEP);
+
+const getModelSize = ({ width, height }: Size): Size => {
+  const scale = Math.min(MODEL_SHORT_SIDE / Math.min(width, height), MODEL_MAX_SIDE / Math.max(width, height));
+  return { width: roundToStep(width * scale), height: roundToStep(height * scale) };
+};
+
 const loadImage = async (src: string) => {
   const image = new Image();
   image.src = src;
@@ -65,59 +74,45 @@ const createCanvas = ({ width, height }: Size) => {
 
 const readPixels = (image: HTMLImageElement, size: Size) => {
   const { context } = createCanvas(size);
+  context.imageSmoothingQuality = 'high';
   context.drawImage(image, 0, 0, size.width, size.height);
   return context.getImageData(0, 0, size.width, size.height);
 };
 
-const segment = (image: ImageData) => {
+const segment = (input: ImageData, photo: ImageData) => {
   const id = nextId;
   nextId += 1;
   return new Promise<SegmentResult>((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, image }, [image.data.buffer]);
+    getWorker().postMessage({ id, input, photo }, [input.data.buffer, photo.data.buffer]);
   });
 };
 
-const hasPerson = (alpha: Uint8ClampedArray) => {
-  let personPixels = 0;
-  for (const value of alpha) if (value >= PERSON_ALPHA) personPixels += 1;
-  return personPixels / alpha.length >= MIN_PERSON_SHARE;
-};
-
-const createMaskCanvas = ({ alpha, width, height }: SegmentResult) => {
-  const values = new Uint8ClampedArray(alpha);
-  if (!hasPerson(values)) throw new Error(NO_PERSON_MESSAGE);
-
-  const { canvas, context } = createCanvas({ width, height });
-  const pixels = context.createImageData(width, height);
-  values.forEach((value, index) => {
-    pixels.data[index * 4 + 3] = value;
-  });
-  context.putImageData(pixels, 0, 0);
-  return canvas;
-};
-
-const encodePng = (canvas: HTMLCanvasElement) => {
+const encodeCutout = (canvas: HTMLCanvasElement) => {
   return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Cutout encode failed'))), 'image/png');
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Cutout encode failed'))),
+      CUTOUT_TYPE,
+      CUTOUT_QUALITY,
+    );
   });
 };
 
-const cutOut = (image: HTMLImageElement, mask: HTMLCanvasElement) => {
-  const size = scaleToFit({ width: image.naturalWidth, height: image.naturalHeight }, OUTPUT_MAX_SIDE);
-  const { canvas, context } = createCanvas(size);
-  context.drawImage(image, 0, 0, size.width, size.height);
-  context.globalCompositeOperation = 'destination-in';
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(mask, 0, 0, size.width, size.height);
-  return encodePng(canvas);
+const drawResult = ({ pixels, width, height }: SegmentResult) => {
+  const { canvas, context } = createCanvas({ width, height });
+  context.putImageData(new ImageData(new Uint8ClampedArray(pixels), width, height), 0, 0);
+  return canvas;
 };
 
 const removeBackground = async (src: string) => {
   const image = await loadImage(src);
-  const inputSize = scaleToFit({ width: image.naturalWidth, height: image.naturalHeight }, INPUT_MAX_SIDE);
-  const result = await segment(readPixels(image, inputSize));
-  const blob = await cutOut(image, createMaskCanvas(result));
+  const naturalSize = { width: image.naturalWidth, height: image.naturalHeight };
+  const input = readPixels(image, getModelSize(naturalSize));
+  const photo = readPixels(image, scaleToFit(naturalSize, OUTPUT_MAX_SIDE));
+  const result = await segment(input, photo);
+  if (!result.hasPerson) throw new Error(NO_PERSON_MESSAGE);
+
+  const blob = await encodeCutout(drawResult(result));
   return URL.createObjectURL(blob);
 };
 

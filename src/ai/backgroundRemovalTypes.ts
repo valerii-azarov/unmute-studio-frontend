@@ -1,14 +1,16 @@
 type SegmentRequest = {
   id: number;
-  image: ImageData;
+  input: ImageData;
+  photo: ImageData;
 };
 
 type SegmentResult = {
   type: 'done';
   id: number;
-  alpha: ArrayBuffer;
+  pixels: ArrayBuffer;
   width: number;
   height: number;
+  hasPerson: boolean;
 };
 
 type SegmentFailure = {
