@@ -5,6 +5,8 @@ type Format = 'post' | 'square' | 'story';
 type Theme = 'dark' | 'light';
 
 type SoonTab =
+  | 'templates'
+  | 'uploads'
   | 'brand'
   | 'styles'
   | 'background'
@@ -16,9 +18,13 @@ type SoonTab =
   | 'motion'
   | 'resize'
   | 'check'
+  | 'preview'
   | 'projects'
   | 'planner'
-  | 'comments';
+  | 'comments'
+  | 'share'
+  | 'bio'
+  | 'print';
 
 type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'layers' | SoonTab;
 

@@ -8,6 +8,8 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   text: ['M5 6V4h14v2', 'M12 4v16', 'M9 20h6'],
   photos: ['M4 5h16v14H4z', 'm4 16 5-5 4 4 2-2 5 5', 'M15.5 8.5h.01'],
   layers: ['m12 3 9 5-9 5-9-5z', 'm3 13 9 5 9-5', 'm3 17.5 9 5 9-5'],
+  templates: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z'],
+  uploads: ['M12 15V4', 'm7.5 8.5 4.5-4.5 4.5 4.5', 'M4 15v5h16v-5'],
   brand: ['M12 3.5 14.6 8.8l5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
   styles: [
     'M12 3a9 9 0 1 0 0 18c1.3 0 1.7-1 1.1-2-.7-1.2.2-2.6 1.6-2.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z',
@@ -24,14 +26,29 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   motion: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', 'm10 8.5 5.5 3.5-5.5 3.5z'],
   resize: ['M4 9V4h5', 'M20 15v5h-5', 'm4 4 7 7', 'm20 20-7-7'],
   check: ['M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z', 'm8 12 3 3 5-6'],
+  preview: [
+    'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z',
+    'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+  ],
   projects: ['M3 6.5h6.5l2 2.5H21v10.5H3z'],
   planner: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5', 'M16 3v5'],
   comments: ['M4 5h16v11H9l-5 4z'],
+  share: [
+    'M6 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+    'M18 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+    'M18 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+    'm8.2 10.8 7.6-4.1',
+    'm8.2 13.2 7.6 4.1',
+  ],
+  bio: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+  print: ['M7 8V3h10v5', 'M4 8h16v8H4z', 'M7 13h10v8H7z'],
 };
 
 const READY_TABS: EditorTab[] = ['design', 'elements', 'text', 'photos', 'layers'];
 
 const SOON_TABS: EditorTab[] = [
+  'templates',
+  'uploads',
   'brand',
   'styles',
   'background',
@@ -43,9 +60,13 @@ const SOON_TABS: EditorTab[] = [
   'motion',
   'resize',
   'check',
+  'preview',
   'projects',
   'planner',
   'comments',
+  'share',
+  'bio',
+  'print',
 ];
 
 const TABS = [...READY_TABS, ...SOON_TABS];
