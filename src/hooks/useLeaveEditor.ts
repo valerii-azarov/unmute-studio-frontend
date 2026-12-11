@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import type { Route } from '../routes/routes';
 import { routeUtils } from '../routes/utils/routeUtils';
 
 type Leave = () => Promise<void>;
@@ -11,19 +12,30 @@ const useLeaveEditor = () => {
     leaveRef.current = leave;
   }, []);
 
-  const leave = async () => {
-    if (isLeaving) return;
-
+  const flush = async () => {
     setIsLeaving(true);
     try {
       await leaveRef.current?.();
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const leave = async () => {
+    if (isLeaving) return;
+
+    await flush();
     routeUtils.goHome();
   };
 
-  return { isLeaving, setLeave, leave };
+  const leaveTo = async (route: Route) => {
+    if (isLeaving) return;
+
+    await flush();
+    routeUtils.openFromHome(route);
+  };
+
+  return { isLeaving, setLeave, leave, leaveTo };
 };
 
 export { useLeaveEditor };

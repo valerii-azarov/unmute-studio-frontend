@@ -26,7 +26,7 @@ const EditorHeader = ({ title, note, isBeta = false, saveStatus = null, onBack }
           {saveStatus && (
             <span className={styles.status} data-status={saveStatus} role="status">
               <span className={styles.statusDot} />
-              {ui.freeMode.sync[saveStatus]}
+              <span className={styles.statusText}>{ui.freeMode.sync[saveStatus]}</span>
             </span>
           )}
         </span>

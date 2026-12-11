@@ -84,6 +84,14 @@
   border-radius: 4px;
   background: $lime;
   color: $ink;
+
+  .meta:has(.status[data-status='offline'], .status[data-status='error']) > & {
+    display: none;
+
+    @media (min-width: $bp-desktop) {
+      display: inline;
+    }
+  }
 }
 
 .note {
@@ -106,6 +114,34 @@
 
   &:first-child::before {
     display: none;
+  }
+
+  .meta:has(.status[data-status='offline'], .status[data-status='error']) > &::before {
+    display: none;
+
+    @media (min-width: $bp-desktop) {
+      display: block;
+    }
+  }
+}
+
+.statusText {
+  .status[data-status='saved'] > &,
+  .status[data-status='saving'] > & {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @media (min-width: $bp-desktop) {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
   }
 }
 

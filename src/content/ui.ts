@@ -1032,6 +1032,9 @@ const ui = {
     },
     faqEyebrow: '03 — Як це працює',
     paymentHint: 'Оплата — у розробці.',
+    editorBadge: 'PRO',
+    editorBadgeLabel: 'UNMUTE Pro: твій план',
+    allPlans: 'Усі тарифи',
     faq: [
       {
         question: 'Що буде після бети?',

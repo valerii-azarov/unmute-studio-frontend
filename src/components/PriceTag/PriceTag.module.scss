@@ -1,0 +1,74 @@
+@use '../../styles/tokens' as *;
+
+$mute-overhang: 6px;
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+
+  &[data-size='small'] {
+    gap: 4px 10px;
+  }
+}
+
+.amount {
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 72px;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+
+  [data-accent='true'] > & {
+    color: $lime;
+  }
+
+  [data-size='small'] > & {
+    font-size: 40px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    [data-size='large'] > & {
+      font-size: 96px;
+    }
+  }
+}
+
+.currency {
+  margin-left: 4px;
+  font-size: 0.45em;
+  letter-spacing: -0.02em;
+}
+
+.regular {
+  position: relative;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: $grey-3;
+  text-decoration: none;
+  white-space: nowrap;
+
+  [data-size='small'] > & {
+    font-size: 16px;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -$mute-overhang;
+    right: -$mute-overhang;
+    height: 3px;
+    border-radius: 2px;
+    background: $lime;
+    transform: rotate(-8deg);
+  }
+}
+
+.period {
+  font-size: 13px;
+  color: $grey-3;
+}
