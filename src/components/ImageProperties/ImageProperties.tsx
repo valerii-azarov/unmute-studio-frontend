@@ -4,6 +4,7 @@ import { useDesign } from '../../hooks/useDesign';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { pageUtils } from '../../design/pageUtils';
 import { photoDropUtils } from '../../design/photoDropUtils';
+import { photoLibraryUtils } from '../../designs/photoLibraryUtils';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { BackgroundRemovalButton } from '../BackgroundRemovalButton/BackgroundRemovalButton';
@@ -39,6 +40,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const canStretch = hasPhoto && pageCount > 1 && !element.collage;
 
   const handleImage = (image: LoadedImage) => {
+    photoLibraryUtils.addImages([image]);
     onChange(
       isEmpty
         ? photoDropUtils.fromUpload(image.url)

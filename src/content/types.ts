@@ -7,7 +7,6 @@ type Theme = 'dark' | 'light';
 type SoonTab =
   | 'ai'
   | 'templates'
-  | 'uploads'
   | 'brand'
   | 'styles'
   | 'background'

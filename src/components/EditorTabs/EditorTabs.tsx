@@ -16,7 +16,6 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
     'M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
   ],
   templates: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z'],
-  uploads: ['M12 15V4', 'm7.5 8.5 4.5-4.5 4.5 4.5', 'M4 15v5h16v-5'],
   brand: ['M12 3.5 14.6 8.8l5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
   styles: [
     'M12 3a9 9 0 1 0 0 18c1.3 0 1.7-1 1.1-2-.7-1.2.2-2.6 1.6-2.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z',
@@ -55,7 +54,6 @@ const READY_TABS: EditorTab[] = ['design', 'text', 'photos', 'elements', 'ai', '
 
 const SOON_TABS: EditorTab[] = [
   'templates',
-  'uploads',
   'brand',
   'styles',
   'background',

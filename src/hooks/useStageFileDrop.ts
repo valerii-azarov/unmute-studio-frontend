@@ -2,6 +2,7 @@ import type Konva from 'konva';
 import type { DragEvent, RefObject } from 'react';
 import { elementFactory } from '../design/elementFactory';
 import { photoDropUtils } from '../design/photoDropUtils';
+import { photoLibraryUtils } from '../designs/photoLibraryUtils';
 import { imageFileUtils } from '../utils/imageFileUtils';
 import { useDesign } from './useDesign';
 import type { usePhotoDrop } from './usePhotoDrop';
@@ -41,6 +42,7 @@ const useStageFileDrop = ({ stageRef, photoDrop }: StageFileDropOptions) => {
 
     try {
       const image = await imageFileUtils.readImage(file);
+      photoLibraryUtils.addImages([image]);
       if (!target) return addElement(elementFactory.createImage(image, document).element);
 
       updateElement(target.id, photoDropUtils.fromUpload(image.url));

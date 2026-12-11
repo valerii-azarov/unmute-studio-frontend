@@ -1,0 +1,123 @@
+@use '../../styles/tokens' as *;
+
+.manage {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: $grey-2;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 200ms $ease-out;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    color: $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed $line;
+  border-radius: $hud-radius;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $grey-3;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  cursor: pointer;
+  transition:
+    border-color 200ms $ease-out,
+    opacity 200ms $ease-out;
+
+  &:hover:not(:disabled) {
+    border-color: $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: $paper;
+  color: $ink;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.removeIcon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.more {
+  @include tool-button;
+  width: 100%;
+}

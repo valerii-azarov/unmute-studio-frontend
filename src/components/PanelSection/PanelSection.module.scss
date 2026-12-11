@@ -13,6 +13,14 @@
   }
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+}
+
 .head {
   display: flex;
   align-items: center;

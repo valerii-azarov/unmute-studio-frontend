@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { collageUtils } from '../../design/collageUtils';
 import { elementFactory } from '../../design/elementFactory';
 import type { CollageLayout } from '../../design/types';
+import { photoLibraryUtils } from '../../designs/photoLibraryUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import type { MaskId } from '../../photo/photoTypes';
@@ -11,6 +12,7 @@ import { CollageIcon } from '../CollageIcon/CollageIcon';
 import { FileButton } from '../FileButton/FileButton';
 import { MaskIcon } from '../MaskIcon/MaskIcon';
 import { PanelSection } from '../PanelSection/PanelSection';
+import { PhotoLibrary } from '../PhotoLibrary/PhotoLibrary';
 import { PhotoDropZone } from '../PhotoDropZone/PhotoDropZone';
 import { ProMark } from '../ProMark/ProMark';
 import { photoPanelUtils } from './utils/photoPanelUtils';
@@ -36,12 +38,21 @@ const PhotoPanel = () => {
   const handleFiles = async (files: File[]) => {
     const { images, failedCount } = await imageFileUtils.readImages(files);
     setHasError(failedCount > 0);
-    if (images.length) addElements(elementFactory.createImages(images, document));
+    if (!images.length) return;
+
+    addElements(elementFactory.createImages(images, document));
+    photoLibraryUtils.addImages(images);
   };
 
   const handleBackground = (image: LoadedImage) => {
     setHasError(false);
     addElement(elementFactory.createBackgroundImage(image, document), { index: BACKGROUND_INDEX });
+    photoLibraryUtils.addImages([image]);
+  };
+
+  const handleLibraryPhoto = async (id: string) => {
+    const image = await photoLibraryUtils.openPhoto(id);
+    if (image) addElement(elementFactory.createImage(image, document).element);
   };
 
   const handleUsedPhoto = async (url: string) => {
@@ -74,6 +85,8 @@ const PhotoPanel = () => {
           </p>
         )}
       </PanelSection>
+
+      <PhotoLibrary onPick={handleLibraryPhoto} />
 
       {usedPhotos.length > 0 && (
         <PanelSection number={TEXTS.used.number} title={TEXTS.used.title} hint={TEXTS.used.hint}>
