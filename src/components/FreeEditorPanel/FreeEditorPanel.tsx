@@ -67,7 +67,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
       case 'layers':
         return <LayersPanel onOpenBackground={() => onOpenTab('background')} />;
       case 'ai':
-        return <AiPanel />;
+        return <AiPanel onOpenPhotos={() => onOpenTab('photos')} />;
       default:
         return <ComingSoon tab={tab} />;
     }

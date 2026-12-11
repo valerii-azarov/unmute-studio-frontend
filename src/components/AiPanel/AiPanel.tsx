@@ -1,55 +1,86 @@
+import { ImagePlus, ShieldCheck } from 'lucide';
 import { ui } from '../../content/ui';
 import { pageUtils } from '../../design/pageUtils';
-import type { DesignElement, ImageElement } from '../../design/types';
-import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { isPlanFeature } from '../../subscription/planTypes';
 import { AiSectionHeader } from '../AiSectionHeader/AiSectionHeader';
+import { AiToolTile } from '../AiToolTile/AiToolTile';
+import { AiUsageMeter } from '../AiUsageMeter/AiUsageMeter';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
-import { ProMark } from '../ProMark/ProMark';
+import { IconGlyph } from '../IconGlyph/IconGlyph';
 import styles from './AiPanel.module.scss';
+import { aiPanelUtils } from './utils/aiPanelUtils';
 
-const isPhoto = (element: DesignElement): element is ImageElement => {
-  return element.type === 'image' && Boolean(element.src) && !photoRefUtils.isPhotoRef(element.src) && !element.hidden;
+const TEXTS = ui.ai.panel;
+
+type AiPanelProps = {
+  onOpenPhotos: () => void;
 };
 
-const AiPanel = () => {
+const AiPanel = ({ onOpenPhotos }: AiPanelProps) => {
   const { document, pageIndex, select } = useDesign();
   const access = usePlanAccess();
-  const texts = ui.ai;
-  const photo = document.elements.find(
-    (element) => isPhoto(element) && pageUtils.isOnPage(element, pageIndex, document),
-  );
-  const hint = photo ? texts.panel.pickHint : texts.panel.noPhoto;
-  const tools = texts.panel.tools.map((tool) => ({
+  const photo = document.elements
+    .filter(aiPanelUtils.isPhoto)
+    .find((element) => pageUtils.isOnPage(element, pageIndex, document));
+  const tools = TEXTS.tools.map((tool, index) => ({
     ...tool,
+    number: String(index + 1).padStart(2, '0'),
+    icon: aiPanelUtils.getToolIcon(tool.id),
     lockedPlan: isPlanFeature(tool.id) && !access.can(tool.id) ? access.getRequiredPlan(tool.id) : null,
   }));
+
+  const handleTool = (tool: (typeof tools)[number]) => {
+    if (tool.lockedPlan && isPlanFeature(tool.id)) return access.requestUpgrade(tool.id);
+    if (photo) return select(photo.id);
+    onOpenPhotos();
+  };
 
   return (
     <div className={styles.panel}>
       <AiSectionHeader />
-      <section className={styles.ready}>
-        <ul className={styles.tools}>
-          {tools.map((tool) => (
-            <li key={tool.id} className={styles.tool}>
-              <div className={styles.head}>
-                <span className={styles.name}>{tool.title}</span>
-                {tool.lockedPlan && <ProMark plan={tool.lockedPlan} />}
-              </div>
-              <p className={styles.text}>{tool.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className={styles.hint}>{hint}</p>
-        {photo && (
+      {photo ? (
+        <section className={styles.photo}>
+          <img className={styles.thumb} src={photo.src} alt="" draggable={false} />
+          <span className={styles.photoInfo}>
+            <span className={styles.photoTitle}>{TEXTS.photoReady}</span>
+            <span className={styles.photoHint}>{TEXTS.pickHint}</span>
+          </span>
           <button type="button" className={styles.pick} onClick={() => select(photo.id)}>
-            {texts.panel.pickPhoto}
+            {TEXTS.pickPhoto}
           </button>
-        )}
-        <p className={styles.privacy}>{texts.removeBackground.hint}</p>
+        </section>
+      ) : (
+        <section className={styles.empty}>
+          <IconGlyph node={ImagePlus} className={styles.emptyIcon} />
+          <p className={styles.emptyText}>{TEXTS.noPhoto}</p>
+          <button type="button" className={styles.pick} onClick={onOpenPhotos}>
+            {TEXTS.addPhoto}
+          </button>
+        </section>
+      )}
+      <AiUsageMeter />
+      <section className={styles.tools}>
+        <h3 className={styles.toolsTitle}>{TEXTS.toolsTitle}</h3>
+        <div className={styles.grid}>
+          {tools.map((tool) => (
+            <AiToolTile
+              key={tool.id}
+              number={tool.number}
+              icon={tool.icon}
+              title={tool.title}
+              text={tool.text}
+              lockedPlan={tool.lockedPlan}
+              onClick={() => handleTool(tool)}
+            />
+          ))}
+        </div>
       </section>
+      <p className={styles.privacy}>
+        <IconGlyph node={ShieldCheck} className={styles.privacyIcon} />
+        {ui.ai.removeBackground.hint}
+      </p>
       <ComingSoon tab="ai" />
     </div>
   );

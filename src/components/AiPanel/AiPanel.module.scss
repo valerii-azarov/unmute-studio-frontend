@@ -3,69 +3,106 @@
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.ready {
+.photo {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba($lime, 0.45);
+  border-radius: $hud-radius;
+  background: rgba($lime, 0.05);
+}
+
+.thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: $hud-radius;
+  object-fit: cover;
+}
+
+.photoInfo {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid $lime;
+  gap: 3px;
+}
+
+.photoTitle {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: $paper;
+}
+
+.photoHint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: $grey-2;
+}
+
+.pick {
+  @include primary-tool-button;
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px 16px;
+  border: 1px dashed $grey-4;
   border-radius: $hud-radius;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 28px;
+  height: 28px;
+  color: $lime;
+}
+
+.emptyText {
+  max-width: 240px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: $grey-2;
 }
 
 .tools {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.toolsTitle {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  @include field-label;
 }
 
-.tool {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid $line;
-}
-
-.hint {
-  margin: 0;
-  color: $paper;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.head {
-  display: flex;
-  align-items: center;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.name {
-  color: $paper;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.text {
-  margin: 0;
-  color: $grey-2;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.pick {
-  @include primary-tool-button;
-  width: 100%;
-}
-
 .privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin: 0;
-  color: $grey-3;
   font-size: 12px;
   line-height: 1.45;
+  color: $grey-3;
+}
+
+.privacyIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: $grey-2;
 }

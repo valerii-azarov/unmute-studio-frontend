@@ -1481,7 +1481,14 @@ const ui = {
     },
     panel: {
       pickPhoto: 'Обрати фото',
+      addPhoto: 'Додати фото',
+      photoReady: 'Фото на сторінці',
       noPhoto: 'Додай фото на сторінку — і прибери фон одним дотиком.',
+      toolsTitle: 'Інструменти',
+      usageTitle: 'Прибрати фон',
+      usageValue: '{remaining} з {limit}',
+      usagePeriod: 'залишилось цього місяця',
+      usageUnlimited: 'Без ліміту',
       pickHint: 'Обери фото — інструменти з’являться в його налаштуваннях.',
       tools: [
         { id: 'removeBackground', title: 'Прибрати фон', text: 'Вирізає людину з фото одним дотиком.' },
