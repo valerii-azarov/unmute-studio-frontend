@@ -1,35 +1,49 @@
-import type { DesignDocument, DesignElement, ImageElement } from '../design/types';
+import type { DesignDocument, DesignElement } from '../design/types';
 
-type PhotoField = 'src' | 'originalSrc';
+type PhotoField = 'src' | 'originalSrc' | 'photoFill';
+
+type PhotoSource = {
+  field: PhotoField;
+  source: string;
+};
 
 const PHOTO_PREFIX = 'photo:';
-const PHOTO_FIELDS: PhotoField[] = ['src', 'originalSrc'];
-const ORIGINAL_SUFFIX = ':original';
+const FIELD_SUFFIXES: Record<PhotoField, string> = { src: '', originalSrc: ':original', photoFill: ':fill' };
 
 const isPhotoRef = (src: string) => src.startsWith(PHOTO_PREFIX);
 
-const getPhotoKey = (designId: string, elementId: string) => `${designId}:${elementId}`;
-
 const getFieldKey = (designId: string, elementId: string, field: PhotoField) => {
-  const key = getPhotoKey(designId, elementId);
-  return field === 'src' ? key : `${key}${ORIGINAL_SUFFIX}`;
+  return `${designId}:${elementId}${FIELD_SUFFIXES[field]}`;
 };
 
 const getRefKey = (src: string) => src.slice(PHOTO_PREFIX.length);
 
 const toRef = (key: string) => `${PHOTO_PREFIX}${key}`;
 
-const toStoredImage = (designId: string, element: ImageElement): ImageElement => {
-  const stored = { ...element };
-  for (const field of PHOTO_FIELDS) {
-    const source = element[field];
-    if (source && !isPhotoRef(source)) stored[field] = toRef(getFieldKey(designId, element.id, field));
-  }
-  return stored;
+const readSources = (element: DesignElement): PhotoSource[] => {
+  if (element.type === 'text') return element.photoFill ? [{ field: 'photoFill', source: element.photoFill }] : [];
+  if (element.type !== 'image') return [];
+
+  const sources: PhotoSource[] = [];
+  if (element.src) sources.push({ field: 'src', source: element.src });
+  if (element.originalSrc) sources.push({ field: 'originalSrc', source: element.originalSrc });
+  return sources;
+};
+
+const withSource = (element: DesignElement, { field, source }: PhotoSource): DesignElement => {
+  if (element.type === 'text' && field === 'photoFill') return { ...element, photoFill: source };
+  if (element.type === 'image' && field === 'src') return { ...element, src: source };
+  if (element.type === 'image' && field === 'originalSrc') return { ...element, originalSrc: source };
+  return element;
 };
 
 const toStoredElement = (designId: string, element: DesignElement): DesignElement => {
-  return element.type === 'image' ? toStoredImage(designId, element) : element;
+  return readSources(element)
+    .filter(({ source }) => !isPhotoRef(source))
+    .reduce(
+      (stored, { field }) => withSource(stored, { field, source: toRef(getFieldKey(designId, element.id, field)) }),
+      element,
+    );
 };
 
 const toStoredDocument = (designId: string, document: DesignDocument): DesignDocument => ({
@@ -38,13 +52,13 @@ const toStoredDocument = (designId: string, document: DesignDocument): DesignDoc
 });
 
 const photoRefUtils = {
-  PHOTO_FIELDS,
   isPhotoRef,
   getFieldKey,
   getRefKey,
   toRef,
+  readSources,
+  withSource,
   toStoredDocument,
 };
 
-export type { PhotoField };
 export { photoRefUtils };

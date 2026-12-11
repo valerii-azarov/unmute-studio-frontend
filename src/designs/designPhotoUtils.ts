@@ -1,4 +1,4 @@
-import type { DesignDocument, DesignElement, ImageElement } from '../design/types';
+import type { DesignDocument, DesignElement } from '../design/types';
 import { imageDatabaseUtils } from './imageDatabaseUtils';
 import { photoRefUtils } from './photoRefUtils';
 
@@ -9,10 +9,8 @@ const forgetKeys = async (keys: string[]) => {
   keys.forEach((key) => savedSources.delete(key));
 };
 
-const saveImage = async (designId: string, element: ImageElement, usedKeys: Set<string>) => {
-  for (const field of photoRefUtils.PHOTO_FIELDS) {
-    const source = element[field];
-    if (!source) continue;
+const saveElement = async (designId: string, element: DesignElement, usedKeys: Set<string>) => {
+  for (const { field, source } of photoRefUtils.readSources(element)) {
     if (photoRefUtils.isPhotoRef(source)) {
       usedKeys.add(photoRefUtils.getRefKey(source));
       continue;
@@ -30,20 +28,15 @@ const saveImage = async (designId: string, element: ImageElement, usedKeys: Set<
 
 const savePhotos = async (designId: string, document: DesignDocument) => {
   const usedKeys = new Set<string>();
-  for (const element of document.elements) {
-    if (element.type === 'image') await saveImage(designId, element, usedKeys);
-  }
+  for (const element of document.elements) await saveElement(designId, element, usedKeys);
   const staleKeys = (await imageDatabaseUtils.listKeys([`${designId}:`])).filter((key) => !usedKeys.has(key));
   await forgetKeys(staleKeys);
 };
 
 const restoreElement = async (element: DesignElement): Promise<DesignElement> => {
-  if (element.type !== 'image') return element;
-
-  const restored = { ...element };
-  for (const field of photoRefUtils.PHOTO_FIELDS) {
-    const source = element[field];
-    if (!source || !photoRefUtils.isPhotoRef(source)) continue;
+  let restored = element;
+  for (const { field, source } of photoRefUtils.readSources(element)) {
+    if (!photoRefUtils.isPhotoRef(source)) continue;
 
     const key = photoRefUtils.getRefKey(source);
     const blob = await imageDatabaseUtils.readBlob(key);
@@ -51,7 +44,7 @@ const restoreElement = async (element: DesignElement): Promise<DesignElement> =>
 
     const url = URL.createObjectURL(blob);
     savedSources.set(key, url);
-    restored[field] = url;
+    restored = photoRefUtils.withSource(restored, { field, source: url });
   }
   return restored;
 };
@@ -62,12 +55,9 @@ const restorePhotos = async (document: DesignDocument): Promise<DesignDocument> 
 });
 
 const copyElement = async (fromId: string, toId: string, element: DesignElement): Promise<DesignElement> => {
-  if (element.type !== 'image') return element;
-
-  const copied = { ...element };
-  for (const field of photoRefUtils.PHOTO_FIELDS) {
-    const source = element[field];
-    if (!source || !photoRefUtils.isPhotoRef(source)) continue;
+  let copied = element;
+  for (const { field, source } of photoRefUtils.readSources(element)) {
+    if (!photoRefUtils.isPhotoRef(source)) continue;
 
     const sourceKey = photoRefUtils.getRefKey(source);
     if (!sourceKey.startsWith(`${fromId}:`)) continue;
@@ -77,7 +67,7 @@ const copyElement = async (fromId: string, toId: string, element: DesignElement)
 
     const key = photoRefUtils.getFieldKey(toId, element.id, field);
     await imageDatabaseUtils.writeBlob(key, blob);
-    copied[field] = photoRefUtils.toRef(key);
+    copied = photoRefUtils.withSource(copied, { field, source: photoRefUtils.toRef(key) });
   }
   return copied;
 };

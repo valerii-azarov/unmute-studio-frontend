@@ -71,6 +71,7 @@ const ElementNode = memo((props: ElementNodeProps) => {
               layout={layout}
               colors={elementNodeUtils.getTextColors(element, palette)}
               effect={elementNodeUtils.getTextEffect(element, palette)}
+              photoSrc={element.photoFill}
             />
           )
         );

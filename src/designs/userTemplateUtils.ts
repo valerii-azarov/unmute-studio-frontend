@@ -33,6 +33,7 @@ const getDatabase = () => {
 const getTemplatesCollection = (uid: string) => collection(getDatabase(), 'users', uid, 'templates');
 
 const toEmptyFrame = (element: DesignElement): DesignElement => {
+  if (element.type === 'text' && element.photoFill) return { ...element, photoFill: undefined };
   if (element.type !== 'image' || !element.src) return element;
   return { ...element, ...photoDropUtils.EMPTY_PHOTO, isFrame: true };
 };

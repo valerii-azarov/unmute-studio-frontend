@@ -4,6 +4,8 @@ const useImageElement = (src: string) => {
   const [loaded, setLoaded] = useState<{ src: string; image: HTMLImageElement } | null>(null);
 
   useEffect(() => {
+    if (!src) return;
+
     let isActive = true;
     const image = new window.Image();
     image.onload = () => {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ui } from '../../content/ui';
 import { photoLibraryUtils } from '../../designs/photoLibraryUtils';
 import { usePhotoLibrary } from '../../hooks/usePhotoLibrary';
+import { photoTransferUtils } from '../../utils/photoTransferUtils';
 import { PanelSection } from '../PanelSection/PanelSection';
 import styles from './PhotoLibrary.module.scss';
 
@@ -55,6 +56,8 @@ const PhotoLibrary = ({ onPick }: PhotoLibraryProps) => {
                 aria-label={TEXTS.add}
                 title={TEXTS.add}
                 disabled={isManaging}
+                draggable={!isManaging}
+                onDragStart={(event) => photoTransferUtils.startDrag(event, { kind: 'library', id: photo.id })}
                 onClick={() => onPick(photo.id)}
               >
                 <img className={styles.image} src={photo.thumbUrl} alt="" draggable={false} />

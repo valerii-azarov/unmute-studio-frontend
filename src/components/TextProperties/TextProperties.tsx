@@ -9,6 +9,7 @@ import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
 import { Segmented } from '../Segmented/Segmented';
 import { TextEffectFields } from '../TextEffectFields/TextEffectFields';
 import { TextField } from '../TextField/TextField';
+import { TextPhotoFill } from '../TextPhotoFill/TextPhotoFill';
 import { TextStyleActions } from '../TextStyleActions/TextStyleActions';
 import { textPropertiesUtils } from './utils/textPropertiesUtils';
 import styles from './TextProperties.module.scss';
@@ -147,6 +148,7 @@ const TextProperties = ({ element, palette, onChange }: TextPropertiesProps) => 
         />
       )}
       <TextEffectFields element={element} palette={palette} onChange={onChange} />
+      <TextPhotoFill element={element} onChange={onChange} />
       <ElementRangeField
         elementId={element.id}
         property="curve"

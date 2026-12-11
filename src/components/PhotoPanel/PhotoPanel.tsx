@@ -8,6 +8,7 @@ import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import type { MaskId } from '../../photo/photoTypes';
 import { imageFileUtils, type LoadedImage } from '../../utils/imageFileUtils';
+import { photoTransferUtils } from '../../utils/photoTransferUtils';
 import { CollageIcon } from '../CollageIcon/CollageIcon';
 import { FileButton } from '../FileButton/FileButton';
 import { MaskIcon } from '../MaskIcon/MaskIcon';
@@ -98,6 +99,8 @@ const PhotoPanel = () => {
                 className={styles.photo}
                 aria-label={TEXTS.usedPhoto}
                 title={TEXTS.usedPhoto}
+                draggable
+                onDragStart={(event) => photoTransferUtils.startDrag(event, { kind: 'url', url })}
                 onClick={() => handleUsedPhoto(url)}
               >
                 <img className={styles.photoImage} src={url} alt="" draggable={false} />

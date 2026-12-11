@@ -53,6 +53,7 @@ type TextElement = ElementBase & {
   effectStrength?: number;
   list?: TextList;
   curve?: number;
+  photoFill?: string;
 };
 
 type BackdropBlur = 'soft' | 'medium' | 'strong';
