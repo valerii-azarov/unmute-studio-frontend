@@ -112,6 +112,12 @@
   color: $grey-2;
 }
 
+.usage {
+  margin: 0;
+  color: $grey-2;
+  font-size: 13px;
+}
+
 .current {
   position: relative;
   align-self: flex-start;
@@ -160,8 +166,8 @@
     order: -1;
   }
 
-  @media (min-width: $bp-tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
 
     > [data-featured='true'] {
@@ -178,7 +184,7 @@
   list-style: none;
 
   @media (min-width: $bp-desktop) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }

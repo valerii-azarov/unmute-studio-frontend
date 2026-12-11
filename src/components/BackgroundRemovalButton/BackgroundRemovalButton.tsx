@@ -1,12 +1,12 @@
 import { ui } from '../../content/ui';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { useBackgroundRemoval, type RemovalStatus } from '../../hooks/useBackgroundRemoval';
-import { ProMark } from '../ProMark/ProMark';
 import styles from './BackgroundRemovalButton.module.scss';
 
 const MESSAGES: Partial<Record<RemovalStatus, string>> = {
   noPerson: ui.ai.removeBackground.noPerson,
   failed: ui.ai.removeBackground.failed,
+  limitReached: ui.ai.removeBackground.limitReached,
 };
 
 type BackgroundRemovalButtonProps = {
@@ -20,6 +20,10 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
   const busyLabel = removal.status === 'loadingModel' ? texts.loadingModel : texts.working;
   const label = removal.isBusy ? busyLabel : texts.action;
   const message = MESSAGES[removal.status] ?? null;
+  const quota =
+    removal.remaining === null || removal.limit === null
+      ? null
+      : `${texts.remaining} ${removal.remaining} ${texts.remainingOf} ${removal.limit} ${texts.remainingPeriod}`;
 
   if (removal.canRestore) {
     return (
@@ -43,13 +47,13 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
           <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
         </svg>
         <span className={styles.label}>{label}</span>
-        {!removal.isBusy && <ProMark />}
       </button>
       {message && (
         <p className={styles.message} role="status">
           {message}
         </p>
       )}
+      {!message && quota && <p className={styles.quota}>{quota}</p>}
       {!message && <p className={styles.hint}>{texts.hint}</p>}
     </div>
   );

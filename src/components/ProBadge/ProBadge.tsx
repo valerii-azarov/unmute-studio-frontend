@@ -19,9 +19,10 @@ const ProBadge = ({ onOpenPlans }: ProBadgeProps) => {
   const plan = texts.plans.pro;
   const planLabel = subscriptionUtils.getPlanLabel({
     isLoading: subscription.status === 'loading',
+    plan: subscription.plan,
     isGifted: subscription.isGifted,
   });
-  const badge = subscription.isGifted ? texts.giftBadge : texts.betaBadge;
+  const badge = subscriptionUtils.getBadge(subscription.isGifted);
 
   const close = () => setIsOpen(false);
 

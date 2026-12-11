@@ -4,7 +4,6 @@ import type { DesignElement, ImageElement } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
-import { ProMark } from '../ProMark/ProMark';
 import styles from './AiPanel.module.scss';
 
 const isPhoto = (element: DesignElement): element is ImageElement => {
@@ -24,7 +23,6 @@ const AiPanel = () => {
       <section className={styles.ready}>
         <div className={styles.head}>
           <span className={styles.name}>{texts.removeBackground.action}</span>
-          <ProMark />
         </div>
         <p className={styles.text}>{hint}</p>
         {photo && (

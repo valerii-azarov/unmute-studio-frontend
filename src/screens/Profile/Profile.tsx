@@ -34,9 +34,10 @@ const Profile = () => {
   const stats = profileUtils.getStats(designs, templates.length);
   const planLabel = subscriptionUtils.getPlanLabel({
     isLoading: subscription.status === 'loading',
+    plan: subscription.plan,
     isGifted: subscription.isGifted,
   });
-  const planBadge = subscription.isGifted ? ui.subscription.giftBadge : ui.subscription.betaBadge;
+  const planBadge = subscriptionUtils.getBadge(subscription.isGifted);
 
   const handleOpenSubscription = () => routeUtils.openFromHome({ name: 'subscription', params: {} });
 

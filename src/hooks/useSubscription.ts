@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { grantUtils, type Grant } from '../subscription/grantUtils';
+import { subscriptionUtils } from '../subscription/subscriptionUtils';
 import { useAuth } from './useAuth';
 
 type LoadedGrant = {
@@ -37,7 +38,10 @@ const useSubscription = () => {
   const loadedGrant = loaded?.email === email ? loaded.grant : null;
   const grant = email ? (grantCache.get(email) ?? loadedGrant) : null;
 
-  return { status: isReady ? 'ready' : 'loading', grant, isGifted: grant !== null };
+  const plan = subscriptionUtils.getPlan(grant);
+  const isGifted = grant?.plan === plan;
+
+  return { status: isReady ? 'ready' : 'loading', grant, plan, isGifted };
 };
 
 export { useSubscription };

@@ -41,11 +41,17 @@
 }
 
 .hint,
+.quota,
 .message {
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
   color: $grey-3;
+}
+
+.quota {
+  color: $paper;
+  font-weight: 600;
 }
 
 .message {
