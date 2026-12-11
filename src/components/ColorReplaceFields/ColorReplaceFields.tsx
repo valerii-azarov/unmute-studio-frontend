@@ -25,8 +25,7 @@ const ColorReplaceFields = () => {
   };
 
   return (
-    <section className={styles.group} aria-label={texts.title}>
-      <h3 className={styles.title}>{texts.title}</h3>
+    <div className={styles.group}>
       <ColorTokenField
         label={texts.from}
         value={source}
@@ -39,7 +38,7 @@ const ColorReplaceFields = () => {
         {texts.apply}
       </button>
       <p className={styles.hint}>{texts.hint}</p>
-    </section>
+    </div>
   );
 };
 

@@ -4,9 +4,8 @@ import { designTokens } from '../../design/designTokens';
 import { useDesign } from '../../hooks/useDesign';
 import { AddElements } from '../AddElements/AddElements';
 import { AiPanel } from '../AiPanel/AiPanel';
-import { ColorReplaceFields } from '../ColorReplaceFields/ColorReplaceFields';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
-import { DocumentProperties } from '../DocumentProperties/DocumentProperties';
+import { DesignPanel } from '../DesignPanel/DesignPanel';
 import { ElementProperties } from '../ElementProperties/ElementProperties';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
 import { SelectionProperties } from '../SelectionProperties/SelectionProperties';
@@ -34,19 +33,14 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
     switch (tab) {
       case 'design':
         return (
-          <>
-            <DocumentProperties
-              format={document.format}
-              theme={document.theme}
-              onFormatChange={onFormatChange}
-              onThemeChange={onThemeChange}
-              onReset={onReset}
-              onRestart={onRestart}
-              onSaveTemplate={onSaveTemplate}
-              templateNotice={templateNotice}
-            />
-            <ColorReplaceFields />
-          </>
+          <DesignPanel
+            onFormatChange={onFormatChange}
+            onThemeChange={onThemeChange}
+            onReset={onReset}
+            onRestart={onRestart}
+            onSaveTemplate={onSaveTemplate}
+            templateNotice={templateNotice}
+          />
         );
       case 'elements':
         return <AddElements group="elements" />;

@@ -6,7 +6,7 @@ import { elementFactory } from '../design/elementFactory';
 import type { HistoryAction } from '../design/history';
 import { pageUtils, type PagesResult } from '../design/pageUtils';
 import { selectionUtils } from '../design/selectionUtils';
-import type { DesignDocument, DesignElement, ElementPatch, ElementUpdate } from '../design/types';
+import type { ColorToken, DesignDocument, DesignElement, ElementPatch, ElementUpdate } from '../design/types';
 
 const DUPLICATE_OFFSET = 32;
 
@@ -169,6 +169,8 @@ const useDesignActions = (options: DesignActionsOptions) => {
 
     const setTheme = (theme: Theme) => dispatch({ type: 'setTheme', theme });
 
+    const setBackground = (background: ColorToken) => dispatch({ type: 'setBackground', background });
+
     const replaceColor = (colors: ColorSwap) => dispatch({ type: 'replaceColor', colors });
 
     const moveElement = (id: string, toIndex: number) => dispatch({ type: 'moveElement', id, toIndex });
@@ -203,6 +205,7 @@ const useDesignActions = (options: DesignActionsOptions) => {
       groupElements,
       ungroupElements,
       setTheme,
+      setBackground,
       replaceColor,
       moveElement,
       setPageIndex: showPage,
