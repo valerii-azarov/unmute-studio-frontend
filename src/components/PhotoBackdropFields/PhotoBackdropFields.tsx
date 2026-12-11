@@ -36,7 +36,7 @@ const PhotoBackdropFields = ({ element, onChange }: PhotoBackdropFieldsProps) =>
   const { document } = useDesign();
   const access = usePlanAccess();
   const canStyle = access.can('backgroundStyles');
-  const palette = designTokens.PALETTES[document.theme];
+  const palette = designTokens.getPalette(document);
   const { backdrop } = element;
   const mode: BackdropMode = backdrop?.kind ?? 'none';
 

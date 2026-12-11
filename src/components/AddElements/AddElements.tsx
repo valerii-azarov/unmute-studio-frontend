@@ -93,7 +93,7 @@ const formatNumber = (index: number) => String(index + 1).padStart(2, '0');
 const AddElements = () => {
   const { document, addElement } = useDesign();
   const access = usePlanAccess();
-  const palette = designTokens.PALETTES[document.theme];
+  const palette = designTokens.getPalette(document);
   const lockedPlan = access.can('elementPacks') ? null : access.getRequiredPlan('elementPacks');
 
   const handleAdd = (action: AddAction, isLocked: boolean) => {

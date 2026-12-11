@@ -28,7 +28,7 @@ const BackgroundPanel = () => {
   const { document, pageOffset, setBackground, setBackgroundPattern, addElement, endCoalesce } = useDesign();
   const access = usePlanAccess();
   const recent = usePhotoLibrary().slice(0, RECENT_COUNT);
-  const palette = designTokens.PALETTES[document.theme];
+  const palette = designTokens.getPalette(document);
   const pattern = document.backgroundPattern ?? null;
   const patternPlan = access.can('backgroundPatterns') ? null : access.getRequiredPlan('backgroundPatterns');
   const choices: PatternChoice[] = [

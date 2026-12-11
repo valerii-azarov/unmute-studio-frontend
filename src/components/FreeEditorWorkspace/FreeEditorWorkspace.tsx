@@ -1,6 +1,5 @@
 import { ui } from '../../content/ui';
 import type { DesignSession, SaveStatus } from '../../design/types';
-import { useDesign } from '../../hooks/useDesign';
 import { useFreeEditorWorkspace } from '../../hooks/useFreeEditorWorkspace';
 import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { DesignStage } from '../DesignStage/DesignStage';
@@ -29,7 +28,6 @@ type FreeEditorWorkspaceProps = {
 };
 
 const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProps) => {
-  const { setTheme } = useDesign();
   const workspace = useFreeEditorWorkspace(options);
   const { autosave, actions, panel, exporter, template } = workspace;
   const templateTexts = ui.freeMode.userTemplate;
@@ -61,7 +59,6 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           isPropertiesOpen={panel.isPropertiesInPanel}
           onClose={panel.close}
           onFormatChange={actions.changeFormat}
-          onThemeChange={setTheme}
           onReset={actions.reset}
           onRestart={workspace.openRestart}
           onSaveTemplate={template.openDialog}

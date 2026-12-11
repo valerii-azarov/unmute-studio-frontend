@@ -16,7 +16,7 @@ const usePhotoSave = (element: ImageElement) => {
     setSavingType(type);
     setHasError(false);
     try {
-      const src = await backdropUtils.resolveSrc(element, designTokens.PALETTES[document.theme]);
+      const src = await backdropUtils.resolveSrc(element, designTokens.getPalette(document));
       await photoExportUtils.save(element, type, src);
     } catch (error) {
       console.error(error);

@@ -12,7 +12,7 @@ const ColorReplaceFields = () => {
   const [from, setFrom] = useState<ColorToken | null>(null);
   const [to, setTo] = useState<ColorToken | null>(null);
   const texts = ui.freeMode.recolor;
-  const palette = designTokens.PALETTES[document.theme];
+  const palette = designTokens.getPalette(document);
   const usedTokens = colorUtils.getUsedTokens(document);
   const source = from && usedTokens.includes(from) ? from : null;
   const canApply = source !== null && to !== null && source !== to;

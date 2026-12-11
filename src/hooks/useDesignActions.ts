@@ -14,6 +14,7 @@ import type {
   ElementPatch,
   ElementUpdate,
 } from '../design/types';
+import type { PaletteId } from '../design/palettePresets';
 
 const DUPLICATE_OFFSET = 32;
 
@@ -174,7 +175,8 @@ const useDesignActions = (options: DesignActionsOptions) => {
       dispatch({ type: 'replaceElements', elements: selectionUtils.ungroupElements(getElements(), ids) });
     };
 
-    const setTheme = (theme: Theme) => dispatch({ type: 'setTheme', theme });
+    const setPalette = (theme: Theme, paletteId: PaletteId | null) =>
+      dispatch({ type: 'setPalette', theme, paletteId });
 
     const setBackground = (background: ColorToken) => dispatch({ type: 'setBackground', background });
 
@@ -215,7 +217,7 @@ const useDesignActions = (options: DesignActionsOptions) => {
       updateElements,
       groupElements,
       ungroupElements,
-      setTheme,
+      setPalette,
       setBackground,
       setBackgroundPattern,
       replaceColor,

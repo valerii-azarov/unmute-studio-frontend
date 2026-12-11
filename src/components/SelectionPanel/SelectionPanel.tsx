@@ -13,7 +13,7 @@ const SelectionPanel = () => {
   return (
     <ElementProperties
       element={selected}
-      palette={designTokens.PALETTES[document.theme]}
+      palette={designTokens.getPalette(document)}
       onChange={updateElement}
       format={document.format}
       onDuplicate={(id) => duplicateElements([id])}

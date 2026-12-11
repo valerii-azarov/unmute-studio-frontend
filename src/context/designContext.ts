@@ -9,6 +9,7 @@ import type {
   ElementPatch,
   ElementUpdate,
 } from '../design/types';
+import type { PaletteId } from '../design/palettePresets';
 
 type UpdateOptions = {
   coalesceKey?: string;
@@ -49,7 +50,7 @@ type DesignContextValue = {
   replaceElements: (elements: DesignElement[], options?: ReplaceOptions) => void;
   groupElements: (ids: string[]) => void;
   ungroupElements: (ids: string[]) => void;
-  setTheme: (theme: Theme) => void;
+  setPalette: (theme: Theme, paletteId: PaletteId | null) => void;
   setBackground: (background: ColorToken) => void;
   setBackgroundPattern: (pattern: BackgroundPattern | null, options?: UpdateOptions) => void;
   replaceColor: (colors: ColorSwap) => void;

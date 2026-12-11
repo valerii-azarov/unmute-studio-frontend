@@ -110,7 +110,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const scale = view.scale;
   const pageStyle = { left: view.x, top: view.y, width: width * scale, height: height * scale };
   const controlStyle = { right: box.width - area.x - area.width, bottom: box.height - area.y - area.height };
-  const palette = designTokens.PALETTES[document.theme];
+  const palette = designTokens.getPalette(document);
   const editing = selected?.type === 'text' && editingId === selected.id ? selected : null;
   const editingOnPage = editing ? { ...editing, x: editing.x - pageOffset } : null;
   const isMultiple = selection.length > 1;

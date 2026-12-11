@@ -52,7 +52,7 @@ const DECOR_START: Record<'glowColor' | 'outlineColor', { key: DecorKey; value: 
 
 const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const { document } = useDesign();
-  const photoSrc = useBackdropSrc(element, designTokens.PALETTES[document.theme]);
+  const photoSrc = useBackdropSrc(element, designTokens.getPalette(document));
   const image = useImageElement(photoSrc);
   const history = usePhotoEditHistory(photoEditUtils.normalize(element.edits));
   const [tab, setTab] = useState<PhotoTab>('light');

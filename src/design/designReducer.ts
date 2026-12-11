@@ -9,6 +9,7 @@ import type {
   ElementPatch,
   ElementUpdate,
 } from './types';
+import type { PaletteId } from './palettePresets';
 
 type DesignAction =
   | { type: 'load'; document: DesignDocument }
@@ -21,7 +22,7 @@ type DesignAction =
   | { type: 'replaceElements'; elements: DesignElement[]; coalesceKey?: string }
   | { type: 'setPages'; elements: DesignElement[]; pageCount: number }
   | { type: 'replaceColor'; colors: ColorSwap }
-  | { type: 'setTheme'; theme: Theme }
+  | { type: 'setPalette'; theme: Theme; paletteId: PaletteId | null }
   | { type: 'setBackground'; background: ColorToken }
   | { type: 'setBackgroundPattern'; pattern: BackgroundPattern | null; coalesceKey?: string };
 
@@ -97,8 +98,11 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return { ...state, elements: action.elements, pageCount: action.pageCount };
     case 'replaceColor':
       return colorUtils.replaceColor(state, action.colors);
-    case 'setTheme':
-      return state.theme === action.theme ? state : { ...state, theme: action.theme };
+    case 'setPalette': {
+      const paletteId = action.paletteId ?? undefined;
+      if (state.theme === action.theme && state.paletteId === paletteId) return state;
+      return { ...state, theme: action.theme, paletteId };
+    }
     case 'setBackground':
       return state.background === action.background ? state : { ...state, background: action.background };
     case 'setBackgroundPattern':

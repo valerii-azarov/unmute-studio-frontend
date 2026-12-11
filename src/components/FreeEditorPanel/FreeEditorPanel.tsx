@@ -1,6 +1,6 @@
 import type Konva from 'konva';
 import type { RefObject } from 'react';
-import type { EditorTab, Format, Theme } from '../../content/types';
+import type { EditorTab, Format } from '../../content/types';
 import { ui } from '../../content/ui';
 import { AddElements } from '../AddElements/AddElements';
 import { AiPanel } from '../AiPanel/AiPanel';
@@ -21,7 +21,6 @@ type FreeEditorPanelProps = {
   isPropertiesOpen: boolean;
   onClose: () => void;
   onFormatChange: (format: Format) => void;
-  onThemeChange: (theme: Theme) => void;
   onReset: () => void;
   onRestart: () => void;
   onSaveTemplate: () => void;
@@ -29,7 +28,7 @@ type FreeEditorPanelProps = {
 };
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
-  const { activeTab, isPropertiesOpen, onClose, onFormatChange, onThemeChange, onReset, onRestart } = props;
+  const { activeTab, isPropertiesOpen, onClose, onFormatChange, onReset, onRestart } = props;
   const { onSaveTemplate, templateNotice, stageRef } = props;
   const texts = ui.editorTabs;
 
@@ -39,7 +38,6 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return (
           <DesignPanel
             onFormatChange={onFormatChange}
-            onThemeChange={onThemeChange}
             onReset={onReset}
             onRestart={onRestart}
             onSaveTemplate={onSaveTemplate}

@@ -1,5 +1,6 @@
 import type { Format, TemplateId, Theme } from '../content/types';
 import type { PhotoEdits, PhotoForm } from '../photo/photoTypes';
+import type { PaletteId } from './palettePresets';
 import type { STICKER_IDS } from './stickerIds';
 
 type ColorToken = 'bg' | 'fg' | 'fg-2' | 'fg-3' | 'line' | 'lime' | 'on-lime' | 'outline' | 'wave';
@@ -178,6 +179,7 @@ type DesignDocument = {
   theme: Theme;
   background: ColorToken;
   backgroundPattern?: BackgroundPattern;
+  paletteId?: PaletteId;
   elements: DesignElement[];
   pageCount?: number;
 };

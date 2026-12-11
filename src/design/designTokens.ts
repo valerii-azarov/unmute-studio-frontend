@@ -1,5 +1,6 @@
 import type { Theme } from '../content/types';
-import type { ColorToken, FontToken, FontWeight, Palette } from './types';
+import { palettePresets } from './palettePresets';
+import type { ColorToken, DesignDocument, FontToken, FontWeight, Palette } from './types';
 
 const BRAND_COLORS = {
   ink: '#0a0a0b',
@@ -53,8 +54,13 @@ const FONT_TOKENS: FontToken[] = ['display', 'body', 'script'];
 
 const BACKGROUND_TOKENS: ColorToken[] = ['bg', 'fg', 'lime', 'fg-2', 'fg-3', 'line'];
 
+const getPalette = ({ theme, paletteId }: Pick<DesignDocument, 'theme' | 'paletteId'>) => {
+  return paletteId ? palettePresets.PALETTE_PRESETS[paletteId].palette : PALETTES[theme];
+};
+
 const designTokens = {
   PALETTES,
+  getPalette,
   BACKGROUND_TOKENS,
   FONT_TOKENS,
   FONT_FAMILIES,
