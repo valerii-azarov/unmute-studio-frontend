@@ -2,6 +2,7 @@ import { createContext } from 'react';
 import type { Theme } from '../content/types';
 import type { ColorSwap } from '../design/colorUtils';
 import type {
+  BackgroundGradient,
   BackgroundPattern,
   ColorToken,
   DesignDocument,
@@ -53,6 +54,7 @@ type DesignContextValue = {
   setPalette: (theme: Theme, paletteId: PaletteId | null) => void;
   setBackground: (background: ColorToken) => void;
   setBackgroundPattern: (pattern: BackgroundPattern | null, options?: UpdateOptions) => void;
+  setBackgroundGradient: (gradient: BackgroundGradient | null, options?: UpdateOptions) => void;
   replaceColor: (colors: ColorSwap) => void;
   pageIndex: number;
   pageCount: number;

@@ -27,7 +27,11 @@ const getElementColors = (element: DesignElement): (ColorToken | null | undefine
 };
 
 const getUsedTokens = (document: DesignDocument) => {
-  const used = new Set<ColorToken | null | undefined>([document.background, document.backgroundPattern?.color]);
+  const used = new Set<ColorToken | null | undefined>([
+    document.background,
+    document.backgroundPattern?.color,
+    document.backgroundGradient?.to,
+  ]);
   document.elements.forEach((element) => getElementColors(element).forEach((token) => used.add(token)));
   return TOKEN_ORDER.filter((token) => used.has(token));
 };
@@ -58,10 +62,13 @@ const replaceColor = (document: DesignDocument, colors: ColorSwap): DesignDocume
   const background = document.background === colors.from ? colors.to : document.background;
   const pattern = document.backgroundPattern;
   const backgroundPattern = pattern?.color === colors.from ? { ...pattern, color: colors.to } : pattern;
+  const gradient = document.backgroundGradient;
+  const backgroundGradient = gradient?.to === colors.from ? { ...gradient, to: colors.to } : gradient;
   return {
     ...document,
     background,
     backgroundPattern,
+    backgroundGradient,
     elements: document.elements.map((element) => recolorElement(element, colors)),
   };
 };

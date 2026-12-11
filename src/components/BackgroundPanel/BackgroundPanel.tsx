@@ -10,6 +10,7 @@ import type { LoadedImage } from '../../utils/imageFileUtils';
 import { patternUtils } from '../../utils/patternUtils';
 import { ColorTokenField } from '../ColorTokenField/ColorTokenField';
 import { FileButton } from '../FileButton/FileButton';
+import { GradientFields } from '../GradientFields/GradientFields';
 import { PanelSection } from '../PanelSection/PanelSection';
 import { PatternCards, type PatternChoice } from '../PatternCards/PatternCards';
 import { RangeField } from '../RangeField/RangeField';
@@ -86,6 +87,10 @@ const BackgroundPanel = () => {
           tokens={designTokens.BACKGROUND_TOKENS}
           onChange={handleColor}
         />
+      </PanelSection>
+
+      <PanelSection number={TEXTS.gradient.number} title={TEXTS.gradient.title} hint={TEXTS.gradient.hint}>
+        <GradientFields />
       </PanelSection>
 
       <PanelSection number={TEXTS.pattern.number} title={TEXTS.pattern.title} hint={TEXTS.pattern.hint}>

@@ -104,6 +104,7 @@ const rebuildTemplateDocument = ({ current, values, format, photo, mode }: Rebui
     ...built,
     background: current.background,
     backgroundPattern: current.backgroundPattern,
+    backgroundGradient: current.backgroundGradient,
     paletteId: current.paletteId,
     elements,
     pageCount: current.pageCount,

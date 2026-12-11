@@ -185,12 +185,21 @@ type BackgroundPattern = {
   opacity: number;
 };
 
+type GradientKind = 'linear' | 'radial';
+
+type BackgroundGradient = {
+  kind: GradientKind;
+  to: ColorToken;
+  angle: number;
+};
+
 type DesignDocument = {
   template: TemplateId;
   format: Format;
   theme: Theme;
   background: ColorToken;
   backgroundPattern?: BackgroundPattern;
+  backgroundGradient?: BackgroundGradient;
   paletteId?: PaletteId;
   elements: DesignElement[];
   pageCount?: number;
@@ -261,6 +270,8 @@ export type {
   StickerElement,
   StickerId,
   PatternId,
+  BackgroundGradient,
+  GradientKind,
   Palette,
   PhotoBackdrop,
   QrElement,

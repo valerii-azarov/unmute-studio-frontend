@@ -44,7 +44,8 @@ const applyEdit = (state: HistoryState, action: DesignAction): HistoryState => {
     action.type === 'updateElement' ||
     action.type === 'updateElements' ||
     action.type === 'replaceElements' ||
-    action.type === 'setBackgroundPattern';
+    action.type === 'setBackgroundPattern' ||
+    action.type === 'setBackgroundGradient';
   const coalesceKey = isUpdate ? (action.coalesceKey ?? null) : null;
   if (coalesceKey && coalesceKey === state.coalesceKey) return { ...state, present: next, future: [] };
 

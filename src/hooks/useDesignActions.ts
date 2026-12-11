@@ -7,6 +7,7 @@ import type { HistoryAction } from '../design/history';
 import { pageUtils, type PagesResult } from '../design/pageUtils';
 import { selectionUtils } from '../design/selectionUtils';
 import type {
+  BackgroundGradient,
   BackgroundPattern,
   ColorToken,
   DesignDocument,
@@ -184,6 +185,10 @@ const useDesignActions = (options: DesignActionsOptions) => {
       dispatch({ type: 'setBackgroundPattern', pattern, coalesceKey: options?.coalesceKey });
     };
 
+    const setBackgroundGradient = (gradient: BackgroundGradient | null, options?: UpdateOptions) => {
+      dispatch({ type: 'setBackgroundGradient', gradient, coalesceKey: options?.coalesceKey });
+    };
+
     const replaceColor = (colors: ColorSwap) => dispatch({ type: 'replaceColor', colors });
 
     const moveElement = (id: string, toIndex: number) => dispatch({ type: 'moveElement', id, toIndex });
@@ -220,6 +225,7 @@ const useDesignActions = (options: DesignActionsOptions) => {
       setPalette,
       setBackground,
       setBackgroundPattern,
+      setBackgroundGradient,
       replaceColor,
       moveElement,
       setPageIndex: showPage,

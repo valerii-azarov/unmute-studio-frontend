@@ -21,6 +21,7 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   colorPalettes: 'lite',
   fontLibrary: 'lite',
   photoMasks: 'lite',
+  backgroundGradients: 'lite',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

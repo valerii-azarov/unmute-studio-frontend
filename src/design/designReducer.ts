@@ -2,6 +2,7 @@ import type { Theme } from '../content/types';
 import { colorUtils, type ColorSwap } from './colorUtils';
 import { elementBoxUtils } from './elementBoxUtils';
 import type {
+  BackgroundGradient,
   BackgroundPattern,
   ColorToken,
   DesignDocument,
@@ -24,7 +25,8 @@ type DesignAction =
   | { type: 'replaceColor'; colors: ColorSwap }
   | { type: 'setPalette'; theme: Theme; paletteId: PaletteId | null }
   | { type: 'setBackground'; background: ColorToken }
-  | { type: 'setBackgroundPattern'; pattern: BackgroundPattern | null; coalesceKey?: string };
+  | { type: 'setBackgroundPattern'; pattern: BackgroundPattern | null; coalesceKey?: string }
+  | { type: 'setBackgroundGradient'; gradient: BackgroundGradient | null; coalesceKey?: string };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
   const patched = { ...element, ...patch, id: element.id, type: element.type } as DesignElement;
@@ -107,6 +109,8 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return state.background === action.background ? state : { ...state, background: action.background };
     case 'setBackgroundPattern':
       return { ...state, backgroundPattern: action.pattern ?? undefined };
+    case 'setBackgroundGradient':
+      return { ...state, backgroundGradient: action.gradient ?? undefined };
   }
 };
 

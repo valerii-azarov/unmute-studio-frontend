@@ -158,6 +158,7 @@ const getPageParts = (stage: Konva.Stage, document: DesignDocument, index: numbe
     document.paletteId,
     document.background,
     document.backgroundPattern,
+    document.backgroundGradient,
     ...elements,
     ...sources,
   ];
