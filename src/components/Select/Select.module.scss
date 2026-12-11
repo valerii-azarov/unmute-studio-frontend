@@ -22,7 +22,7 @@
   padding: 12px 14px 12px 16px;
   background: $surface;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: $hud-radius;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.15s;
@@ -79,7 +79,7 @@
   list-style: none;
   background: $surface-raised;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: $hud-radius;
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   animation: drop 0.12s ease-out;
 }
@@ -99,7 +99,7 @@
   gap: 12px;
   min-height: 52px;
   padding: 10px 12px;
-  border-radius: 9px;
+  border-radius: $hud-radius;
   cursor: pointer;
   user-select: none;
 

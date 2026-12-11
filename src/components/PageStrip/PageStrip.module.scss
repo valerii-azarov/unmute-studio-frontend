@@ -35,7 +35,7 @@ $thumb-height: 52px;
   padding: 0;
   overflow: hidden;
   border: 1px solid $line;
-  border-radius: 6px;
+  border-radius: 2px;
   background: $surface-raised;
   cursor: pointer;
   touch-action: manipulation;
@@ -60,8 +60,16 @@ $thumb-height: 52px;
 }
 
 .pageActive {
+  overflow: visible;
   border-color: $lime;
-  box-shadow: 0 0 0 1px $lime;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    @include hud-corners($lime, 6px);
+    pointer-events: none;
+  }
 
   &:hover {
     border-color: $lime;
@@ -81,11 +89,10 @@ $thumb-height: 52px;
   bottom: 3px;
   min-width: 16px;
   padding: 1px 4px;
-  border-radius: 4px;
   background: rgba(10, 10, 11, 0.8);
-  font-family: $font-body;
+  font-family: $font-mono;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 14px;
   color: $paper;
@@ -111,7 +118,7 @@ $thumb-height: 52px;
   aspect-ratio: 4 / 5;
   padding: 0;
   border: 1px dashed $grey-4;
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   color: $grey-2;
   cursor: pointer;
@@ -153,7 +160,7 @@ $thumb-height: 52px;
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: $hud-radius;
   background: transparent;
   color: $grey-2;
   cursor: pointer;

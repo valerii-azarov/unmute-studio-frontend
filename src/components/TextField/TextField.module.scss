@@ -32,7 +32,7 @@
   @include field-box;
   width: 100%;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: $hud-radius;
   font-size: 16px;
   line-height: 1.4;
   resize: vertical;

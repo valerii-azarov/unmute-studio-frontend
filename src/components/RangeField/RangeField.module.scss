@@ -18,16 +18,16 @@
 }
 
 .value {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: $grey-1;
+  @include hud-label;
+  font-size: 12px;
+  color: $lime;
 }
 
 .range {
   width: 100%;
   min-height: $touch-target;
   margin: 0;
-  accent-color: $lime;
+  @include hud-range;
   cursor: pointer;
   touch-action: pan-y;
 }

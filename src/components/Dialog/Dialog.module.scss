@@ -40,13 +40,13 @@
   inset: 0;
   border: 1px solid $line;
   border-bottom: 0;
-  border-radius: 20px 20px 0 0;
+  border-radius: 8px 8px 0 0;
   background: $surface-raised;
   box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
 
   @media (min-width: $bp-desktop) {
     border-bottom: 1px solid $line;
-    border-radius: 20px;
+    border-radius: 8px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   }
 }

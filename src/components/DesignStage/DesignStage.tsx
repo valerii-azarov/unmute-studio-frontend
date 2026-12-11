@@ -13,6 +13,7 @@ import { designTokens } from '../../design/designTokens';
 import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
+import { useSelectionConverge } from '../../hooks/useSelectionConverge';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { usePhotoDrop } from '../../hooks/usePhotoDrop';
 import { usePageThumbnails } from '../../hooks/usePageThumbnails';
@@ -21,12 +22,14 @@ import { useStageFileDrop } from '../../hooks/useStageFileDrop';
 import { useStageGuides } from '../../hooks/useStageGuides';
 import { useStageSelection } from '../../hooks/useStageSelection';
 import { useTransformerAttach } from '../../hooks/useTransformerAttach';
+import { HudTelemetry } from '../HudTelemetry/HudTelemetry';
 import { PageStrip } from '../PageStrip/PageStrip';
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import styles from './DesignStage.module.scss';
 
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia(layoutConfig.coarsePointerQuery).matches;
-const ANCHOR_SIZE = IS_TOUCH ? 22 : 11;
+const ANCHOR_SIZE = IS_TOUCH ? 18 : 9;
+const SELECTION_PADDING = IS_TOUCH ? 4 : 2;
 const MIN_BOX = 12;
 const DRAG_DISTANCE = IS_TOUCH ? 6 : 3;
 const MULTI_ANCHORS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -56,13 +59,16 @@ const TRANSFORMER_STYLE = {
   rotationSnapTolerance: 4,
   rotateAnchorOffset: IS_TOUCH ? 36 : 28,
   anchorSize: ANCHOR_SIZE,
-  anchorCornerRadius: ANCHOR_SIZE / 2,
-  anchorStroke: designTokens.PALETTES.dark.lime,
-  anchorFill: designTokens.PALETTES.dark.bg,
-  anchorStrokeWidth: 2,
+  anchorCornerRadius: 0,
+  anchorStroke: designTokens.PALETTES.dark.bg,
+  anchorFill: designTokens.PALETTES.dark.lime,
+  anchorStrokeWidth: 1,
   borderStroke: designTokens.PALETTES.dark.lime,
-  borderStrokeWidth: 1.5,
-  padding: IS_TOUCH ? 4 : 2,
+  borderStrokeWidth: 1,
+  padding: SELECTION_PADDING,
+  anchorStyleFunc: (anchor: Konva.Rect) => {
+    if (anchor.hasName('rotater')) anchor.cornerRadius(ANCHOR_SIZE / 2);
+  },
 };
 
 const keepMinimumBox = (oldBox: Box, newBox: Box) => {
@@ -78,6 +84,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const { document, selectedIds, selection, selected, editingId, setEditingId, updateElement } = useDesign();
   const { selectOnly, framingId, endCoalesce, pageIndex, pageOffset, pageCount } = useDesign();
   const boxRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const transformerRef = useRef<Konva.Transformer>(null);
   const gestureRef = useRef(0);
   const isDraggingRef = useRef(false);
@@ -111,6 +118,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const fileDrop = useStageFileDrop({ stageRef, photoDrop });
 
   useTransformerAttach({ transformerRef, stageRef, nodeIds: attachedIds, document, scale });
+  useSelectionConverge({ transformerRef, nodeIds: attachedIds, padding: SELECTION_PADDING });
 
   const startGesture = () => {
     gestureRef.current += 1;
@@ -168,8 +176,19 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
 
   return (
     <div className={styles.stage}>
+      <HudTelemetry
+        frameRef={frameRef}
+        selection={selection}
+        pageIndex={pageIndex}
+        pageCount={pageCount}
+        pageOffset={pageOffset}
+        width={width}
+        height={height}
+        scale={scale}
+      />
       <div ref={boxRef} className={styles.box}>
         <div
+          ref={frameRef}
           className={styles.frame}
           style={{ width: width * scale, height: height * scale }}
           data-vt-stage

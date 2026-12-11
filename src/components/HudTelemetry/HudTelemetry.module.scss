@@ -1,0 +1,105 @@
+@use '../../styles/tokens' as *;
+
+.telemetry {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: telemetry-in 700ms $ease-hud both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.frame,
+.selection,
+.selectionActive,
+.cursor {
+  @include hud-label;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.frame {
+  top: 12px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: $grey-2;
+
+  @media (min-width: $bp-desktop) {
+    top: 20px;
+    left: 28px;
+  }
+}
+
+.detail {
+  display: none;
+  white-space: pre;
+
+  @media (min-width: $bp-desktop) {
+    display: inline;
+  }
+}
+
+.signal {
+  width: 6px;
+  height: 6px;
+  background: $lime;
+  animation: signal 1.6s steps(2, jump-none) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.selection,
+.selectionActive {
+  top: 12px;
+  right: 16px;
+  display: inline-flex;
+  gap: 12px;
+
+  @media (min-width: $bp-desktop) {
+    top: 20px;
+    right: 28px;
+  }
+}
+
+.selectionActive {
+  color: $lime;
+}
+
+.rotation {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    display: inline;
+    color: $grey-2;
+  }
+}
+
+.cursor {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    display: block;
+    bottom: 20px;
+    left: 28px;
+    color: $grey-4;
+  }
+}
+
+@keyframes signal {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes telemetry-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.4em;
+  }
+}

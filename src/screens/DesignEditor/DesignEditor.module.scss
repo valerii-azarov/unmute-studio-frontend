@@ -63,11 +63,17 @@ $panel-width: 340px;
   display: flex;
   justify-content: center;
   min-height: 0;
-  padding: 12px 16px;
+  padding: 34px 16px 12px;
+  background:
+    url($hud-grid) center / 120px 120px,
+    $ink;
 
   @media (min-width: $bp-desktop) {
-    padding: 40px 48px 24px;
-    background: url($grain) $surface;
+    padding: 52px 48px 24px;
+    background:
+      url($hud-grid) center / 120px 120px,
+      url($grain),
+      $surface;
   }
 }
 
@@ -86,13 +92,28 @@ $panel-width: 340px;
 
 .panel {
   grid-area: panel;
+  position: relative;
   max-height: 46dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 18px 16px 20px;
   border-top: 1px solid $line;
-  border-radius: 22px 22px 0 0;
   background: $surface-raised;
+  @include hud-scanline;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16px;
+    width: 32px;
+    height: 1px;
+    background: $lime;
+  }
+
+  > * {
+    @include hud-reveal;
+  }
 
   @media (min-width: $bp-desktop) {
     width: $panel-width;
@@ -100,8 +121,12 @@ $panel-width: 340px;
     padding: 24px;
     border-top: 0;
     border-right: 1px solid $line;
-    border-radius: 0;
     background: $ink;
+
+    &::before {
+      top: 0;
+      left: 24px;
+    }
   }
 
   &[hidden] {

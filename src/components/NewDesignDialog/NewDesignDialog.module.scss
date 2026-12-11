@@ -30,7 +30,7 @@
   min-height: 64px;
   padding: 12px 14px;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: $hud-radius;
   background: $surface;
   color: $paper;
   text-align: left;

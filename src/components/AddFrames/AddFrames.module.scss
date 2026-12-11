@@ -23,7 +23,7 @@
   min-height: $touch-target;
   padding: 0;
   border: 1px solid $line;
-  border-radius: 12px;
+  border-radius: $hud-radius;
   background: $surface;
   cursor: pointer;
   transition: border-color 200ms $ease-out;

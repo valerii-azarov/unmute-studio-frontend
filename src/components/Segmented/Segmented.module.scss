@@ -16,7 +16,7 @@
   padding: 3px;
   background: $surface;
   border: 1px solid $line;
-  border-radius: 999px;
+  border-radius: $hud-radius;
 }
 
 .segment,
@@ -30,7 +30,7 @@
     min-height: $touch-target;
   }
   border: 0;
-  border-radius: 999px;
+  border-radius: $hud-radius;
   background: transparent;
   font-size: 13px;
   font-weight: 600;

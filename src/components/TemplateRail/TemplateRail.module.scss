@@ -76,7 +76,7 @@
   margin-bottom: 8px;
   aspect-ratio: 4 / 5;
   border: 1px solid $line;
-  border-radius: 16px;
+  border-radius: $hud-radius;
   background: var(--art-bg);
   transition:
     transform 0.35s $ease-out,

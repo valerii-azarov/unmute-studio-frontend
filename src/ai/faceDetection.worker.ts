@@ -13,6 +13,7 @@ const SCORE_SIZE = 2;
 
 ort.env.wasm.wasmPaths = { wasm: wasmPath };
 ort.env.wasm.numThreads = 1;
+ort.env.logLevel = 'error';
 
 let sessionPromise: Promise<ort.InferenceSession> | null = null;
 

@@ -13,7 +13,7 @@
 
   overflow: visible;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: $hud-radius;
   background: $surface;
   cursor: crosshair;
   touch-action: none;

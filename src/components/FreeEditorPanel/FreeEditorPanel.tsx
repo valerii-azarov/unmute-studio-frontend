@@ -83,7 +83,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   if (!activeTab) return null;
 
   return (
-    <section className={styles.tab} aria-label={texts.tabs[activeTab]}>
+    <section key={activeTab} className={styles.tab} aria-label={texts.tabs[activeTab]}>
       <div className={styles.head}>
         <h2 className={styles.title}>{texts.tabs[activeTab]}</h2>
         <button type="button" className={styles.close} onClick={onClose} aria-label={texts.close} title={texts.close}>
