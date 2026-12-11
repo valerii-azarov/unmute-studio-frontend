@@ -20,6 +20,11 @@ const UserMenu = () => {
     closeMenu();
     routeUtils.openFromHome({ name: 'profile', params: {} });
   };
+
+  const handleOpenSubscription = () => {
+    closeMenu();
+    routeUtils.openFromHome({ name: 'subscription', params: {} });
+  };
   useClickOutside(menuRef, closeMenu, isOpen);
   useEscapeKey(closeMenu, isOpen);
 
@@ -56,6 +61,13 @@ const UserMenu = () => {
           </div>
           <button type="button" className={styles.profileLink} onClick={handleOpenProfile}>
             {ui.auth.profile}
+            <span className={styles.profileArrow} aria-hidden="true" />
+          </button>
+          <button type="button" className={styles.profileLink} onClick={handleOpenSubscription}>
+            <span className={styles.linkLabel}>
+              {ui.auth.subscription}
+              <span className={styles.linkBadge}>{ui.auth.subscriptionBadge}</span>
+            </span>
             <span className={styles.profileArrow} aria-hidden="true" />
           </button>
           <p className={styles.note}>{ui.auth.accountNote}</p>

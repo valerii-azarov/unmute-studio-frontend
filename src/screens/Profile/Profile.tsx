@@ -1,43 +1,27 @@
-import { Eyebrow } from '../../brand/Eyebrow/Eyebrow';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { HudFrame } from '../../components/HudFrame/HudFrame';
+import { PageTopbar } from '../../components/PageTopbar/PageTopbar';
 import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
+import { SectionHeader } from '../../components/SectionHeader/SectionHeader';
 import { SignOutButton } from '../../components/SignOutButton/SignOutButton';
-import { Topbar } from '../../components/Topbar/Topbar';
 import { ui } from '../../content/ui';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesigns } from '../../hooks/useDesigns';
-import { useIsScrolled } from '../../hooks/useIsScrolled';
+import { useSubscription } from '../../hooks/useSubscription';
 import { useUserTemplates } from '../../hooks/useUserTemplates';
 import { routeUtils } from '../../routes/utils/routeUtils';
+import { subscriptionUtils } from '../../subscription/subscriptionUtils';
 import { authUtils } from '../../utils/authUtils';
 import { profileUtils } from './utils/profileUtils';
 import styles from './Profile.module.scss';
 
 const HERO_WAVE = { barWidth: 3, gap: 7 };
 
-type SectionHeaderProps = {
-  eyebrow: string;
-  hint: string;
-};
-
-const SectionHeader = ({ eyebrow, hint }: SectionHeaderProps) => {
-  return (
-    <div className={styles.sectionHeader}>
-      <Eyebrow marked className={styles.eyebrow}>
-        {eyebrow}
-      </Eyebrow>
-      <span className={styles.rule} aria-hidden="true" />
-      <p className={styles.sectionHint}>{hint}</p>
-    </div>
-  );
-};
-
 const Profile = () => {
   const { user, signOut } = useAuth();
   const { designs, status } = useDesigns();
   const { templates } = useUserTemplates();
-  const isScrolled = useIsScrolled();
+  const subscription = useSubscription();
   const texts = ui.profile;
 
   if (!user) return null;
@@ -48,18 +32,17 @@ const Profile = () => {
   const sinceLabel = profileUtils.getSinceLabel(user.metadata.creationTime);
   const isLoading = status === 'loading';
   const stats = profileUtils.getStats(designs, templates.length);
+  const planLabel = subscriptionUtils.getPlanLabel({
+    isLoading: subscription.status === 'loading',
+    isGifted: subscription.isGifted,
+  });
+  const planBadge = subscription.isGifted ? ui.subscription.giftBadge : ui.subscription.betaBadge;
+
+  const handleOpenSubscription = () => routeUtils.openFromHome({ name: 'subscription', params: {} });
 
   return (
     <div className={styles.profile} data-screen="profile">
-      <header className={styles.topbar} data-scrolled={isScrolled}>
-        <div className={styles.topbarInner}>
-          <Topbar />
-          <button type="button" className={styles.back} onClick={routeUtils.goHome}>
-            <span className={styles.backArrow} aria-hidden="true" />
-            {texts.back}
-          </button>
-        </div>
-      </header>
+      <PageTopbar backLabel={texts.back} onBack={routeUtils.goHome} />
 
       <main className={styles.main}>
         <section className={styles.hero}>
@@ -94,6 +77,21 @@ const Profile = () => {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className={styles.section}>
+          <SectionHeader eyebrow={texts.subscriptionEyebrow} hint={texts.subscriptionHint} />
+          <button type="button" className={styles.plan} onClick={handleOpenSubscription}>
+            <span className={styles.planHead}>
+              <span className={styles.planName}>{ui.subscription.title}</span>
+              <span className={styles.planBadge}>{planBadge}</span>
+            </span>
+            <span className={styles.planLabel}>{planLabel}</span>
+            <span className={styles.planOpen}>
+              {texts.subscriptionOpen}
+              <span className={styles.planArrow} aria-hidden="true" />
+            </span>
+          </button>
         </section>
 
         <section className={styles.section}>

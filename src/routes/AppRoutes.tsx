@@ -8,6 +8,7 @@ const SCREENS: Record<RouteName, (route: Route) => ReactNode> = {
   design: (route) => <screens.DesignEditor key={route.params.id} designId={route.params.id} />,
   classic: () => <screens.Editor />,
   profile: () => <screens.Profile />,
+  subscription: () => <screens.Subscription />,
   login: () => <Login />,
 };
 

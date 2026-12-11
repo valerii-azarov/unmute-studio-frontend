@@ -1,0 +1,208 @@
+@use '../../styles/tokens' as *;
+
+.subscription {
+  --fg: #{$paper};
+  --fg-2: #{$grey-3};
+  --lime: #{$lime};
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+
+  @media (min-width: $bp-desktop) {
+    gap: 64px;
+    padding: 48px 40px 64px;
+  }
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0 -8px;
+  padding: 28px 20px 20px;
+  overflow: clip;
+
+  @media (min-width: $bp-desktop) {
+    gap: 36px;
+    margin: 0 -16px;
+    padding: 36px 36px 28px;
+  }
+}
+
+.meta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.index,
+.status {
+  @include hud-caption;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: $lime;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $lime;
+}
+
+.heading {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.greeting {
+  margin: 0 0 -6px;
+  font-family: $font-script;
+  font-size: 30px;
+  line-height: 1;
+  color: $lime;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+
+  @media (min-width: $bp-desktop) {
+    font-size: 40px;
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: min(14vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+
+  @media (min-width: $bp-desktop) {
+    font-size: min(9vw, 112px);
+  }
+}
+
+.lead {
+  max-width: 520px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: $grey-2;
+}
+
+.current {
+  position: relative;
+  align-self: flex-start;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid $line;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $paper;
+
+  &[data-gifted='true'] {
+    border-color: $lime;
+    background: $lime;
+    color: $ink;
+  }
+}
+
+.wave {
+  position: relative;
+  height: 40px;
+
+  @media (min-width: $bp-desktop) {
+    height: 56px;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  @media (min-width: $bp-desktop) {
+    gap: 24px;
+  }
+}
+
+.plans {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > [data-featured='true'] {
+    order: -1;
+  }
+
+  @media (min-width: $bp-tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    > [data-featured='true'] {
+      order: 0;
+    }
+  }
+}
+
+.faq {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.faqItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px dashed $line;
+  border-radius: 18px;
+}
+
+.question {
+  margin: 0;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.answer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $grey-3;
+}

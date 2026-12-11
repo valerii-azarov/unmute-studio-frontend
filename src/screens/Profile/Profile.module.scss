@@ -14,76 +14,6 @@ $disk-shift: 14px;
   flex-direction: column;
 }
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: $z-menu;
-  border-bottom: 1px solid transparent;
-  background: rgba($ink, 0);
-  transition:
-    background-color 300ms $ease-out,
-    border-color 300ms $ease-out,
-    backdrop-filter 300ms $ease-out;
-
-  &[data-scrolled='true'] {
-    border-bottom-color: $line;
-    background: rgba($ink, 0.72);
-    backdrop-filter: blur(16px);
-  }
-}
-
-.topbarInner {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 10px 16px;
-
-  @media (min-width: $bp-desktop) {
-    padding: 14px 40px;
-  }
-}
-
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: $touch-target;
-  padding: 0 16px;
-  border: 1px solid $line;
-  border-radius: 999px;
-  background: rgba($surface, 0.6);
-  color: $paper;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    border-color 250ms $ease-out,
-    background-color 250ms $ease-out;
-
-  &:hover {
-    border-color: $grey-4;
-    background: $surface-raised;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 3px;
-  }
-}
-
-.backArrow {
-  width: 8px;
-  height: 8px;
-  border-bottom: 1.5px solid $lime;
-  border-left: 1.5px solid $lime;
-  transform: rotate(45deg);
-}
-
 .main {
   flex: 1;
   display: flex;
@@ -246,29 +176,6 @@ $disk-shift: 14px;
   }
 }
 
-.sectionHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
-.rule {
-  flex: 1 1 40px;
-  height: 1px;
-  background: $line;
-}
-
-.eyebrow {
-  font-size: 12px;
-}
-
-.sectionHint {
-  margin: 0;
-  font-size: 13px;
-  color: $grey-3;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -329,6 +236,83 @@ $disk-shift: 14px;
   [data-stat='designs'] > & {
     color: $ink;
   }
+}
+
+.plan {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid $lime;
+  border-radius: 22px;
+  background: $surface;
+  color: $paper;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 250ms $ease-out;
+
+  &:hover {
+    background: $surface-raised;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
+  }
+
+  @media (min-width: $bp-desktop) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 32px;
+    padding: 24px 28px;
+  }
+}
+
+.planHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.planName {
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.planBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: $lime;
+  @include hud-caption;
+  font-size: 9px;
+  color: $ink;
+}
+
+.planLabel {
+  font-size: 14px;
+  line-height: 1.45;
+  color: $grey-2;
+}
+
+.planOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $lime;
+}
+
+.planArrow {
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid $lime;
+  border-right: 1.5px solid $lime;
+  transform: rotate(45deg);
 }
 
 .account {

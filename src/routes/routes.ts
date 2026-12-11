@@ -1,4 +1,4 @@
-type RouteName = 'home' | 'design' | 'classic' | 'profile' | 'login';
+type RouteName = 'home' | 'design' | 'classic' | 'profile' | 'subscription' | 'login';
 
 type RouteAccess = 'private' | 'guest';
 
@@ -17,6 +17,7 @@ const ROUTES: Record<RouteName, RouteConfig> = {
   design: { path: '/design/:id', access: 'private' },
   classic: { path: '/classic', access: 'private' },
   profile: { path: '/profile', access: 'private' },
+  subscription: { path: '/subscription', access: 'private' },
   login: { path: '/login', access: 'guest' },
 };
 

@@ -167,6 +167,21 @@ $avatar-large-size: 44px;
   }
 }
 
+.linkLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.linkBadge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $lime;
+  @include hud-caption;
+  font-size: 9px;
+  color: $ink;
+}
+
 .profileArrow {
   width: 8px;
   height: 8px;
