@@ -1,11 +1,22 @@
 const PLAN_IDS = ['free', 'lite', 'pro'] as const;
 
+const PLAN_FEATURES = [
+  'fullPhotoEditor',
+  'carousel',
+  'brush',
+  'userTemplates',
+  'backgroundStyles',
+  'cloudDesigns',
+  'personInFront',
+] as const;
+
 type PlanId = (typeof PLAN_IDS)[number];
 
-type PlanFeature =
-  'fullPhotoEditor' | 'carousel' | 'brush' | 'userTemplates' | 'backgroundStyles' | 'cloudDesigns' | 'personInFront';
+type PlanFeature = (typeof PLAN_FEATURES)[number];
 
 const isPlanId = (value: unknown): value is PlanId => PLAN_IDS.some((plan) => plan === value);
 
+const isPlanFeature = (value: unknown): value is PlanFeature => PLAN_FEATURES.some((feature) => feature === value);
+
 export type { PlanFeature, PlanId };
-export { PLAN_IDS, isPlanId };
+export { PLAN_IDS, isPlanFeature, isPlanId };
