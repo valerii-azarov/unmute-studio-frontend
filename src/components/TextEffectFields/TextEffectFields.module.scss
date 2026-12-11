@@ -19,7 +19,18 @@
 .choice,
 .choiceActive {
   @include tool-button;
+  position: relative;
   padding: 8px 6px;
+
+  &[data-locked='true'] {
+    color: $grey-3;
+  }
+}
+
+.pro {
+  position: absolute;
+  top: -7px;
+  right: -4px;
 }
 
 .choiceActive {
