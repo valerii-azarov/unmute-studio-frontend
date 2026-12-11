@@ -6,6 +6,7 @@ import { elementFactory } from '../design/elementFactory';
 import { DEFAULT_FILTER_STRENGTH } from '../photo/photoFilters';
 import { DEFAULT_DECOR, DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
 import { photoRegionUtils } from '../photo/photoRegionUtils';
+import { usePlanAccess } from './usePlanAccess';
 import type {
   AdjustmentKey,
   AspectId,
@@ -50,6 +51,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const image = useImageElement(element.src);
   const history = usePhotoEditHistory(photoEditUtils.normalize(element.edits));
   const [tab, setTab] = useState<PhotoTab>('light');
+  const access = usePlanAccess();
   const [isComparing, setIsComparing] = useState(false);
   const [isSplitView, setIsSplitView] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -206,12 +208,17 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     if (image) onDone(photoEditUtils.isDefault(edits) ? undefined : edits);
   };
 
+  const chooseTab = (nextTab: PhotoTab) => {
+    if (access.canUsePhotoTab(nextTab)) setTab(nextTab);
+    else access.requestUpgrade('fullPhotoEditor');
+  };
+
   usePhotoEditorShortcuts({
     onDone: done,
     onAuto: applyAuto,
     onToggleSplit: toggleSplitView,
     onToggleHelp: toggleShortcuts,
-    onTab: setTab,
+    onTab: chooseTab,
     onCompare: setIsComparing,
   });
 
@@ -226,7 +233,9 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     isShortcutsOpen,
     canUndo: history.canUndo,
     canRedo: history.canRedo,
-    setTab,
+    canUseTab: access.canUsePhotoTab,
+    fullEditorPlan: access.getRequiredPlan('fullPhotoEditor'),
+    chooseTab,
     setIsComparing,
     toggleSplitView,
     toggleShortcuts,

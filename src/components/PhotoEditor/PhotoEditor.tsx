@@ -20,6 +20,7 @@ import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
 import { PhotoShortcuts } from '../PhotoShortcuts/PhotoShortcuts';
 import { PhotoStyleTools } from '../PhotoStyleTools/PhotoStyleTools';
 import { PhotoToningTools } from '../PhotoToningTools/PhotoToningTools';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './PhotoEditor.module.scss';
 
 type PhotoEditorProps = {
@@ -250,11 +251,12 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
               className={styles.tab}
               aria-selected={tab === item}
               onClick={(event) => {
-                editor.setTab(item);
+                editor.chooseTab(item);
                 event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
               }}
             >
               {texts.tabs[item]}
+              {!editor.canUseTab(item) && <ProMark plan={editor.fullEditorPlan} className={styles.tabMark} />}
             </button>
           ))}
         </div>

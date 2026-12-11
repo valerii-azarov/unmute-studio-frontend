@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ui } from '../../content/ui';
 import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './PageStrip.module.scss';
 
@@ -23,7 +24,21 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
   const pagesRef = useRef<HTMLDivElement>(null);
   const texts = ui.freeMode.pages;
   const pages = Array.from({ length: pageCount }, (_, index) => index);
+  const access = usePlanAccess();
   const canAdd = pageUtils.canAddPage(document);
+  const isPlanLimit = canAdd && pageCount >= access.pageLimit;
+  const carouselPlan = access.getRequiredPlan('carousel');
+
+  const handleAddPage = () => {
+    if (isPlanLimit) access.requestUpgrade('carousel');
+    else addPage();
+  };
+
+  const handleDuplicatePage = () => {
+    if (isPlanLimit) access.requestUpgrade('carousel');
+    else duplicatePage();
+  };
+
   const hasPages = pageCount > 1;
   const actions: PageAction[] = [
     {
@@ -50,7 +65,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
         </>
       ),
       isDisabled: !canAdd,
-      onClick: duplicatePage,
+      onClick: handleDuplicatePage,
     },
     {
       key: 'remove',
@@ -95,11 +110,11 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
           );
         })}
         {canAdd && (
-          <button type="button" className={styles.add} aria-label={texts.add} title={texts.add} onClick={addPage}>
+          <button type="button" className={styles.add} aria-label={texts.add} title={texts.add} onClick={handleAddPage}>
             <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            <ProMark className={styles.pro} />
+            {isPlanLimit && <ProMark plan={carouselPlan} className={styles.pro} />}
           </button>
         )}
       </div>

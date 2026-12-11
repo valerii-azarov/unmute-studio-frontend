@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ui } from '../../content/ui';
 import type { ElementPatch, ImageElement } from '../../design/types';
 import { useBackgroundRemoval, type RemovalStatus } from '../../hooks/useBackgroundRemoval';
-import { useSubscription } from '../../hooks/useSubscription';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { CutoutBrush } from '../CutoutBrush/CutoutBrush';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './BackgroundRemovalButton.module.scss';
@@ -20,9 +20,9 @@ type BackgroundRemovalButtonProps = {
 
 const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonProps) => {
   const removal = useBackgroundRemoval({ element, onChange });
-  const { plan } = useSubscription();
+  const access = usePlanAccess();
   const [isBrushOpen, setIsBrushOpen] = useState(false);
-  const canBrush = plan === 'pro';
+  const canBrush = access.can('brush');
   const texts = ui.ai.removeBackground;
   const busyLabel = removal.status === 'loadingModel' ? texts.loadingModel : texts.working;
   const label = removal.isBusy ? busyLabel : texts.action;
@@ -32,6 +32,11 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
       ? null
       : `${texts.remaining} ${removal.remaining} ${texts.remainingOf} ${removal.limit} ${texts.remainingPeriod}`;
 
+  const handleOpenBrush = () => {
+    if (canBrush) setIsBrushOpen(true);
+    else access.requestUpgrade('brush');
+  };
+
   const handleBrushDone = (src: string) => {
     onChange({ src });
     setIsBrushOpen(false);
@@ -40,15 +45,14 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
   if (removal.canRestore && element.originalSrc) {
     return (
       <div className={styles.group}>
-        <button type="button" className={styles.button} disabled={!canBrush} onClick={() => setIsBrushOpen(true)}>
+        <button type="button" className={styles.button} onClick={handleOpenBrush}>
           <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M14.5 4.5l5 5-8.5 8.5h-5v-5z" />
             <path d="M12 7l5 5" />
           </svg>
           <span className={styles.label}>{ui.cutoutBrush.open}</span>
-          <ProMark />
+          {!canBrush && <ProMark plan={access.getRequiredPlan('brush')} />}
         </button>
-        {!canBrush && <p className={styles.hint}>{ui.cutoutBrush.proOnly}</p>}
         <button type="button" className={styles.restore} onClick={removal.restore}>
           {texts.restore}
         </button>

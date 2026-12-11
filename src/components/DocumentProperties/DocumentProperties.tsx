@@ -1,6 +1,7 @@
 import { FORMAT_OPTIONS, THEME_OPTIONS } from '../../content/options';
 import type { Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
+import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { ProMark } from '../ProMark/ProMark';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './DocumentProperties.module.scss';
@@ -26,6 +27,14 @@ const DocumentProperties = ({
   onSaveTemplate,
   templateNotice,
 }: DocumentPropertiesProps) => {
+  const access = usePlanAccess();
+  const canSaveTemplate = access.can('userTemplates');
+
+  const handleSaveTemplate = () => {
+    if (canSaveTemplate) onSaveTemplate();
+    else access.requestUpgrade('userTemplates');
+  };
+
   return (
     <section className={styles.group}>
       <div className={styles.row}>
@@ -39,9 +48,9 @@ const DocumentProperties = ({
         </button>
       </div>
       <p className={styles.hint}>{ui.freeMode.hint}</p>
-      <button type="button" className={styles.saveTemplate} onClick={onSaveTemplate}>
+      <button type="button" className={styles.saveTemplate} onClick={handleSaveTemplate}>
         {ui.freeMode.userTemplate.save}
-        <ProMark />
+        {!canSaveTemplate && <ProMark plan={access.getRequiredPlan('userTemplates')} />}
       </button>
       {templateNotice && (
         <p className={styles.notice} role="status">

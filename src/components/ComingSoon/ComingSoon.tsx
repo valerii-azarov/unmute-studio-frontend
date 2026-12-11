@@ -11,14 +11,14 @@ type ComingSoonProps = {
 const ComingSoon = ({ tab }: ComingSoonProps) => {
   const texts = ui.editorTabs;
   const { intro, items } = texts.soonTabs[tab];
-  const isPro = proFeatures.isProTab(tab);
+  const tabPlan = proFeatures.getTabPlan(tab);
 
   return (
     <section className={styles.soon} aria-label={texts.soonTitle}>
       <div className={styles.lead}>
         <span className={styles.badges}>
           <span className={styles.status}>{texts.soon}</span>
-          {isPro && <ProMark className={styles.pro} />}
+          {tabPlan && <ProMark plan={tabPlan} className={styles.pro} />}
         </span>
         <p className={styles.intro}>{intro}</p>
       </div>

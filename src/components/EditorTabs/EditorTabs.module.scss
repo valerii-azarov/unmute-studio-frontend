@@ -78,7 +78,7 @@
 .pro {
   position: absolute;
   top: 4px;
-  left: calc(50% + 6px);
+  right: max(2px, calc(50% - 32px));
 }
 
 .icon {

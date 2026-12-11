@@ -1,7 +1,7 @@
 import { subscriptionConfig } from '../config/subscriptionConfig';
 import { ui } from '../content/ui';
 import type { Grant } from './grantUtils';
-import type { PlanId } from './planTypes';
+import { PLAN_IDS, type PlanFeature, type PlanId } from './planTypes';
 import type { SubscriptionSettings } from './settingsUtils';
 
 type PlanInput = {
@@ -26,11 +26,20 @@ const getPlanLabel = ({ plan, isGifted, isLoading }: PlanLabelInput) => {
 
 const getRemovalLimit = (plan: PlanId) => subscriptionConfig.backgroundRemovalLimits[plan];
 
+const getRequiredPlan = (feature: PlanFeature) => subscriptionConfig.featurePlans[feature];
+
+const hasPlan = (plan: PlanId, requiredPlan: PlanId) => PLAN_IDS.indexOf(plan) >= PLAN_IDS.indexOf(requiredPlan);
+
+const hasFeature = (plan: PlanId, feature: PlanFeature) => hasPlan(plan, getRequiredPlan(feature));
+
 const subscriptionUtils = {
   giftBadge: ui.subscription.giftBadge,
   getPlan,
   getPlanLabel,
   getRemovalLimit,
+  getRequiredPlan,
+  hasPlan,
+  hasFeature,
 };
 
 export { subscriptionUtils };

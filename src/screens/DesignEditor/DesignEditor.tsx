@@ -2,6 +2,7 @@ import { Suspense, useState } from 'react';
 import { EditorHeader } from '../../components/EditorHeader/EditorHeader';
 import { EditorLoading } from '../../components/EditorLoading/EditorLoading';
 import { ProBadge } from '../../components/ProBadge/ProBadge';
+import { UpgradePrompt } from '../../components/UpgradePrompt/UpgradePrompt';
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
 import { useLeaveEditor } from '../../hooks/useLeaveEditor';
@@ -29,6 +30,7 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
         <EditorHeader title={title || ui.home.untitled} isBeta saveStatus={saveStatus} onBack={editor.leave} />
         <ProBadge onOpenPlans={handleOpenPlans} />
       </header>
+      <UpgradePrompt />
 
       <Suspense fallback={<EditorLoading className={styles.stage} />}>
         <FreeEditor

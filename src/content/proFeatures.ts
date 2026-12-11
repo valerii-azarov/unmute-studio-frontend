@@ -1,20 +1,20 @@
+import type { PlanId } from '../subscription/planTypes';
 import type { EditorTab } from './types';
 
-const PRO_TABS: EditorTab[] = [
-  'ai',
-  'brand',
-  'video',
-  'audio',
-  'motion',
-  'resize',
-  'check',
-  'planner',
-  'comments',
-  'bio',
-];
+const TAB_PLANS: Partial<Record<EditorTab, PlanId>> = {
+  brand: 'lite',
+  video: 'pro',
+  audio: 'pro',
+  motion: 'pro',
+  resize: 'pro',
+  check: 'pro',
+  planner: 'pro',
+  comments: 'pro',
+  bio: 'pro',
+};
 
 const proFeatures = {
-  isProTab: (tab: EditorTab) => PRO_TABS.includes(tab),
+  getTabPlan: (tab: EditorTab) => TAB_PLANS[tab] ?? null,
 };
 
 export { proFeatures };

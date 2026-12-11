@@ -231,6 +231,10 @@ $panel-width: 400px;
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   flex: 1 0 auto;
   min-height: 36px;
   padding: 0 14px;
@@ -295,4 +299,8 @@ $panel-width: 400px;
   .editor {
     animation: none;
   }
+}
+
+.tabMark {
+  font-size: 7px;
 }
