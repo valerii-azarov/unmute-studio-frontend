@@ -29,6 +29,8 @@ type SoonTab =
 
 type EditorTab = 'design' | 'elements' | 'text' | 'photos' | 'layers' | SoonTab;
 
+type AiGuideStep = 'remove' | 'backdrop' | 'front';
+
 type Values = Record<string, string>;
 
 type Photo = {
@@ -69,12 +71,13 @@ type TemplateViewProps = {
 };
 
 export type {
+  AiGuideStep,
   EditorTab,
-  SoonTab,
   FieldData,
   Format,
   FormatData,
   Photo,
+  SoonTab,
   TemplateContent,
   TemplateId,
   TemplateViewProps,

@@ -1,0 +1,44 @@
+@use '../../styles/tokens' as *;
+
+.illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.transparent {
+  fill: $surface;
+}
+
+.checker {
+  fill: rgba($grey-4, 0.55);
+}
+
+.lime {
+  fill: $lime;
+}
+
+.photo {
+  fill: $grey-4;
+}
+
+.word {
+  fill: $lime;
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 46px;
+  letter-spacing: -0.04em;
+}
+
+.person {
+  fill: $paper;
+}
+
+.personOnLime {
+  fill: $ink;
+}
+
+.frame {
+  fill: none;
+  stroke: $line;
+}

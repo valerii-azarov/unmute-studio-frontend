@@ -1,3 +1,29 @@
+import type { AiGuideStep } from './types';
+
+const AI_GUIDE_STEPS: AiGuideItem[] = [
+  {
+    id: 'remove',
+    title: 'Прибери фон',
+    text: 'ШІ знаходить людину на фото й вирізає її. Найкраще — коли людину добре видно.',
+  },
+  {
+    id: 'backdrop',
+    title: 'Розмий або зафарбуй',
+    text: 'Фон за людиною — розмитий або фірмового кольору. Ліміт на це не витрачається.',
+  },
+  {
+    id: 'front',
+    title: 'Сховай текст за людиною',
+    text: 'Увімкни «Текст за людиною» й посунь заголовок на фото — голова перекриє літери.',
+  },
+];
+
+type AiGuideItem = {
+  id: AiGuideStep;
+  title: string;
+  text: string;
+};
+
 const ui = {
   instagram: '@unmute.ua',
   instagramUrl: 'https://www.instagram.com/unmute.ua/',
@@ -1031,6 +1057,25 @@ const ui = {
       remainingPeriod: 'цього місяця',
     },
     sectionLabel: 'ШІ на пристрої',
+    guideOpen: 'Як це працює?',
+    guide: {
+      title: 'Як працює ШІ',
+      eyebrow: 'ШІ на пристрої',
+      illustrationWord: 'ТИ',
+      steps: AI_GUIDE_STEPS,
+      privacy: 'Фото не покидає твій пристрій: ШІ завантажується один раз і працює просто на телефоні.',
+      limitsTitle: 'Прибрати фон на місяць',
+      unlimited: 'безліміт',
+      done: 'Зрозуміло',
+    },
+    nextSteps: {
+      title: 'Що далі?',
+      text: 'Фон прибрано. Спробуй:',
+      blur: 'Розмити фон',
+      front: 'Текст за людиною',
+      brush: 'Підправити пензлем',
+      close: 'Сховати підказку',
+    },
     personFront: {
       label: 'Текст за людиною',
       hint: 'Людина тепер поверх тексту й інших елементів. Посунь заголовок за неї — і голова перекриє літери.',

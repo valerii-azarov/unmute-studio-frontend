@@ -36,20 +36,6 @@
   }
 }
 
-.section {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  @include field-label;
-}
-
-.sectionIcon {
-  width: 10px;
-  height: 10px;
-  fill: $lime;
-}
-
 .label {
   min-width: 0;
 }

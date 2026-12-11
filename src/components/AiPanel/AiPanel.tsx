@@ -5,6 +5,7 @@ import { photoRefUtils } from '../../designs/photoRefUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { isPlanFeature } from '../../subscription/planTypes';
+import { AiSectionHeader } from '../AiSectionHeader/AiSectionHeader';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './AiPanel.module.scss';
@@ -28,6 +29,7 @@ const AiPanel = () => {
 
   return (
     <div className={styles.panel}>
+      <AiSectionHeader />
       <section className={styles.ready}>
         <ul className={styles.tools}>
           {tools.map((tool) => (

@@ -1,0 +1,115 @@
+@use '../../styles/tokens' as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.eyebrow {
+  margin-top: -12px;
+  @include field-label;
+  color: $lime;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.picture {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.number {
+  @include field-label;
+  color: $lime;
+}
+
+.name {
+  color: $paper;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.text {
+  margin: 0;
+  color: $grey-2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+}
+
+.limitsTitle {
+  @include field-label;
+}
+
+.limitList {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.limit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid $line;
+  border-radius: 12px;
+}
+
+.limitName {
+  color: $grey-3;
+  font-size: 12px;
+}
+
+.limitValue {
+  color: $paper;
+  font-family: $font-display;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.privacy {
+  margin: 0;
+  color: $grey-3;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.done {
+  @include primary-tool-button;
+  width: 100%;
+}

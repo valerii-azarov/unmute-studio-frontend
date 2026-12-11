@@ -1,0 +1,41 @@
+@use '../../styles/tokens' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  @include field-label;
+}
+
+.icon {
+  width: 10px;
+  height: 10px;
+  fill: $lime;
+}
+
+.guide {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: $grey-2;
+  font-family: $font-body;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: $grey-4;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: $lime;
+    text-decoration-color: $lime;
+  }
+}
