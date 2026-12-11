@@ -5,6 +5,7 @@ import type { ElementPatch } from '../../design/types';
 import { useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
+import { PatternNode } from '../../canvas/PatternNode/PatternNode';
 import { personFrontUtils } from '../../design/personFrontUtils';
 import { elementNodeUtils } from '../../canvas/ElementNode/utils/elementNodeUtils';
 import { layoutConfig } from '../../config/layoutConfig';
@@ -235,6 +236,14 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
           >
             <Layer x={-pageOffset} clipX={pageOffset} clipY={0} clipWidth={width} clipHeight={height}>
               <Rect name="background" width={width * pageCount} height={height} fill={palette[document.background]} />
+              {document.backgroundPattern && (
+                <PatternNode
+                  pattern={document.backgroundPattern}
+                  color={palette[document.backgroundPattern.color]}
+                  width={width * pageCount}
+                  height={height}
+                />
+              )}
               {document.elements.map((element) => {
                 return (
                   <Group

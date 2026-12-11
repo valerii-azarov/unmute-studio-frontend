@@ -2,6 +2,7 @@ import type { EditorTab, Format, Theme } from '../../content/types';
 import { ui } from '../../content/ui';
 import { AddElements } from '../AddElements/AddElements';
 import { AiPanel } from '../AiPanel/AiPanel';
+import { BackgroundPanel } from '../BackgroundPanel/BackgroundPanel';
 import { ComingSoon } from '../ComingSoon/ComingSoon';
 import { DesignPanel } from '../DesignPanel/DesignPanel';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
@@ -46,6 +47,8 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
         return <TextPanel />;
       case 'photos':
         return <PhotoPanel />;
+      case 'background':
+        return <BackgroundPanel />;
       case 'layers':
         return <LayersPanel />;
       case 'ai':

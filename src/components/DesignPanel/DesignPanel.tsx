@@ -13,7 +13,6 @@ import { ThemeCards } from '../ThemeCards/ThemeCards';
 import styles from './DesignPanel.module.scss';
 
 const TEXTS = ui.freeMode.design;
-const BACKGROUND_TOKENS: ColorToken[] = ['bg', 'fg', 'lime', 'fg-2', 'fg-3', 'line'];
 
 type DesignPanelProps = {
   onFormatChange: (format: Format) => void;
@@ -56,7 +55,7 @@ const DesignPanel = (props: DesignPanelProps) => {
           label={TEXTS.background.label}
           value={document.background}
           palette={palette}
-          tokens={BACKGROUND_TOKENS}
+          tokens={designTokens.BACKGROUND_TOKENS}
           onChange={handleBackground}
         />
       </PanelSection>

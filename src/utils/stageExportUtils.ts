@@ -152,7 +152,7 @@ const getPageParts = (stage: Konva.Stage, document: DesignDocument, index: numbe
   const pageNodes = stage.find(`.${pageUtils.getPageNodeName(index)}`);
   const images = pageNodes.flatMap((node) => (node instanceof Konva.Container ? node.find<Konva.Image>('Image') : []));
   const sources = images.map((node) => node.image());
-  return [document.format, document.theme, document.background, ...elements, ...sources];
+  return [document.format, document.theme, document.background, document.backgroundPattern, ...elements, ...sources];
 };
 
 const isSameParts = (parts: unknown[], previous: unknown[] | undefined) => {

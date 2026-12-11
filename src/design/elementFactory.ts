@@ -37,6 +37,7 @@ const QR_DEFAULT_VALUE = 'https://instagram.com/unmute.ua';
 const TABLE_WIDTH = 820;
 const TABLE_FONT_SIZE = 30;
 const TEXT_GROUP_GAP = 28;
+const DIMMER_OPACITY = 0.5;
 
 type ShapePreset =
   | 'rect'
@@ -205,6 +206,25 @@ const createBackgroundImage = (image: LoadedImage, document: DesignDocument): Im
   };
 };
 
+const createDimmer = (document: DesignDocument): ShapeElement => {
+  const { width, height } = FORMATS[document.format];
+  return {
+    x: 0,
+    y: 0,
+    width,
+    height,
+    rotation: 0,
+    opacity: DIMMER_OPACITY,
+    type: 'shape',
+    id: createId(),
+    shape: 'rect',
+    fill: 'bg',
+    stroke: null,
+    strokeWidth: 0,
+    cornerRadius: 0,
+  };
+};
+
 const FRAME_SIZES: Record<MaskId, { width: number; height: number; cornerRadius: number }> = {
   none: { width: 600, height: 750, cornerRadius: 24 },
   circle: { width: 600, height: 600, cornerRadius: 0 },
@@ -361,6 +381,7 @@ const elementFactory = {
   createImage,
   createImages,
   createBackgroundImage,
+  createDimmer,
   createShape,
   createBrand,
   createQr,

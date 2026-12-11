@@ -11,6 +11,7 @@ const PLAN_FEATURES = [
   'textCombos',
   'textEffects',
   'largeCollages',
+  'backgroundPatterns',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];

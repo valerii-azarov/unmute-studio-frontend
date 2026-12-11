@@ -150,11 +150,21 @@ type ElementUpdate = {
   patch: ElementPatch;
 };
 
+type PatternId = 'dots' | 'grid' | 'lines' | 'stripes' | 'checker' | 'plus' | 'waves' | 'zigzag' | 'grain';
+
+type BackgroundPattern = {
+  id: PatternId;
+  color: ColorToken;
+  size: number;
+  opacity: number;
+};
+
 type DesignDocument = {
   template: TemplateId;
   format: Format;
   theme: Theme;
   background: ColorToken;
+  backgroundPattern?: BackgroundPattern;
   elements: DesignElement[];
   pageCount?: number;
 };
@@ -204,6 +214,7 @@ type CloudAccess = 'allowed' | 'blocked' | 'unknown';
 export type {
   CloudAccess,
   BackdropBlur,
+  BackgroundPattern,
   BrandElement,
   BrandKind,
   CollageCell,
@@ -220,6 +231,7 @@ export type {
   FontWeight,
   ImageElement,
   LineDash,
+  PatternId,
   Palette,
   PhotoBackdrop,
   QrElement,

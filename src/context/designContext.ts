@@ -1,7 +1,14 @@
 import { createContext } from 'react';
 import type { Theme } from '../content/types';
 import type { ColorSwap } from '../design/colorUtils';
-import type { ColorToken, DesignDocument, DesignElement, ElementPatch, ElementUpdate } from '../design/types';
+import type {
+  BackgroundPattern,
+  ColorToken,
+  DesignDocument,
+  DesignElement,
+  ElementPatch,
+  ElementUpdate,
+} from '../design/types';
 
 type UpdateOptions = {
   coalesceKey?: string;
@@ -44,6 +51,7 @@ type DesignContextValue = {
   ungroupElements: (ids: string[]) => void;
   setTheme: (theme: Theme) => void;
   setBackground: (background: ColorToken) => void;
+  setBackgroundPattern: (pattern: BackgroundPattern | null, options?: UpdateOptions) => void;
   replaceColor: (colors: ColorSwap) => void;
   pageIndex: number;
   pageCount: number;

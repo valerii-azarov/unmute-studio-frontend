@@ -1,7 +1,14 @@
 import type { Theme } from '../content/types';
 import { colorUtils, type ColorSwap } from './colorUtils';
 import { elementBoxUtils } from './elementBoxUtils';
-import type { ColorToken, DesignDocument, DesignElement, ElementPatch, ElementUpdate } from './types';
+import type {
+  BackgroundPattern,
+  ColorToken,
+  DesignDocument,
+  DesignElement,
+  ElementPatch,
+  ElementUpdate,
+} from './types';
 
 type DesignAction =
   | { type: 'load'; document: DesignDocument }
@@ -15,7 +22,8 @@ type DesignAction =
   | { type: 'setPages'; elements: DesignElement[]; pageCount: number }
   | { type: 'replaceColor'; colors: ColorSwap }
   | { type: 'setTheme'; theme: Theme }
-  | { type: 'setBackground'; background: ColorToken };
+  | { type: 'setBackground'; background: ColorToken }
+  | { type: 'setBackgroundPattern'; pattern: BackgroundPattern | null; coalesceKey?: string };
 
 const applyPatch = (element: DesignElement, patch: ElementPatch) => {
   const patched = { ...element, ...patch, id: element.id, type: element.type } as DesignElement;
@@ -93,6 +101,8 @@ const designReducer = (state: DesignDocument, action: DesignAction): DesignDocum
       return state.theme === action.theme ? state : { ...state, theme: action.theme };
     case 'setBackground':
       return state.background === action.background ? state : { ...state, background: action.background };
+    case 'setBackgroundPattern':
+      return { ...state, backgroundPattern: action.pattern ?? undefined };
   }
 };
 

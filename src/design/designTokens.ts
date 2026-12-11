@@ -1,5 +1,5 @@
 import type { Theme } from '../content/types';
-import type { FontToken, FontWeight, Palette } from './types';
+import type { ColorToken, FontToken, FontWeight, Palette } from './types';
 
 const BRAND_COLORS = {
   ink: '#0a0a0b',
@@ -51,8 +51,11 @@ const FONT_WEIGHTS: Record<FontToken, FontWeight[]> = {
 
 const FONT_TOKENS: FontToken[] = ['display', 'body', 'script'];
 
+const BACKGROUND_TOKENS: ColorToken[] = ['bg', 'fg', 'lime', 'fg-2', 'fg-3', 'line'];
+
 const designTokens = {
   PALETTES,
+  BACKGROUND_TOKENS,
   FONT_TOKENS,
   FONT_FAMILIES,
   FONT_WEIGHTS,
