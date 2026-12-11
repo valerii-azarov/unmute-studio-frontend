@@ -9,6 +9,7 @@ import { DesignPanel } from '../DesignPanel/DesignPanel';
 import { ElementProperties } from '../ElementProperties/ElementProperties';
 import { LayersPanel } from '../LayersPanel/LayersPanel';
 import { SelectionProperties } from '../SelectionProperties/SelectionProperties';
+import { TextPanel } from '../TextPanel/TextPanel';
 import styles from './FreeEditorPanel.module.scss';
 
 type FreeEditorPanelProps = {
@@ -45,7 +46,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
       case 'elements':
         return <AddElements group="elements" />;
       case 'text':
-        return <AddElements group="text" />;
+        return <TextPanel />;
       case 'photos':
         return <AddElements group="photos" />;
       case 'layers':

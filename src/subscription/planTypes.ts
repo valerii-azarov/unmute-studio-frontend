@@ -8,6 +8,8 @@ const PLAN_FEATURES = [
   'backgroundStyles',
   'cloudDesigns',
   'personInFront',
+  'textCombos',
+  'textEffects',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];

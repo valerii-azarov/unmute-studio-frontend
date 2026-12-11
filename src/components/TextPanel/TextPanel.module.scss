@@ -1,0 +1,249 @@
+@use '../../styles/tokens' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preset_heading,
+.preset_subheading,
+.preset_eyebrow,
+.preset_body,
+.preset_caption,
+.preset_script {
+  @include tool-button;
+  justify-content: flex-start;
+  min-height: 56px;
+  padding: 0 16px;
+  color: $paper;
+  text-align: left;
+}
+
+.preset_heading {
+  font-family: $font-display;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.preset_subheading {
+  font-family: $font-display;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.preset_eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-2;
+}
+
+.preset_body {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.preset_caption {
+  font-size: 13px;
+  font-weight: 500;
+  color: $grey-3;
+}
+
+.preset_script {
+  font-family: $font-script;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.card {
+  @include field-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  text-align: left;
+  color: $paper;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover {
+    background: $surface-raised;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+
+  &[data-locked='true'] {
+    color: $grey-2;
+  }
+}
+
+.comboPreview,
+.effectPreview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  height: 84px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: $ink;
+
+  .card[data-locked='true'] & {
+    opacity: 0.55;
+  }
+}
+
+.effectPreview {
+  align-items: center;
+}
+
+.line_heading,
+.line_subheading,
+.line_eyebrow,
+.line_body,
+.line_caption,
+.line_script {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: $paper;
+}
+
+.line_heading {
+  font-family: $font-display;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: pre-line;
+}
+
+.line_subheading {
+  font-family: $font-display;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.line_eyebrow {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: $eyebrow-tracking;
+  text-transform: uppercase;
+  color: $grey-2;
+}
+
+.line_body,
+.line_caption {
+  font-size: 8px;
+  color: $grey-2;
+}
+
+.line_script {
+  font-family: $font-script;
+  font-size: 15px;
+}
+
+.effect_glow,
+.effect_echo,
+.effect_outline,
+.effect_shadow {
+  font-family: $font-display;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: $paper;
+}
+
+.effect_glow {
+  text-shadow:
+    0 0 6px rgba($lime, 0.9),
+    0 0 16px rgba($lime, 0.6);
+}
+
+.effect_echo {
+  text-shadow:
+    3px 3px 0 rgba($lime, 0.7),
+    6px 6px 0 rgba($lime, 0.35);
+}
+
+.effect_outline {
+  color: $ink;
+  text-shadow:
+    1px 0 0 $paper,
+    -1px 0 0 $paper,
+    0 1px 0 $paper,
+    0 -1px 0 $paper,
+    1px 1px 0 $paper,
+    -1px -1px 0 $paper,
+    1px -1px 0 $paper,
+    -1px 1px 0 $paper;
+}
+
+.effect_shadow {
+  text-shadow: 4px 5px 0 $grey-4;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cardLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.markup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.markupItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: $grey-2;
+}
+
+.markupSample {
+  @include hud-label;
+  flex: none;
+  min-width: 72px;
+  padding: 4px 8px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  color: $lime;
+  text-align: center;
+}
+
+.markupText {
+  line-height: 1.4;
+}

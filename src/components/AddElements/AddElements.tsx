@@ -1,6 +1,5 @@
 import { ui } from '../../content/ui';
 import { elementFactory, type AddableBrand, type ShapePreset } from '../../design/elementFactory';
-import { textStyles } from '../../design/textStyles';
 import { useDesign } from '../../hooks/useDesign';
 import type { LoadedImage } from '../../utils/imageFileUtils';
 import { AddFrames } from '../AddFrames/AddFrames';
@@ -23,7 +22,7 @@ type AddAction = {
 };
 
 type AddElementsProps = {
-  group: 'text' | 'elements' | 'photos';
+  group: 'elements' | 'photos';
 };
 
 const AddElements = ({ group }: AddElementsProps) => {
@@ -37,12 +36,6 @@ const AddElements = ({ group }: AddElementsProps) => {
     create: () => elementFactory.createShape(preset, document),
   });
 
-  const textActions = textStyles.TEXT_PRESET_ORDER.map((preset) => ({
-    key: preset,
-    label: labels.textButtons[preset],
-    className: styles[`text_${preset}`],
-    create: () => elementFactory.createText(preset, document),
-  }));
   const toBrandAction = (kind: AddableBrand): AddAction => ({
     key: kind,
     label: labels[kind],
@@ -87,15 +80,6 @@ const AddElements = ({ group }: AddElementsProps) => {
       </button>
     ));
   };
-
-  if (group === 'text') {
-    return (
-      <div className={styles.block}>
-        <span className={styles.label}>{labels.textStyles}</span>
-        <div className={styles.textList}>{renderButtons(textActions)}</div>
-      </div>
-    );
-  }
 
   if (group === 'photos') {
     return (

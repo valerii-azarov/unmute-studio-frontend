@@ -8,6 +8,7 @@ import { tableLayoutUtils } from '../utils/tableLayoutUtils';
 import { collageUtils } from './collageUtils';
 import { textLayoutUtils } from '../utils/textLayoutUtils';
 import { BRAND_WAVE_BARS, FRAMES } from './frameConstants';
+import type { TextLine } from '../content/textPresets';
 import { textStyles, type TextPreset } from './textStyles';
 import type {
   BrandElement,
@@ -35,6 +36,7 @@ const QR_SIZE = 320;
 const QR_DEFAULT_VALUE = 'https://instagram.com/unmute.ua';
 const TABLE_WIDTH = 820;
 const TABLE_FONT_SIZE = 30;
+const TEXT_GROUP_GAP = 28;
 
 type ShapePreset =
   | 'rect'
@@ -125,12 +127,40 @@ const place = (document: DesignDocument, width: number, height: number): Element
   };
 };
 
-const createText = (preset: TextPreset, document: DesignDocument): CreatedElement => {
-  const style = textStyles.TEXT_PRESETS[preset];
-  const text = ui.freeMode.samples[preset];
+const measureLine = ({ preset, text, patch }: TextLine) => {
+  const style = { ...textStyles.TEXT_PRESETS[preset], ...patch };
   const width = textStyles.TEXT_PRESET_WIDTHS[preset];
-  const height = textLayoutUtils.layoutText({ ...style, text, width }).height;
+  const height = Math.round(textLayoutUtils.layoutText({ ...style, text, width }).height);
+  return { style, text, width, height };
+};
+
+const createText = (preset: TextPreset, document: DesignDocument, line?: TextLine): CreatedElement => {
+  const { style, text, width, height } = measureLine(line ?? { preset, text: ui.freeMode.samples[preset] });
   return { element: { ...style, ...place(document, width, height), type: 'text', id: createId(), text } };
+};
+
+const createTextGroup = (lines: TextLine[], document: DesignDocument): TextElement[] => {
+  const measured = lines.map(measureLine);
+  const width = Math.max(...measured.map((line) => line.width));
+  const height = measured.reduce((sum, line) => sum + line.height, 0) + TEXT_GROUP_GAP * (lines.length - 1);
+  const box = place(document, width, height);
+  const groupId = createId();
+  let y = box.y;
+  return measured.map(({ style, text, width: lineWidth, height: lineHeight }) => {
+    const element: TextElement = {
+      ...style,
+      ...box,
+      y,
+      width: lineWidth,
+      height: lineHeight,
+      type: 'text',
+      id: createId(),
+      text,
+      groupId,
+    };
+    y += lineHeight + TEXT_GROUP_GAP;
+    return element;
+  });
 };
 
 const createImage = (image: LoadedImage, document: DesignDocument): CreatedElement => {
@@ -301,6 +331,7 @@ const createTable = (document: DesignDocument): CreatedElement => {
 const elementFactory = {
   createId,
   createText,
+  createTextGroup,
   createImage,
   createShape,
   createBrand,
