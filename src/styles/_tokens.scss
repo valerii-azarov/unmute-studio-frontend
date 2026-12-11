@@ -344,39 +344,6 @@ $hud-radius: 4px;
   }
 }
 
-@mixin hud-scanline($duration: 520ms) {
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: $lime;
-    opacity: 0;
-    pointer-events: none;
-    animation: hud-scan $duration $ease-hud both;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-  }
-
-  @keyframes hud-scan {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    70% {
-      opacity: 0.8;
-    }
-
-    to {
-      opacity: 0;
-      transform: translateY(min(60vh, 520px));
-    }
-  }
-}
-
 @mixin hud-corners($color: $lime, $size: 10px) {
   $line: linear-gradient($color, $color);
   background:

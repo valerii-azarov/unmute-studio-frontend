@@ -99,17 +99,6 @@ $panel-width: 340px;
   padding: 18px 16px 20px;
   border-top: 1px solid $line;
   background: $surface-raised;
-  @include hud-scanline;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 16px;
-    width: 32px;
-    height: 1px;
-    background: $lime;
-  }
 
   > * {
     @include hud-reveal;
@@ -122,11 +111,6 @@ $panel-width: 340px;
     border-top: 0;
     border-right: 1px solid $line;
     background: $ink;
-
-    &::before {
-      top: 0;
-      left: 24px;
-    }
   }
 
   &[hidden] {
