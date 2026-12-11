@@ -10,6 +10,8 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   brush: 'pro',
   userTemplates: 'pro',
   backgroundStyles: 'pro',
+  cloudDesigns: 'pro',
+  personInFront: 'pro',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

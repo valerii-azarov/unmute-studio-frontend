@@ -2,7 +2,10 @@ import type { DesignElement, ImageElement } from './types';
 
 const DEFAULT_FOCUS_Y = 50;
 
-type PhotoFields = Pick<ImageElement, 'src' | 'originalSrc' | 'backdrop' | 'edits' | 'focusX' | 'focusY' | 'zoom'>;
+type PhotoFields = Pick<
+  ImageElement,
+  'src' | 'originalSrc' | 'backdrop' | 'isPersonInFront' | 'edits' | 'focusX' | 'focusY' | 'zoom'
+>;
 
 type DropResult = {
   elements: DesignElement[];
@@ -13,20 +16,22 @@ const EMPTY_PHOTO: PhotoFields = {
   src: '',
   originalSrc: undefined,
   backdrop: undefined,
+  isPersonInFront: undefined,
   edits: undefined,
   focusX: undefined,
   focusY: DEFAULT_FOCUS_Y,
   zoom: undefined,
 };
 
-const takePhoto = ({ src, originalSrc, backdrop, edits, focusX, focusY, zoom }: ImageElement): PhotoFields => ({
-  src,
-  originalSrc,
-  backdrop,
-  edits,
-  focusX,
-  focusY,
-  zoom,
+const takePhoto = (element: ImageElement): PhotoFields => ({
+  src: element.src,
+  originalSrc: element.originalSrc,
+  backdrop: element.backdrop,
+  isPersonInFront: element.isPersonInFront,
+  edits: element.edits,
+  focusX: element.focusX,
+  focusY: element.focusY,
+  zoom: element.zoom,
 });
 
 const fromUpload = (src: string): PhotoFields => ({ ...EMPTY_PHOTO, src });

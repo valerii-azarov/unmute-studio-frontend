@@ -16,6 +16,13 @@ type DesignList = {
   isOffline: boolean;
 };
 
+type CreateInput = {
+  uid: string;
+  document: DesignDocument;
+  title?: string;
+  isCloudAllowed: boolean;
+};
+
 const normalizeTitle = (title: string) => title.trim().slice(0, TITLE_MAX_LENGTH);
 
 const createTitle = (template: TemplateId) => {
@@ -93,12 +100,13 @@ const discardLocal = async (uid: string, id: string) => {
   await designPhotoUtils.deletePhotos(id);
 };
 
-const create = async (uid: string, document: DesignDocument, title?: string) => {
+const create = async ({ uid, document, title, isCloudAllowed }: CreateInput) => {
   const id = designCloudUtils.createDesignId(uid);
   const name = normalizeTitle(title ?? '') || createTitle(document.template);
   const revision = designCloudUtils.createRevision();
   const stored = await saveLocally(uid, id, name, document);
   const summary = toSummary(id, name, document, null);
+  if (!isCloudAllowed) return { ...summary, isLocalOnly: true };
 
   try {
     const remote = designCloudUtils.createDesign(uid, id, { title: name, document: stored, preview: null, revision });
@@ -120,7 +128,7 @@ const migrateLegacy = async (uid: string) => {
       if (!legacy) continue;
 
       try {
-        await create(uid, legacy);
+        await create({ uid, document: legacy, isCloudAllowed: false });
         await legacyDesignUtils.clear(template, format);
       } catch (error) {
         console.error(error);
@@ -148,16 +156,22 @@ const readNewestSource = async (uid: string, id: string) => {
   return { document, title: record?.title ?? cached?.title ?? '', preview: record?.preview ?? null };
 };
 
-const duplicate = async (uid: string, id: string) => {
+const duplicate = async (uid: string, id: string, isCloudAllowed: boolean) => {
   const source = await readNewestSource(uid, id);
   const title = createCopyTitle(source.title);
   const preview = source.preview;
   const newId = designCloudUtils.createDesignId(uid);
   const document = await designPhotoUtils.copyPhotos(id, newId, source.document);
+  const summary = toSummary(newId, title, document, preview);
+  if (!isCloudAllowed) {
+    designCacheUtils.write(uid, newId, { title, isDirty: true, remoteRevision: null, document });
+    return { ...summary, isLocalOnly: true };
+  }
+
   const revision = designCloudUtils.createRevision();
   await designCloudUtils.createDesign(uid, newId, { title, document, preview, revision });
   designCacheUtils.write(uid, newId, { title, isDirty: false, remoteRevision: revision, document });
-  return toSummary(newId, title, document, preview);
+  return summary;
 };
 
 const remove = async (uid: string, id: string) => {

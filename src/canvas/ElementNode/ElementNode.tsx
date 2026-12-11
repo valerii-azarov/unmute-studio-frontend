@@ -5,6 +5,7 @@ import { Group } from 'react-konva';
 import type { DesignElement, ElementPatch, Palette } from '../../design/types';
 import type { FocusPatch } from '../../hooks/useFramingDrag';
 import { useLiveTextSize } from '../../hooks/useLiveTextSize';
+import { personFrontUtils } from '../../design/personFrontUtils';
 import { BrandNode } from '../BrandNode/BrandNode';
 import { ImageNode } from '../ImageNode/ImageNode';
 import { QrNode } from '../QrNode/QrNode';
@@ -18,6 +19,7 @@ type ElementNodeProps = {
   palette: Palette;
   isEditing: boolean;
   isFraming: boolean;
+  isFront?: boolean;
   onChange: (id: string, patch: ElementPatch) => void;
   onFocusChange: (id: string, patch: FocusPatch) => void;
   onFocusEnd: () => void;
@@ -25,7 +27,8 @@ type ElementNodeProps = {
 };
 
 const ElementNode = memo((props: ElementNodeProps) => {
-  const { element, palette, isEditing, isFraming, onChange, onFocusChange, onFocusEnd, onStartEditing } = props;
+  const { element, palette, isEditing, isFraming, isFront = false, onChange, onFocusChange, onFocusEnd } = props;
+  const { onStartEditing } = props;
   const { layout, width, height, committedHeight, startResize, updateResize, finishResize } = useLiveTextSize(element);
 
   const handleDragEnd = (event: KonvaEventObject<DragEvent>) => {
@@ -74,7 +77,7 @@ const ElementNode = memo((props: ElementNodeProps) => {
       case 'image':
         return (
           <ImageNode
-            element={element}
+            element={isFront ? personFrontUtils.toFront(element) : personFrontUtils.toBase(element)}
             palette={palette}
             edits={element.edits}
             form={element.form}
@@ -122,6 +125,8 @@ const ElementNode = memo((props: ElementNodeProps) => {
     }
   };
 
+  const frontAttrs = isFront ? { [personFrontUtils.SOURCE_ATTR]: element.id } : {};
+
   const flip = {
     x: element.flipX ? width : 0,
     y: element.flipY ? height : 0,
@@ -131,8 +136,9 @@ const ElementNode = memo((props: ElementNodeProps) => {
 
   return (
     <Group
-      id={element.id}
-      name="element"
+      id={isFront ? undefined : element.id}
+      name={isFront ? personFrontUtils.FRONT_NAME : 'element'}
+      {...frontAttrs}
       x={element.x + element.width / 2}
       y={element.y + committedHeight / 2}
       offsetX={width / 2}
@@ -140,8 +146,8 @@ const ElementNode = memo((props: ElementNodeProps) => {
       rotation={element.rotation}
       opacity={element.opacity}
       visible={!isEditing && !element.hidden}
-      listening={!element.locked && !element.hidden}
-      draggable={!element.locked && !isEditing && !isFraming}
+      listening={!isFront && !element.locked && !element.hidden}
+      draggable={!isFront && !element.locked && !isEditing && !isFraming}
       onDblClick={handleDoubleTap}
       onDblTap={handleDoubleTap}
       onDragEnd={handleDragEnd}

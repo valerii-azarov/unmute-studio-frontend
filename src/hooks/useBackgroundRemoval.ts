@@ -39,7 +39,7 @@ const useBackgroundRemoval = ({ element, onChange }: BackgroundRemovalInput) => 
   const restore = () => {
     if (!element.originalSrc) return;
 
-    onChange({ src: element.originalSrc, originalSrc: undefined, backdrop: undefined });
+    onChange({ src: element.originalSrc, originalSrc: undefined, backdrop: undefined, isPersonInFront: undefined });
     setStatus('idle');
   };
 

@@ -1,5 +1,6 @@
 import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
+import { ProMark } from '../ProMark/ProMark';
 import styles from './EditorHeader.module.scss';
 
 type EditorHeaderProps = {
@@ -8,9 +9,13 @@ type EditorHeaderProps = {
   isBeta?: boolean;
   saveStatus?: SaveStatus | null;
   onBack: () => void;
+  onDeviceStatusClick?: () => void;
 };
 
-const EditorHeader = ({ title, note, isBeta = false, saveStatus = null, onBack }: EditorHeaderProps) => {
+const EditorHeader = (props: EditorHeaderProps) => {
+  const { title, note, isBeta = false, saveStatus = null, onBack, onDeviceStatusClick } = props;
+  const isDeviceAction = saveStatus === 'device' && Boolean(onDeviceStatusClick);
+
   return (
     <div className={styles.header}>
       <button type="button" className={styles.back} onClick={onBack} aria-label={ui.home.backLabel}>
@@ -28,6 +33,16 @@ const EditorHeader = ({ title, note, isBeta = false, saveStatus = null, onBack }
               <span className={styles.statusDot} />
               <span className={styles.statusText}>{ui.freeMode.sync[saveStatus]}</span>
             </span>
+          )}
+          {isDeviceAction && (
+            <button
+              type="button"
+              className={styles.cloud}
+              aria-label={ui.freeMode.sync.cloudLabel}
+              onClick={onDeviceStatusClick}
+            >
+              <ProMark />
+            </button>
           )}
         </span>
       </div>

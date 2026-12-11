@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import type { DesignDocument, DesignSession, SaveStatus } from '../design/types';
+import type { CloudAccess, DesignDocument, DesignSession, SaveStatus } from '../design/types';
 import { createAutosaver, type Autosaver } from '../designs/autosaver';
 
 type AutosaveOptions = {
@@ -7,6 +7,7 @@ type AutosaveOptions = {
   loadId: number;
   sessionRef: RefObject<DesignSession>;
   getPreview: () => string | null;
+  cloudAccess: CloudAccess;
 };
 
 const consumePendingSync = (session: DesignSession) => {
@@ -15,10 +16,11 @@ const consumePendingSync = (session: DesignSession) => {
   return isRequested;
 };
 
-const useAutosave = ({ document, loadId, sessionRef, getPreview }: AutosaveOptions) => {
+const useAutosave = ({ document, loadId, sessionRef, getPreview, cloudAccess }: AutosaveOptions) => {
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [hasLocalError, setHasLocalError] = useState(false);
   const previewRef = useRef(getPreview);
+  const cloudAccessRef = useRef(cloudAccess);
   const baselineRef = useRef({ loadId, document, hasChanged: false });
   const autosaverRef = useRef<Autosaver | null>(null);
 
@@ -26,6 +28,7 @@ const useAutosave = ({ document, loadId, sessionRef, getPreview }: AutosaveOptio
     autosaverRef.current ??= createAutosaver({
       sessionRef,
       previewRef,
+      cloudAccessRef,
       onStatus: setStatus,
       onLocalError: setHasLocalError,
     });
@@ -35,6 +38,11 @@ const useAutosave = ({ document, loadId, sessionRef, getPreview }: AutosaveOptio
   useEffect(() => {
     previewRef.current = getPreview;
   });
+
+  useEffect(() => {
+    cloudAccessRef.current = cloudAccess;
+    getAutosaver().applyCloudAccess();
+  }, [cloudAccess, getAutosaver]);
 
   useEffect(() => {
     const autosaver = getAutosaver();

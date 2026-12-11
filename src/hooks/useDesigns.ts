@@ -6,6 +6,7 @@ import { designLibraryUtils, type DesignList } from '../designs/designLibraryUti
 import { openDesignUtils } from '../designs/openDesignUtils';
 import { fontUtils } from '../utils/fontUtils';
 import { useAuth } from './useAuth';
+import { usePlanAccess } from './usePlanAccess';
 
 type DesignsStatus = 'loading' | 'ready' | 'offline';
 
@@ -34,6 +35,7 @@ const loadDesigns = async (uid: string) => {
 const useDesigns = () => {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
+  const isCloudAllowed = usePlanAccess().cloudAccess === 'allowed';
   const [designs, setDesigns] = useState<DesignSummary[]>(() => (uid ? (listCache.get(uid) ?? []) : []));
   const [status, setStatus] = useState<DesignsStatus>(() => (uid && listCache.has(uid) ? 'ready' : 'loading'));
 
@@ -80,20 +82,20 @@ const useDesigns = () => {
       await fontUtils.loadFonts();
       const values = getDefaultValues(template);
       const document = buildTemplateDocument(template, { values, format, theme, photo: null });
-      const created = await designLibraryUtils.create(owner, document, title);
+      const created = await designLibraryUtils.create({ uid: owner, document, title, isCloudAllowed });
       addDesign(created);
       return created;
     },
-    [requireUid, addDesign],
+    [requireUid, addDesign, isCloudAllowed],
   );
 
   const createFromDocument = useCallback(
     async (document: DesignDocument, title: string) => {
-      const created = await designLibraryUtils.create(requireUid(), document, title);
+      const created = await designLibraryUtils.create({ uid: requireUid(), document, title, isCloudAllowed });
       addDesign(created);
       return created;
     },
-    [requireUid, addDesign],
+    [requireUid, addDesign, isCloudAllowed],
   );
 
   const open = useCallback((id: string) => openDesignUtils.open(requireUid(), id), [requireUid]);
@@ -111,11 +113,11 @@ const useDesigns = () => {
 
   const duplicate = useCallback(
     async (id: string) => {
-      const copy = await designLibraryUtils.duplicate(requireUid(), id);
+      const copy = await designLibraryUtils.duplicate(requireUid(), id, isCloudAllowed);
       addDesign(copy);
       return copy;
     },
-    [requireUid, addDesign],
+    [requireUid, addDesign, isCloudAllowed],
   );
 
   const remove = useCallback(

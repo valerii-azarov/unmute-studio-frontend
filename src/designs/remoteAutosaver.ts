@@ -1,4 +1,4 @@
-import type { DesignSession, SaveStatus } from '../design/types';
+import type { CloudAccess, DesignSession, SaveStatus } from '../design/types';
 import { asyncUtils } from '../utils/asyncUtils';
 import type { PendingSave } from './autosaveTypes';
 import { designCacheUtils } from './designCacheUtils';
@@ -11,6 +11,7 @@ const RETRY_DELAY_MS = 15000;
 type RemoteAutosaverOptions = {
   setStatus: (session: DesignSession, status: SaveStatus) => void;
   readPreview: (session: DesignSession) => string | undefined;
+  getCloudAccess: () => CloudAccess;
 };
 
 const isOnline = () => typeof navigator === 'undefined' || navigator.onLine;
@@ -46,7 +47,7 @@ const markPersisted = (session: DesignSession, revision: string) => {
   session.remoteRevision = revision;
 };
 
-const createRemoteAutosaver = ({ setStatus, readPreview }: RemoteAutosaverOptions) => {
+const createRemoteAutosaver = ({ setStatus, readPreview, getCloudAccess }: RemoteAutosaverOptions) => {
   const pendings = new Map<DesignSession, PendingSave>();
   let queue = Promise.resolve();
   let timer: number | undefined;
@@ -82,6 +83,8 @@ const createRemoteAutosaver = ({ setStatus, readPreview }: RemoteAutosaverOption
   const upload = async (pending: PendingSave, preview: string | undefined) => {
     const { session } = pending;
     if (!isLatest(pending)) return;
+    if (getCloudAccess() === 'blocked') return setStatus(session, 'device');
+    if (getCloudAccess() === 'unknown') return;
     if (!isOnline()) return setStatus(session, 'offline');
 
     setStatus(session, 'saving');
@@ -111,7 +114,7 @@ const createRemoteAutosaver = ({ setStatus, readPreview }: RemoteAutosaverOption
   const stopRetry = () => window.clearTimeout(retryTimer);
 
   const waitWithin = async (timeoutMs: number) => {
-    if (!isOnline() || pendings.size === 0) return;
+    if (!isOnline() || pendings.size === 0 || getCloudAccess() !== 'allowed') return;
     await asyncUtils.settleWithin(queue, timeoutMs);
   };
 

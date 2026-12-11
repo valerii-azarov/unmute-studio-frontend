@@ -9,6 +9,7 @@ import { useDownload } from './useDownload';
 import { useEditorHost } from './useEditorHost';
 import { useHistoryShortcuts } from './useHistoryShortcuts';
 import { usePagePreview } from './usePagePreview';
+import { usePlanAccess } from './usePlanAccess';
 import { useSaveTemplate } from './useSaveTemplate';
 import { useSelectionShortcuts } from './useSelectionShortcuts';
 import { useEditorPanel } from './useEditorPanel';
@@ -29,8 +30,9 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
   const [exportKind, setExportKind] = useState<ExportKind>('png');
 
   const getPreview = usePagePreview(stageRef, document);
+  const access = usePlanAccess();
 
-  const autosave = useAutosave({ document, loadId, sessionRef, getPreview });
+  const autosave = useAutosave({ document, loadId, sessionRef, getPreview, cloudAccess: access.cloudAccess });
   const actions = useTemplateActions({ document, sessionRef, load, flush: autosave.flush });
   const panel = useEditorPanel(selectionKey);
   const exporter = useDownload(document);

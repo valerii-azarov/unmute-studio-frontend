@@ -4,6 +4,7 @@ import type { ElementPatch, ImageElement } from '../../design/types';
 import { useBackgroundRemoval, type RemovalStatus } from '../../hooks/useBackgroundRemoval';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { CutoutBrush } from '../CutoutBrush/CutoutBrush';
+import { PersonFrontToggle } from '../PersonFrontToggle/PersonFrontToggle';
 import { PhotoBackdropFields } from '../PhotoBackdropFields/PhotoBackdropFields';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './BackgroundRemovalButton.module.scss';
@@ -54,6 +55,7 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
           <span className={styles.label}>{ui.cutoutBrush.open}</span>
           {!canBrush && <ProMark plan={access.getRequiredPlan('brush')} />}
         </button>
+        <PersonFrontToggle element={element} onChange={onChange} />
         <PhotoBackdropFields element={element} onChange={onChange} />
         <button type="button" className={styles.restore} onClick={removal.restore}>
           {texts.restore}

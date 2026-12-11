@@ -85,7 +85,7 @@
   background: $lime;
   color: $ink;
 
-  .meta:has(.status[data-status='offline'], .status[data-status='error']) > & {
+  .meta:has(.status[data-status='offline'], .status[data-status='error'], .status[data-status='device']) > & {
     display: none;
 
     @media (min-width: $bp-desktop) {
@@ -116,7 +116,7 @@
     display: none;
   }
 
-  .meta:has(.status[data-status='offline'], .status[data-status='error']) > &::before {
+  .meta:has(.status[data-status='offline'], .status[data-status='error'], .status[data-status='device']) > &::before {
     display: none;
 
     @media (min-width: $bp-desktop) {
@@ -162,7 +162,8 @@
   }
 
   .status[data-status='offline'] &,
-  .status[data-status='error'] & {
+  .status[data-status='error'] &,
+  .status[data-status='device'] & {
     background: transparent;
     box-shadow: inset 0 0 0 1.5px $grey-2;
   }
@@ -182,4 +183,14 @@
   .statusDot {
     animation: none;
   }
+}
+
+.cloud {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }

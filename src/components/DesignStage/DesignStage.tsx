@@ -5,6 +5,7 @@ import type { ElementPatch } from '../../design/types';
 import { useRef, type RefObject } from 'react';
 import { Group, Layer, Rect, Stage, Transformer } from 'react-konva';
 import { ElementNode } from '../../canvas/ElementNode/ElementNode';
+import { personFrontUtils } from '../../design/personFrontUtils';
 import { elementNodeUtils } from '../../canvas/ElementNode/utils/elementNodeUtils';
 import { layoutConfig } from '../../config/layoutConfig';
 import { FORMATS } from '../../content/formats';
@@ -104,6 +105,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
     selectedIds,
   });
 
+  const frontElements = document.elements.filter(personFrontUtils.hasFront);
   const thumbnails = usePageThumbnails({ stageRef, document, pageCount });
   const photoDrop = usePhotoDrop({ stageRef, scale });
   const fileDrop = useStageFileDrop({ stageRef, photoDrop });
@@ -127,6 +129,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const handleDragMove: typeof guides.handleDragMove = (event) => {
     guides.handleDragMove(event);
     photoDrop.handleDragMove();
+    personFrontUtils.syncFronts(stageRef.current);
   };
 
   const handleDragEnd = (event: KonvaEventObject<DragEvent>) => {
@@ -214,6 +217,26 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
                     </Group>
                   );
                 })}
+                {frontElements.map((element) => (
+                  <Group
+                    key={`${element.id}-front`}
+                    listening={false}
+                    visible={pageUtils.isOnPage(element, pageIndex, document)}
+                    {...pageUtils.getClip(element, document)}
+                  >
+                    <ElementNode
+                      element={element}
+                      palette={palette}
+                      isEditing={false}
+                      isFraming={false}
+                      isFront
+                      onChange={handleElementChange}
+                      onFocusChange={handleFocusChange}
+                      onFocusEnd={endCoalesce}
+                      onStartEditing={handleStartEditing}
+                    />
+                  </Group>
+                ))}
               </Layer>
               <Layer name="ui">
                 <Group ref={guides.guidesRef} listening={false} />
@@ -227,6 +250,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
                   keepRatio={keepRatio}
                   anchorDragBoundFunc={guides.snapAnchor}
                   onTransformStart={handleTransformStart}
+                  onTransform={() => personFrontUtils.syncFronts(stageRef.current)}
                   onTransformEnd={guides.clearGuides}
                   boundBoxFunc={keepMinimumBox}
                 />

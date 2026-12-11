@@ -64,6 +64,7 @@ type ImageElement = ElementBase & {
   src: string;
   originalSrc?: string;
   backdrop?: PhotoBackdrop;
+  isPersonInFront?: boolean;
   focusY: number;
   focusX?: number;
   zoom?: number;
@@ -195,9 +196,12 @@ type DesignSession = {
   pendingSync: boolean;
 };
 
-type SaveStatus = 'saved' | 'saving' | 'offline' | 'error';
+type SaveStatus = 'saved' | 'saving' | 'offline' | 'error' | 'device';
+
+type CloudAccess = 'allowed' | 'blocked' | 'unknown';
 
 export type {
+  CloudAccess,
   BackdropBlur,
   BrandElement,
   BrandKind,

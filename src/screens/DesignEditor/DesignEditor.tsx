@@ -7,6 +7,7 @@ import { ui } from '../../content/ui';
 import type { SaveStatus } from '../../design/types';
 import { useLeaveEditor } from '../../hooks/useLeaveEditor';
 import { lazyScreenUtils } from '../../routes/utils/lazyScreenUtils';
+import { upgradeStore } from '../../subscription/upgradeStore';
 import styles from './DesignEditor.module.scss';
 
 const FreeEditor = lazyScreenUtils.lazyScreen(() => import('../FreeEditor/FreeEditor'), 'FreeEditor');
@@ -27,7 +28,13 @@ const DesignEditor = ({ designId }: DesignEditorProps) => {
   return (
     <div className={styles.editor} aria-busy={editor.isLeaving} data-screen="design">
       <header className={styles.topbar}>
-        <EditorHeader title={title || ui.home.untitled} isBeta saveStatus={saveStatus} onBack={editor.leave} />
+        <EditorHeader
+          title={title || ui.home.untitled}
+          isBeta
+          saveStatus={saveStatus}
+          onBack={editor.leave}
+          onDeviceStatusClick={() => upgradeStore.request('cloudDesigns')}
+        />
         <ProBadge onOpenPlans={handleOpenPlans} />
       </header>
       <UpgradePrompt />
