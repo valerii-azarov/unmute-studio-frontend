@@ -51,10 +51,9 @@ const TAB_ICONS: Record<EditorTab, string[]> = {
   print: ['M7 8V3h10v5', 'M4 8h16v8H4z', 'M7 13h10v8H7z'],
 };
 
-const READY_TABS: EditorTab[] = ['design', 'elements', 'text', 'photos', 'layers'];
+const READY_TABS: EditorTab[] = ['design', 'text', 'photos', 'elements', 'ai', 'layers'];
 
 const SOON_TABS: EditorTab[] = [
-  'ai',
   'templates',
   'uploads',
   'brand',
@@ -69,49 +68,64 @@ const SOON_TABS: EditorTab[] = [
   'resize',
   'check',
   'preview',
+  'print',
   'projects',
   'planner',
   'comments',
   'share',
   'bio',
-  'print',
 ];
 
-const TABS = [...READY_TABS, ...SOON_TABS];
+type TabButtonProps = {
+  tab: EditorTab;
+  isActive: boolean;
+  isSoon: boolean;
+  onSelect: (tab: EditorTab) => void;
+};
 
 type EditorTabsProps = {
   activeTab: EditorTab | null;
   onSelect: (tab: EditorTab) => void;
 };
 
+const TabButton = ({ tab, isActive, isSoon, onSelect }: TabButtonProps) => {
+  const access = usePlanAccess();
+  const plan = proFeatures.getTabPlan(tab);
+  const lockedPlan = plan && !access.hasPlan(plan) ? plan : null;
+
+  return (
+    <button
+      type="button"
+      className={styles.tab}
+      aria-pressed={isActive}
+      data-soon={isSoon}
+      data-pro={lockedPlan !== null}
+      onClick={() => onSelect(tab)}
+    >
+      <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+        {TAB_ICONS[tab].map((path) => (
+          <path key={path} d={path} />
+        ))}
+      </svg>
+      <span className={styles.label}>{ui.editorTabs.tabs[tab]}</span>
+      {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
+    </button>
+  );
+};
+
 const EditorTabs = ({ activeTab, onSelect }: EditorTabsProps) => {
   const texts = ui.editorTabs;
-  const access = usePlanAccess();
-  const tabs = TABS.map((tab) => {
-    const plan = proFeatures.getTabPlan(tab);
-    return { tab, lockedPlan: plan && !access.hasPlan(plan) ? plan : null };
-  });
 
   return (
     <nav className={styles.tabs} aria-label={texts.label}>
-      {tabs.map(({ tab, lockedPlan }) => (
-        <button
-          key={tab}
-          type="button"
-          className={styles.tab}
-          aria-pressed={activeTab === tab}
-          data-soon={SOON_TABS.includes(tab)}
-          data-pro={lockedPlan !== null}
-          onClick={() => onSelect(tab)}
-        >
-          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-            {TAB_ICONS[tab].map((path) => (
-              <path key={path} d={path} />
-            ))}
-          </svg>
-          <span className={styles.label}>{texts.tabs[tab]}</span>
-          {lockedPlan && <ProMark plan={lockedPlan} className={styles.pro} />}
-        </button>
+      {READY_TABS.map((tab) => (
+        <TabButton key={tab} tab={tab} isActive={activeTab === tab} isSoon={false} onSelect={onSelect} />
+      ))}
+      <div className={styles.divider} role="separator">
+        <span className={styles.dividerLabel}>{texts.soon}</span>
+      </div>
+      {SOON_TABS.map((tab) => (
+        <TabButton key={tab} tab={tab} isActive={activeTab === tab} isSoon onSelect={onSelect} />
       ))}
     </nav>
   );

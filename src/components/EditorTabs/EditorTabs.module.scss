@@ -1,9 +1,7 @@
 @use '../../styles/tokens' as *;
 
 .tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(64px, 1fr);
+  display: flex;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -14,8 +12,7 @@
   }
 
   @media (min-width: $bp-desktop) {
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
+    display: grid;
     grid-auto-rows: max-content;
     gap: 4px;
     height: 100%;
@@ -28,6 +25,7 @@
 .tab {
   position: relative;
   display: flex;
+  flex: 0 0 64px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -89,6 +87,35 @@
     width: 4px;
     height: 4px;
     background: $grey-4;
+  }
+}
+
+.divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: 12px 6px;
+  background: $line;
+
+  @media (min-width: $bp-desktop) {
+    width: auto;
+    margin: 10px 4px 4px;
+    padding-top: 12px;
+    border-top: 1px solid $line;
+    background: none;
+    text-align: center;
+  }
+}
+
+.dividerLabel {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    @include hud-label;
+    display: block;
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+    color: $grey-4;
   }
 }
 
