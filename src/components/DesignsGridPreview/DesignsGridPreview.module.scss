@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  @include field-label;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.button {
+  @include tool-button;
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.value {
+  min-width: 40px;
+  font-family: $font-mono;
+  font-size: 13px;
+  text-align: center;
+  color: $paper;
+}

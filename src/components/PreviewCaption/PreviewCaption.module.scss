@@ -1,0 +1,25 @@
+.caption {
+  margin: 0;
+  padding: 4px 12px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.account {
+  font-weight: 700;
+}
+
+.tag {
+  color: var(--ig-link);
+}
+
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ig-muted);
+  font: inherit;
+  cursor: pointer;
+}

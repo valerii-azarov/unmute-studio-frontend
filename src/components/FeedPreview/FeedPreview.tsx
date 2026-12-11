@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { ui } from '../../content/ui';
+import type { PreviewTheme } from '../../hooks/usePreviewAccount';
+import { PreviewAvatar } from '../PreviewAvatar/PreviewAvatar';
+import { PreviewCaption } from '../PreviewCaption/PreviewCaption';
 import { SocialIcon } from '../SocialIcon/SocialIcon';
 import styles from './FeedPreview.module.scss';
 
@@ -10,20 +13,22 @@ type FeedPreviewProps = {
   pages: string[];
   ratio: number;
   account: string;
+  avatar: string | null;
+  caption: string;
+  theme: PreviewTheme;
 };
 
-const FeedPreview = ({ pages, ratio, account }: FeedPreviewProps) => {
+const FeedPreview = ({ pages, ratio, account, avatar, caption, theme }: FeedPreviewProps) => {
   const [index, setIndex] = useState(0);
   const current = Math.min(index, pages.length - 1);
   const hasPages = pages.length > 1;
   const mediaStyle = { aspectRatio: `1 / ${Math.min(ratio, MAX_FEED_RATIO)}` };
   const counter = `${current + 1}/${pages.length}`;
-  const initial = account.charAt(0).toUpperCase();
 
   return (
-    <article className={styles.post}>
+    <article className={styles.post} data-theme={theme}>
       <header className={styles.head}>
-        <span className={styles.avatar}>{initial}</span>
+        <PreviewAvatar account={account} avatar={avatar} className={styles.avatar} />
         <span className={styles.account}>{account}</span>
         <SocialIcon name="more" className={styles.more} />
       </header>
@@ -64,9 +69,7 @@ const FeedPreview = ({ pages, ratio, account }: FeedPreviewProps) => {
         <SocialIcon name="save" className={styles.save} />
       </div>
       <p className={styles.likes}>{TEXTS.likes}</p>
-      <p className={styles.caption}>
-        <span className={styles.captionAccount}>{account}</span> {TEXTS.caption}
-      </p>
+      <PreviewCaption account={account} caption={caption} />
       <p className={styles.time}>{TEXTS.time}</p>
     </article>
   );

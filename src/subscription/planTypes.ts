@@ -19,6 +19,7 @@ const PLAN_FEATURES = [
   'photoMasks',
   'iconLibrary',
   'layerNames',
+  'profileGrid',
   'backgroundGradients',
 ] as const;
 

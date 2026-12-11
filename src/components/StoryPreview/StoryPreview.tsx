@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { ui } from '../../content/ui';
+import { PreviewAvatar } from '../PreviewAvatar/PreviewAvatar';
 import { SocialIcon } from '../SocialIcon/SocialIcon';
 import styles from './StoryPreview.module.scss';
 
@@ -10,13 +11,13 @@ type StoryPreviewProps = {
   pages: string[];
   isStoryFormat: boolean;
   account: string;
+  avatar: string | null;
   hasSafeZones: boolean;
 };
 
-const StoryPreview = ({ pages, isStoryFormat, account, hasSafeZones }: StoryPreviewProps) => {
+const StoryPreview = ({ pages, isStoryFormat, account, avatar, hasSafeZones }: StoryPreviewProps) => {
   const [index, setIndex] = useState(0);
   const current = Math.min(index, pages.length - 1);
-  const initial = account.charAt(0).toUpperCase();
 
   const handleTap = (event: MouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -40,7 +41,7 @@ const StoryPreview = ({ pages, isStoryFormat, account, hasSafeZones }: StoryPrev
         ))}
       </div>
       <div className={styles.head}>
-        <span className={styles.avatar}>{initial}</span>
+        <PreviewAvatar account={account} avatar={avatar} className={styles.avatar} />
         <span className={styles.account}>{account}</span>
         <span className={styles.time}>{TEXTS.time}</span>
       </div>

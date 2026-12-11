@@ -84,3 +84,75 @@
   padding: 40px 0;
   text-align: center;
 }
+
+.accountRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid $grey-3;
+  background: $surface;
+  color: $paper;
+  font-size: 16px;
+}
+
+.avatarActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.smallButton {
+  @include tool-button;
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.textarea {
+  @include field-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 14px;
+  border-radius: $hud-radius;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+
+  &::placeholder {
+    color: $grey-4;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $lime;
+  }
+}
+
+.counter {
+  font-family: $font-mono;
+  font-size: 11px;
+  color: $grey-3;
+}
+
+.openButton {
+  @include tool-button;
+  width: 100%;
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

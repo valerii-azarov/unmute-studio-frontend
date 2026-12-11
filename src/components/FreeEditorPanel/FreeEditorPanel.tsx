@@ -17,6 +17,7 @@ import styles from './FreeEditorPanel.module.scss';
 
 type FreeEditorPanelProps = {
   stageRef: RefObject<Konva.Stage | null>;
+  designId: string;
   activeTab: EditorTab | null;
   isPropertiesOpen: boolean;
   onClose: () => void;
@@ -30,7 +31,7 @@ type FreeEditorPanelProps = {
 
 const FreeEditorPanel = (props: FreeEditorPanelProps) => {
   const { activeTab, isPropertiesOpen, onClose, onFormatChange, onReset, onRestart } = props;
-  const { onSaveTemplate, templateNotice, stageRef, onOpenTab } = props;
+  const { onSaveTemplate, templateNotice, stageRef, onOpenTab, designId } = props;
   const texts = ui.editorTabs;
   const [isRevealingIcons, setIsRevealingIcons] = useState(false);
 
@@ -62,7 +63,7 @@ const FreeEditorPanel = (props: FreeEditorPanelProps) => {
       case 'stickers':
         return <StickerPanel onOpenIcons={handleOpenIcons} />;
       case 'preview':
-        return <PreviewPanel stageRef={stageRef} />;
+        return <PreviewPanel stageRef={stageRef} designId={designId} />;
       case 'layers':
         return <LayersPanel onOpenBackground={() => onOpenTab('background')} />;
       case 'ai':

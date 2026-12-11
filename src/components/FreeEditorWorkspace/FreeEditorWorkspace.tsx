@@ -55,6 +55,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
       <aside className={classNames.panel} hidden={!panel.isOpen}>
         <FreeEditorPanel
           stageRef={workspace.stageRef}
+          designId={options.initialSession.designId}
           activeTab={panel.activeTab}
           isPropertiesOpen={panel.isPropertiesInPanel}
           onClose={panel.close}
