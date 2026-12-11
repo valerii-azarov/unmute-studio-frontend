@@ -74,7 +74,7 @@ const ShapeNode = ({ element, width, height, fill, stroke }: ShapeNodeProps) => 
       shapeGeometryUtils.traceRounded(context, points, cornerRadius);
       context.fillStrokeShape(node);
     };
-    return <Shape name="content" sceneFunc={drawScene} fill={hitFill} {...strokeProps} />;
+    return <Shape name="content" width={width} height={height} sceneFunc={drawScene} fill={hitFill} {...strokeProps} />;
   }
 
   const innerRadius = Math.max(canvasUtils.clampRadius(cornerRadius, width, height) - inset, 0);

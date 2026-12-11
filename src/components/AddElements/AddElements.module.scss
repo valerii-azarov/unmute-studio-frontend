@@ -1,27 +1,77 @@
 @use '../../styles/tokens' as *;
 
-.group {
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.label {
-  @include field-label;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px 6px;
+
+  &[data-wide='true'] {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
 }
 
-.button {
-  @include tool-button;
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $grey-2;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover .art {
+    border-color: $grey-4;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    .art {
+      outline: 2px solid $lime;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.art {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  transition: border-color 200ms $ease-out;
+
+  .grid[data-wide='true'] & {
+    aspect-ratio: 2;
+  }
+}
+
+.drawing {
+  .tile[data-locked='true'] & {
+    opacity: 0.4;
+  }
+}
+
+.pro {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.caption {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

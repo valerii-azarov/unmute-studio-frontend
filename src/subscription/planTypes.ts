@@ -13,6 +13,7 @@ const PLAN_FEATURES = [
   'largeCollages',
   'backgroundPatterns',
   'stickerPacks',
+  'elementPacks',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];
