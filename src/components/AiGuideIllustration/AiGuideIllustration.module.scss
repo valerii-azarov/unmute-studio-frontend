@@ -1,9 +1,35 @@
 @use '../../styles/tokens' as *;
 
+$loop: 4800ms;
+
 .illustration {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.sky {
+  fill: #232327;
+}
+
+.sun {
+  fill: #55555a;
+}
+
+.hills {
+  fill: #2f2f34;
+}
+
+.ground {
+  fill: #1a1a1d;
+}
+
+.trunk {
+  fill: #3a3a3f;
+}
+
+.tree {
+  fill: #44444a;
 }
 
 .transparent {
@@ -11,31 +37,162 @@
 }
 
 .checker {
-  fill: rgba($grey-4, 0.55);
+  fill: #26262a;
 }
 
 .lime {
   fill: $lime;
 }
 
-.photo {
-  fill: $grey-4;
-}
-
 .word {
   fill: $lime;
   font-family: $font-display;
   font-weight: 800;
-  font-size: 46px;
-  letter-spacing: -0.04em;
+  font-size: 64px;
+  letter-spacing: -0.05em;
 }
 
-.person {
+.body {
   fill: $paper;
 }
 
-.personOnLime {
+.collar {
+  fill: none;
+  stroke: $grey-3;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.head {
+  fill: #c9c8c3;
+}
+
+.hair {
   fill: $ink;
+}
+
+.handleLine {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.handleKnob {
+  fill: $ink;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.handleArrows {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.handle,
+.handleLate {
+  color: $lime;
+}
+
+.handleLate {
+  color: $paper;
+}
+
+.sweep,
+.handle {
+  animation: sweep $loop $ease-out infinite;
+}
+
+.sweepLate,
+.handleLate {
+  animation: sweep-late $loop $ease-out infinite;
+}
+
+.blurIn {
+  animation: blur-in $loop $ease-out infinite;
+}
+
+.rise {
+  animation: rise $loop $ease-out infinite;
+}
+
+.sweep,
+.handle,
+.sweepLate,
+.handleLate,
+.blurIn,
+.rise {
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes sweep {
+  0%,
+  12% {
+    transform: translateX(80px);
+  }
+
+  45%,
+  85% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateX(80px);
+  }
+}
+
+@keyframes sweep-late {
+  0%,
+  35% {
+    transform: translateX(80px);
+  }
+
+  60%,
+  85% {
+    transform: none;
+  }
+
+  100% {
+    transform: translateX(80px);
+  }
+}
+
+@keyframes blur-in {
+  0%,
+  10% {
+    opacity: 0;
+  }
+
+  30%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+
+  45%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(56px);
+  }
 }
 
 .frame {

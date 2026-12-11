@@ -6,12 +6,13 @@ import styles from './Dialog.module.scss';
 
 type DialogProps = {
   title: string;
+  eyebrow?: string;
   origin?: HTMLElement | null;
   children: ReactNode;
   onClose: () => void;
 };
 
-const Dialog = ({ title, origin = null, children, onClose }: DialogProps) => {
+const Dialog = ({ title, eyebrow, origin = null, children, onClose }: DialogProps) => {
   const titleId = useId();
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -56,6 +57,7 @@ const Dialog = ({ title, origin = null, children, onClose }: DialogProps) => {
       <div ref={panelRef} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div ref={surfaceRef} className={styles.surface} aria-hidden="true" />
         <div ref={contentRef} className={styles.content}>
+          {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>

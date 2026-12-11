@@ -1459,6 +1459,10 @@ const ui = {
       limitsTitle: 'Прибрати фон на місяць',
       unlimited: 'безліміт',
       done: 'Зрозуміло',
+      next: 'Далі',
+      back: 'Назад',
+      stepCounter: '{current} / {total}',
+      stepLabel: 'Крок {number}',
     },
     nextSteps: {
       title: 'Що далі?',
