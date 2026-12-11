@@ -53,6 +53,15 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    match /users/{uid}/plan/current {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['plan', 'updatedAt'])
+        && request.resource.data.plan in ['free', 'lite', 'pro']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     function isValidUsage(data) {
       return data.keys().hasOnly(['backgroundRemovals', 'updatedAt'])
         && data.backgroundRemovals is int

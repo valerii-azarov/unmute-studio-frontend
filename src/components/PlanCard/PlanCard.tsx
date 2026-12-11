@@ -9,14 +9,21 @@ type Plan = {
   features: readonly string[];
 };
 
+type PlanAction = {
+  label: string;
+  isDisabled: boolean;
+  onClick: () => void;
+};
+
 type PlanCardProps = {
   plan: Plan;
-  footer: string;
+  footer: string | null;
+  action?: PlanAction;
   badge?: string;
   isFeatured?: boolean;
 };
 
-const PlanCard = ({ plan, footer, badge, isFeatured = false }: PlanCardProps) => {
+const PlanCard = ({ plan, footer, action, badge, isFeatured = false }: PlanCardProps) => {
   return (
     <li className={styles.card} data-featured={isFeatured}>
       <div className={styles.head}>
@@ -33,7 +40,12 @@ const PlanCard = ({ plan, footer, badge, isFeatured = false }: PlanCardProps) =>
           </li>
         ))}
       </ul>
-      <p className={styles.footer}>{footer}</p>
+      {footer && <p className={styles.footer}>{footer}</p>}
+      {action && (
+        <button type="button" className={styles.action} disabled={action.isDisabled} onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
     </li>
   );
 };

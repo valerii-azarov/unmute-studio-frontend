@@ -4,6 +4,7 @@ import { PlanCard } from '../../components/PlanCard/PlanCard';
 import { ReactiveWave } from '../../components/ReactiveWave/ReactiveWave';
 import { SectionHeader } from '../../components/SectionHeader/SectionHeader';
 import { ui } from '../../content/ui';
+import { usePlanChoice } from '../../hooks/usePlanChoice';
 import { useRemovalUsage } from '../../hooks/useRemovalUsage';
 import { useSubscription } from '../../hooks/useSubscription';
 import { routeUtils } from '../../routes/utils/routeUtils';
@@ -12,22 +13,33 @@ import styles from './Subscription.module.scss';
 
 const HERO_WAVE = { barWidth: 3, gap: 7 };
 
-const getFooter = (plan: PlanId, currentPlan: PlanId) => {
-  if (plan === currentPlan) return ui.subscription.current;
-  return plan === 'free' ? ui.subscription.alwaysFree : ui.subscription.afterBeta;
+const getActionLabel = (plan: PlanId, pendingPlan: PlanId | null) => {
+  return plan === pendingPlan
+    ? ui.subscription.choosing
+    : `${ui.subscription.choose} ${ui.subscription.plans[plan].name}`;
 };
 
 const Subscription = () => {
   const subscription = useSubscription();
   const usage = useRemovalUsage();
+  const choice = usePlanChoice(subscription);
   const texts = ui.subscription;
   const { planLabel } = subscription;
   const currentBadge = subscription.badge ?? undefined;
-  const lead = subscription.isBetaPlan ? texts.lead : texts.leadAfterBeta;
+  const planTitle = `${texts.brand} ${texts.plans[subscription.plan].name}`;
+  const lead = subscription.isBeta ? texts.lead : texts.leadAfterBeta;
+  const plansHint = subscription.canChoose || subscription.status === 'loading' ? texts.plansHint : texts.assignedHint;
   const planCards = PLAN_IDS.map((plan) => ({
     plan,
     isCurrent: plan === subscription.plan,
-    footer: getFooter(plan, subscription.plan),
+    action:
+      plan === subscription.plan || !subscription.canChoose
+        ? undefined
+        : {
+            label: getActionLabel(plan, choice.pendingPlan),
+            isDisabled: choice.pendingPlan !== null,
+            onClick: () => void choice.choose(plan),
+          },
   }));
   const usageLabel = usage.removals === null ? null : `${texts.usage} ${usage.removals}`;
 
@@ -49,7 +61,7 @@ const Subscription = () => {
           </div>
           <div className={styles.heading}>
             <p className={styles.greeting}>{texts.greeting}</p>
-            <h1 className={styles.title}>{texts.title}</h1>
+            <h1 className={styles.title}>{planTitle}</h1>
             <p className={styles.lead}>{lead}</p>
           </div>
           <p className={styles.current} data-gifted={subscription.isGifted}>
@@ -60,14 +72,20 @@ const Subscription = () => {
         </section>
 
         <section className={styles.section}>
-          <SectionHeader eyebrow={texts.plansEyebrow} hint={texts.plansHint} />
+          <SectionHeader eyebrow={texts.plansEyebrow} hint={plansHint} />
+          {choice.hasError && (
+            <p className={styles.error} role="alert">
+              {texts.chooseError}
+            </p>
+          )}
           <ul className={styles.plans}>
-            {planCards.map(({ plan, isCurrent, footer }) => (
+            {planCards.map(({ plan, isCurrent, action }) => (
               <PlanCard
                 key={plan}
                 plan={texts.plans[plan]}
                 badge={isCurrent ? currentBadge : undefined}
-                footer={footer}
+                footer={isCurrent ? texts.current : null}
+                action={action}
                 isFeatured={isCurrent}
               />
             ))}

@@ -82,6 +82,18 @@
   }
 }
 
+.action {
+  @include ghost-pill-button;
+  margin-top: auto;
+  align-self: stretch;
+  justify-content: center;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
 .footer {
   margin: auto 0 0;
   padding-top: 4px;

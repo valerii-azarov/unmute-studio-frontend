@@ -155,6 +155,11 @@
   }
 }
 
+.error {
+  margin: 0;
+  @include error-text;
+}
+
 .plans {
   display: grid;
   gap: 12px;
