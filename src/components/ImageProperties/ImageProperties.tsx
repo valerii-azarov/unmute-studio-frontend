@@ -42,7 +42,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
     onChange(
       isEmpty
         ? photoDropUtils.fromUpload(image.url)
-        : { src: image.url, originalSrc: undefined, focusX: undefined, zoom: undefined },
+        : { src: image.url, originalSrc: undefined, backdrop: undefined, focusX: undefined, zoom: undefined },
     );
   };
 

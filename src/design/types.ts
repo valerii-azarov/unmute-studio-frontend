@@ -55,10 +55,15 @@ type TextElement = ElementBase & {
   curve?: number;
 };
 
+type BackdropBlur = 'soft' | 'medium' | 'strong';
+
+type PhotoBackdrop = { kind: 'blur'; blur: BackdropBlur } | { kind: 'color'; color: ColorToken };
+
 type ImageElement = ElementBase & {
   type: 'image';
   src: string;
   originalSrc?: string;
+  backdrop?: PhotoBackdrop;
   focusY: number;
   focusX?: number;
   zoom?: number;
@@ -193,6 +198,7 @@ type DesignSession = {
 type SaveStatus = 'saved' | 'saving' | 'offline' | 'error';
 
 export type {
+  BackdropBlur,
   BrandElement,
   BrandKind,
   CollageCell,
@@ -203,7 +209,6 @@ export type {
   DesignRecord,
   DesignSession,
   DesignSummary,
-  UserTemplate,
   ElementPatch,
   ElementUpdate,
   FontToken,
@@ -211,6 +216,7 @@ export type {
   ImageElement,
   LineDash,
   Palette,
+  PhotoBackdrop,
   QrElement,
   SaveStatus,
   ShapeElement,
@@ -220,4 +226,5 @@ export type {
   TextEffect,
   TextElement,
   TextList,
+  UserTemplate,
 };

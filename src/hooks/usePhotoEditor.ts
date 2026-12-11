@@ -6,6 +6,9 @@ import { elementFactory } from '../design/elementFactory';
 import { DEFAULT_FILTER_STRENGTH } from '../photo/photoFilters';
 import { DEFAULT_DECOR, DEFAULT_EDITS, DEFAULT_HSL, IDENTITY_CURVE } from '../photo/photoPresets';
 import { photoRegionUtils } from '../photo/photoRegionUtils';
+import { designTokens } from '../design/designTokens';
+import { useBackdropSrc } from './useBackdropSrc';
+import { useDesign } from './useDesign';
 import { usePlanAccess } from './usePlanAccess';
 import type {
   AdjustmentKey,
@@ -48,7 +51,9 @@ const DECOR_START: Record<'glowColor' | 'outlineColor', { key: DecorKey; value: 
 };
 
 const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
-  const image = useImageElement(element.src);
+  const { document } = useDesign();
+  const photoSrc = useBackdropSrc(element, designTokens.PALETTES[document.theme]);
+  const image = useImageElement(photoSrc);
   const history = usePhotoEditHistory(photoEditUtils.normalize(element.edits));
   const [tab, setTab] = useState<PhotoTab>('light');
   const access = usePlanAccess();

@@ -1,4 +1,5 @@
 import type { SegmentResponse, SegmentResult } from './backgroundRemovalTypes';
+import { imageLoadUtils } from '../utils/imageLoadUtils';
 
 type Pending = {
   resolve: (result: SegmentResult) => void;
@@ -56,13 +57,6 @@ const getModelSize = ({ width, height }: Size): Size => {
   return { width: roundToStep(width * scale), height: roundToStep(height * scale) };
 };
 
-const loadImage = async (src: string) => {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-};
-
 const createCanvas = ({ width, height }: Size) => {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -105,7 +99,7 @@ const drawResult = ({ pixels, width, height }: SegmentResult) => {
 };
 
 const removeBackground = async (src: string) => {
-  const image = await loadImage(src);
+  const image = await imageLoadUtils.load(src);
   const naturalSize = { width: image.naturalWidth, height: image.naturalHeight };
   const input = readPixels(image, getModelSize(naturalSize));
   const photo = readPixels(image, scaleToFit(naturalSize, OUTPUT_MAX_SIDE));

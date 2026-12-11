@@ -75,6 +75,7 @@ const ElementNode = memo((props: ElementNodeProps) => {
         return (
           <ImageNode
             element={element}
+            palette={palette}
             edits={element.edits}
             form={element.form}
             renderSide={elementNodeUtils.getPhotoRenderSide(element)}

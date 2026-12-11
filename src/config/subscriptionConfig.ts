@@ -9,6 +9,7 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   carousel: 'lite',
   brush: 'pro',
   userTemplates: 'pro',
+  backgroundStyles: 'pro',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

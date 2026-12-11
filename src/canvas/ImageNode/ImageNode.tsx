@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { Group, Image, Rect, Shape } from 'react-konva';
-import type { ImageElement } from '../../design/types';
+import type { ImageElement, Palette } from '../../design/types';
 import { photoRefUtils } from '../../designs/photoRefUtils';
+import { useBackdropSrc } from '../../hooks/useBackdropSrc';
 import { useFramingDrag, type FocusPatch } from '../../hooks/useFramingDrag';
 import { useImageElement } from '../../hooks/useImageElement';
 import { usePhotoCanvas } from '../../hooks/usePhotoCanvas';
@@ -17,6 +18,7 @@ const FRAMING_GHOST_OPACITY = 0.35;
 
 type ImageNodeProps = {
   element: ImageElement;
+  palette: Palette;
   edits?: PhotoEdits;
   form?: PhotoForm;
   renderSide: number;
@@ -35,7 +37,8 @@ const ImageNode = (props: ImageNodeProps) => {
   const form = useMemo(() => photoFormUtils.normalize(props.form), [props.form]);
   const focus = useMemo(() => imageNodeUtils.getFocus({ focusX, focusY, zoom }), [focusX, focusY, zoom]);
   const isMissing = photoRefUtils.isPhotoRef(src);
-  const loaded = useImageElement(isMissing ? '' : src);
+  const photoSrc = useBackdropSrc(element, props.palette);
+  const loaded = useImageElement(isMissing ? '' : photoSrc);
   const image = usePhotoCanvas(loaded, edits, renderSide);
   const radius = canvasUtils.clampRadius(cornerRadius, width, height);
   const decor = usePhotoDecor({ image, edits, form, fit, focus, cornerRadius: radius, width, height, renderSide });

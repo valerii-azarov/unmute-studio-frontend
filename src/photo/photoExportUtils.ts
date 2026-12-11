@@ -7,6 +7,7 @@ import { photoFormUtils } from './photoFormUtils';
 import { photoGeometryUtils } from './photoGeometryUtils';
 import { EFFECT_COLORS } from './photoPresets';
 import { photoRenderer } from './photoRenderer';
+import { imageLoadUtils } from '../utils/imageLoadUtils';
 
 type PhotoFileType = 'jpeg' | 'png';
 
@@ -71,14 +72,8 @@ const getFilename = (type: PhotoFileType) => {
   return `${ui.filePrefix}-photo-${date}.${EXTENSIONS[type]}`;
 };
 
-const loadImage = (src: string) => {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
-};
-
-const save = async (element: ImageElement, type: PhotoFileType) => {
-  const image = await loadImage(element.src);
+const save = async (element: ImageElement, type: PhotoFileType, src: string) => {
+  const image = await imageLoadUtils.load(src);
   const photo = applyForm(renderEdits(image, element), element);
   const blob = await toBlob(type === 'jpeg' ? flatten(photo) : photo, type);
   await exportUtils.saveBlob(blob, getFilename(type));

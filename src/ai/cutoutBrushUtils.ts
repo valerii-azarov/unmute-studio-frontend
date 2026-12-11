@@ -1,3 +1,5 @@
+import { imageLoadUtils } from '../utils/imageLoadUtils';
+
 type BrushMode = 'erase' | 'restore';
 
 type BrushPoint = {
@@ -136,15 +138,8 @@ const replay = (context: CanvasRenderingContext2D, layers: BrushLayers, strokes:
   strokes.forEach((stroke) => drawStroke(context, layers, stroke));
 };
 
-const loadImage = async (src: string) => {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-};
-
 const loadLayers = async (cutoutSrc: string, originalSrc: string): Promise<BrushLayers> => {
-  const [cutout, originalImage] = await Promise.all([loadImage(cutoutSrc), loadImage(originalSrc)]);
+  const [cutout, originalImage] = await Promise.all([imageLoadUtils.load(cutoutSrc), imageLoadUtils.load(originalSrc)]);
   const { canvas, context } = createCanvas(cutout.naturalWidth, cutout.naturalHeight);
   context.imageSmoothingQuality = 'high';
   context.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
