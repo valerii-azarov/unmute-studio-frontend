@@ -36,7 +36,7 @@
 }
 
 .reset {
-  @include ghost-pill-button;
+  @include hud-chip;
   align-self: flex-start;
 
   &:disabled {

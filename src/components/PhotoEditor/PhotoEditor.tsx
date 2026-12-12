@@ -1,7 +1,7 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ui } from '../../content/ui';
 import type { ImageElement } from '../../design/types';
-import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompareHold } from '../../hooks/useCompareHold';
 import { usePhotoEditor } from '../../hooks/usePhotoEditor';
@@ -20,8 +20,11 @@ import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
 import { PhotoShortcuts } from '../PhotoShortcuts/PhotoShortcuts';
 import { PhotoStyleTools } from '../PhotoStyleTools/PhotoStyleTools';
 import { PhotoToningTools } from '../PhotoToningTools/PhotoToningTools';
+import { HudFrame } from '../HudFrame/HudFrame';
 import { ProMark } from '../ProMark/ProMark';
 import styles from './PhotoEditor.module.scss';
+
+const formatNumber = (index: number) => String(index + 1).padStart(2, '0');
 
 type PhotoEditorProps = {
   element: ImageElement;
@@ -42,6 +45,10 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const style = photoEditUtils.getStyle(edits);
   const hasStyle = photoEditUtils.hasColorWork(edits);
   const uid = user?.uid ?? null;
+  const tabIndex = PHOTO_TABS.indexOf(tab);
+  const tabNumber = formatNumber(tabIndex);
+  const tabCounter = `${tabNumber} / ${formatNumber(PHOTO_TABS.length - 1)} — ${texts.tabs[tab]}`;
+  const imageSize = image ? `${image.naturalWidth} × ${image.naturalHeight}` : null;
 
   const renderControls = () => {
     switch (tab) {
@@ -146,7 +153,10 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
     <div className={styles.editor} role="dialog" aria-modal="true" aria-label={texts.label}>
       <header className={styles.header}>
         <button type="button" className={styles.cancel} onClick={onCancel}>
-          {texts.cancel}
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+          <span className={styles.buttonText}>{texts.cancel}</span>
         </button>
         <div className={styles.center}>
           <span className={styles.caption}>{texts.index}</span>
@@ -178,11 +188,17 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
           </div>
         </div>
         <button type="button" className={styles.done} onClick={editor.done} disabled={!image}>
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
           {texts.done}
         </button>
       </header>
 
       <div className={styles.stage}>
+        <HudFrame className={styles.stageFrame} />
+        <span className={styles.stageCaption}>{tabCounter}</span>
+        {imageSize && <span className={styles.stageSize}>{imageSize}</span>}
         {image ? (
           <PhotoPreview
             image={image}
@@ -255,12 +271,18 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
                 event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
               }}
             >
-              {texts.tabs[item]}
+              <span className={styles.tabNumber}>{formatNumber(PHOTO_TABS.indexOf(item))}</span>
+              <span className={styles.tabName}>{texts.tabs[item]}</span>
               {!editor.canUseTab(item) && <ProMark plan={editor.fullEditorPlan} className={styles.tabMark} />}
             </button>
           ))}
         </div>
         <div className={styles.controls} role="tabpanel">
+          <h3 className={styles.controlsHead}>
+            <span className={styles.controlsNumber}>{tabNumber}</span>
+            <span className={styles.controlsDash} aria-hidden="true" />
+            <span className={styles.controlsTitle}>{texts.tabs[tab]}</span>
+          </h3>
           {renderControls()}
         </div>
       </div>

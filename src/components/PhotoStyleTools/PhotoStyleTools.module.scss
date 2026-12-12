@@ -42,7 +42,7 @@
 }
 
 .action {
-  @include ghost-pill-button;
+  @include hud-chip;
   flex: none;
 
   &:disabled {
@@ -120,7 +120,7 @@
 }
 
 .small {
-  @include ghost-pill-button;
+  @include hud-chip;
 }
 
 .remove {

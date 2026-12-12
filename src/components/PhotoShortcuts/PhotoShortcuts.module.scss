@@ -10,9 +10,24 @@
 }
 
 .toggle {
-  @include ghost-pill-button;
-  min-width: $touch-target;
-  font-weight: 700;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  font-family: $font-mono;
+  font-size: 13px;
+  font-weight: 500;
+  color: $paper;
+  cursor: pointer;
+  transition:
+    border-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+  }
 
   &[aria-expanded='true'] {
     border-color: $lime;

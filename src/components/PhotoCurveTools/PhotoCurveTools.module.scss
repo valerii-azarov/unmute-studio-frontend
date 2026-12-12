@@ -28,7 +28,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid $line;
-  border-radius: 999px;
+  border-radius: $hud-radius;
   background: $surface;
 }
 
@@ -37,7 +37,7 @@
   min-height: 30px;
   padding: 0 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: $hud-radius;
   background: transparent;
   font-family: $font-body;
   font-size: 11px;
@@ -63,8 +63,7 @@
   }
 
   &[aria-checked='true'] {
-    background: $paper;
-    color: $ink;
+    @include hud-chip-selected;
   }
 
   &:focus-visible {
@@ -92,6 +91,6 @@
 }
 
 .reset {
-  @include ghost-pill-button;
+  @include hud-chip;
   flex: none;
 }

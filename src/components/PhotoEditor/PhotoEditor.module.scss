@@ -2,6 +2,48 @@
 
 $panel-width: 400px;
 
+@mixin hud-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  font-family: $font-body;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $paper;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    color 200ms $ease-out,
+    background-color 200ms $ease-out;
+
+  &:hover:not(:disabled) {
+    border-color: $grey-4;
+    background: $surface-raised;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+}
+
 .editor {
   position: fixed;
   inset: 0;
@@ -15,7 +57,7 @@ $panel-width: 400px;
     'toolbar'
     'panel';
   overscroll-behavior: contain;
-  background: url($grain) $ink;
+  background: $ink;
   color: $paper;
   animation: editor-in 320ms $ease-out both;
 
@@ -35,89 +77,90 @@ $panel-width: 400px;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
   border-bottom: 1px solid $line;
+  background: $ink;
 
   @media (min-width: $bp-desktop) {
-    padding: 14px 24px;
+    padding: 10px 16px;
   }
 }
 
 .cancel {
-  @include ghost-pill-button;
+  @include hud-button;
   justify-self: start;
 }
 
-.done {
-  @include primary-tool-button;
-  justify-self: end;
-  min-height: 40px;
-  padding: 0 20px;
-  border-radius: 999px;
+.buttonText {
+  display: none;
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
+  @media (min-width: $bp-desktop) {
+    display: inline;
   }
+}
 
-  @media (pointer: coarse) {
-    min-height: $touch-target;
+.done {
+  @include hud-button;
+  justify-self: end;
+  padding: 0 16px;
+  border-color: $lime;
+  background: $lime;
+  color: $ink;
+
+  &:hover:not(:disabled) {
+    border-color: $lime;
+    background: $lime;
+    box-shadow:
+      inset 0 0 0 1px $ink,
+      0 0 0 3px rgba($lime, 0.16);
   }
 }
 
 .center {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 14px;
 }
 
 .caption {
-  @include hud-caption;
-  font-size: 10px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  @include hud-label;
+  color: $grey-2;
   white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: $lime;
+  }
+
+  @media (min-width: $bp-desktop) {
+    display: inline-flex;
+  }
 }
 
 .history {
   display: flex;
-  gap: 2px;
+  gap: 4px;
 }
 
 .iconButton {
-  display: grid;
-  place-items: center;
+  @include hud-button;
   width: 36px;
-  height: 36px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: $paper;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 200ms $ease-out,
-    opacity 200ms $ease-out;
 
-  &:hover:not(:disabled) {
-    background: $surface;
-  }
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 1px;
+  @media (pointer: coarse) {
+    width: 40px;
   }
 }
 
 .icon {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -130,18 +173,58 @@ $panel-width: 400px;
   position: relative;
   display: flex;
   min-height: 0;
-  padding: 24px;
-  background: rgba($surface, 0.6);
+  padding: 36px 20px 20px;
+  background:
+    url($hud-grid) center / 120px 120px,
+    $ink;
   touch-action: none;
 
   @media (min-width: $bp-desktop) {
-    padding: 48px;
+    padding: 56px 56px 40px;
+    background:
+      url($hud-grid) center / 120px 120px,
+      url($grain),
+      $surface;
+  }
+}
+
+.stageFrame {
+  z-index: 1;
+}
+
+.stageCaption,
+.stageSize {
+  position: absolute;
+  top: 14px;
+  z-index: 1;
+  @include hud-label;
+  pointer-events: none;
+
+  @media (min-width: $bp-desktop) {
+    top: 20px;
+  }
+}
+
+.stageCaption {
+  left: 36px;
+  color: $lime;
+
+  @media (min-width: $bp-desktop) {
+    left: 44px;
+  }
+}
+
+.stageSize {
+  right: 36px;
+
+  @media (min-width: $bp-desktop) {
+    right: 44px;
   }
 }
 
 .loading {
   margin: auto;
-  @include hud-caption;
+  @include hud-label;
 }
 
 .toolbar {
@@ -154,35 +237,19 @@ $panel-width: 400px;
   padding: 10px 12px;
   scrollbar-width: none;
   border-top: 1px solid $line;
+  background: $ink;
 
   @media (min-width: $bp-desktop) {
-    padding: 14px 24px;
+    overflow: visible;
+    padding: 12px 24px;
   }
 }
 
 .tool {
-  @include ghost-pill-button;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  @include hud-button;
   flex: none;
 
-  @media (max-width: $bp-desktop - 1px) {
-    padding: 0 10px;
-    gap: 5px;
-  }
-  user-select: none;
-  touch-action: manipulation;
-
-  &:active:not(:disabled) {
-    border-color: $lime;
-    color: $lime;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
+  &:active:not(:disabled),
   &[aria-pressed='true'] {
     border-color: $lime;
     color: $lime;
@@ -194,9 +261,9 @@ $panel-width: 400px;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: 42dvh;
+  max-height: 44dvh;
   border-top: 1px solid $line;
-  background: $surface-raised;
+  background: $ink;
 
   @media (min-width: $bp-desktop) {
     max-height: none;
@@ -208,15 +275,11 @@ $panel-width: 400px;
 .tabs {
   display: flex;
   flex: none;
-  gap: 3px;
-  margin: 12px 16px 0;
-  padding: 3px;
+  gap: 6px;
+  padding: 12px 12px 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  border: 1px solid $line;
-  border-radius: 999px;
-  background: $surface;
 
   &::-webkit-scrollbar {
     display: none;
@@ -225,45 +288,37 @@ $panel-width: 400px;
   @media (min-width: $bp-desktop) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 20px 24px 0;
-    border-radius: 22px;
+    padding: 20px 20px 0;
+    overflow: visible;
   }
 }
 
 .tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  flex: 1 0 auto;
-  min-height: 36px;
-  padding: 0 14px;
-  white-space: nowrap;
-
-  @media (min-width: $bp-desktop) {
-    padding: 0 4px;
-    font-size: 12px;
-  }
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-family: $font-body;
-  font-size: 13px;
-  font-weight: 600;
-  color: $grey-2;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 84px;
+  padding: 8px 10px 9px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   transition:
-    background-color 250ms $ease-out,
-    color 250ms $ease-out;
+    border-color 200ms $ease-out,
+    background-color 200ms $ease-out;
 
   &:hover {
-    color: $paper;
+    border-color: $grey-4;
   }
 
   &[aria-selected='true'] {
-    background: $paper;
-    color: $ink;
+    border-color: $lime;
+    background: rgba($lime, 0.08);
   }
 
   &:focus-visible {
@@ -271,21 +326,82 @@ $panel-width: 400px;
     outline-offset: 2px;
   }
 
-  @media (pointer: coarse) {
-    min-height: $touch-target - 6px;
+  @media (min-width: $bp-desktop) {
+    min-width: 0;
   }
 }
 
+.tabNumber {
+  @include hud-label;
+  font-size: 9.5px;
+
+  .tab[aria-selected='true'] & {
+    color: $lime;
+  }
+}
+
+.tabName {
+  font-family: $font-body;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: $grey-2;
+
+  .tab:hover &,
+  .tab[aria-selected='true'] & {
+    color: $paper;
+  }
+}
+
+.tabMark {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+}
+
 .controls {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 16px;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
 
   @media (min-width: $bp-desktop) {
-    padding: 24px;
+    padding: 22px 20px 28px;
   }
+}
+
+.controlsHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid $line;
+
+  @media (min-width: $bp-desktop) {
+    padding-top: 20px;
+  }
+}
+
+.controlsNumber {
+  @include hud-label;
+  color: $lime;
+}
+
+.controlsDash {
+  width: 14px;
+  height: 1px;
+  background: $grey-4;
+}
+
+.controlsTitle {
+  @include hud-label;
+  color: $paper;
+  letter-spacing: 0.12em;
 }
 
 @keyframes editor-in {
@@ -299,8 +415,4 @@ $panel-width: 400px;
   .editor {
     animation: none;
   }
-}
-
-.tabMark {
-  font-size: 7px;
 }

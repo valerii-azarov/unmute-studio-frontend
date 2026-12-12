@@ -66,7 +66,7 @@
 }
 
 .pill {
-  @include ghost-pill-button;
+  @include hud-chip;
 
   &[aria-checked='true'] {
     border-color: $lime;

@@ -153,6 +153,41 @@ $hud-radius: 4px;
   border-radius: 12px;
 }
 
+@mixin hud-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  font-family: $font-body;
+  font-size: 12px;
+  font-weight: 600;
+  color: $grey-1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms $ease-out,
+    color 200ms $ease-out,
+    background-color 200ms $ease-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $grey-4;
+    color: $paper;
+    outline: none;
+  }
+
+  @media (pointer: coarse) {
+    min-height: $touch-target;
+  }
+}
+
+@mixin hud-chip-selected {
+  border-color: $lime;
+  background: rgba($lime, 0.1);
+  color: $paper;
+}
+
 @mixin ghost-pill-button {
   min-height: 36px;
   padding: 0 14px;

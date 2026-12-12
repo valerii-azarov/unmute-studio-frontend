@@ -76,7 +76,7 @@
 }
 
 .add {
-  @include ghost-pill-button;
+  @include hud-chip;
 
   &:disabled {
     opacity: 0.4;
@@ -85,7 +85,7 @@
 }
 
 .chip {
-  @include ghost-pill-button;
+  @include hud-chip;
 
   &[aria-checked='true'] {
     border-color: $lime;
@@ -100,7 +100,7 @@
 }
 
 .remove {
-  @include ghost-pill-button;
+  @include hud-chip;
   align-self: flex-start;
 
   &:hover {
