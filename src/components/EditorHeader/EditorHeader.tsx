@@ -7,12 +7,14 @@ type EditorHeaderProps = {
   note?: string;
   isBeta?: boolean;
   saveStatus?: SaveStatus | null;
+  backLabel?: string;
   onBack: () => void;
   onDeviceStatusClick?: () => void;
 };
 
 const EditorHeader = (props: EditorHeaderProps) => {
-  const { title, note, isBeta = false, saveStatus = null, onBack, onDeviceStatusClick } = props;
+  const { title, note, isBeta = false, saveStatus = null, backLabel = ui.home.backLabel, onBack } = props;
+  const { onDeviceStatusClick } = props;
   const isDeviceAction = saveStatus === 'device' && Boolean(onDeviceStatusClick);
   const statusNode = saveStatus && (
     <span className={styles.status} data-status={saveStatus} role="status">
@@ -23,7 +25,7 @@ const EditorHeader = (props: EditorHeaderProps) => {
 
   return (
     <div className={styles.header}>
-      <button type="button" className={styles.back} onClick={onBack} aria-label={ui.home.backLabel}>
+      <button type="button" className={styles.back} onClick={onBack} aria-label={backLabel} title={backLabel}>
         <svg className={styles.backIcon} viewBox="0 0 16 16" aria-hidden="true">
           <path d="M10 3 5 8l5 5" />
         </svg>

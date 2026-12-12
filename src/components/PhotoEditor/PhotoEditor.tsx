@@ -15,6 +15,7 @@ import { PhotoCurveTools } from '../PhotoCurveTools/PhotoCurveTools';
 import { PhotoDecorTools } from '../PhotoDecorTools/PhotoDecorTools';
 import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
+import { EditorHeader } from '../EditorHeader/EditorHeader';
 import { PhotoFxTools } from '../PhotoFxTools/PhotoFxTools';
 import { PhotoRetouchTools } from '../PhotoRetouchTools/PhotoRetouchTools';
 import { PhotoGradingTools } from '../PhotoGradingTools/PhotoGradingTools';
@@ -169,14 +170,8 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   return createPortal(
     <div className={styles.editor} role="dialog" aria-modal="true" aria-label={texts.label}>
       <header className={styles.header}>
-        <button type="button" className={styles.cancel} onClick={onCancel}>
-          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-          <span className={styles.buttonText}>{texts.cancel}</span>
-        </button>
-        <div className={styles.center}>
-          <span className={styles.caption}>{texts.index}</span>
+        <EditorHeader title={texts.index} note={tabCounter} backLabel={texts.cancel} onBack={onCancel} />
+        <div className={styles.end}>
           <div className={styles.history}>
             <button
               type="button"
@@ -184,8 +179,9 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
               disabled={!editor.canUndo}
               onClick={editor.undo}
               aria-label={texts.undo}
+              title={texts.undo}
             >
-              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+              <svg className={styles.historyIcon} viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 14 4 9l5-5" />
                 <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
               </svg>
@@ -196,20 +192,21 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
               disabled={!editor.canRedo}
               onClick={editor.redo}
               aria-label={texts.redo}
+              title={texts.redo}
             >
-              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+              <svg className={styles.historyIcon} viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m15 14 5-5-5-5" />
                 <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
               </svg>
             </button>
           </div>
+          <button type="button" className={styles.done} onClick={editor.done} disabled={!image} aria-label={texts.done}>
+            <svg className={styles.doneIcon} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+            <span className={styles.doneText}>{texts.done}</span>
+          </button>
         </div>
-        <button type="button" className={styles.done} onClick={editor.done} disabled={!image}>
-          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-          </svg>
-          {texts.done}
-        </button>
       </header>
 
       <div className={styles.stage}>
