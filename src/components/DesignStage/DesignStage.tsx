@@ -351,6 +351,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
       <ZoomControl
         style={controlStyle}
         canvasView={canvasView}
+        gridCell={designStageUtils.getGridCell(scale)}
         hasSelection={attachedIds.length > 0}
         onZoomToSelection={handleZoomToSelection}
       />

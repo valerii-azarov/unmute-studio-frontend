@@ -55,6 +55,40 @@
   color: $lime;
 }
 
+.grid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 9px;
+  border-right: 1px solid $line;
+  color: $grey-2;
+  cursor: default;
+}
+
+.gridIcon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.gridValue {
+  @include hud-label;
+  min-width: 3ch;
+  color: $paper;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gridUnit {
+  @include hud-label;
+  color: $grey-3;
+  font-size: 10px;
+}
+
 .icon {
   width: 14px;
   height: 14px;

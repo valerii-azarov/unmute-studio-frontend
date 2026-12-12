@@ -14,6 +14,7 @@ const ACTUAL = 1;
 type ZoomControlProps = {
   style: CSSProperties;
   canvasView: CanvasView;
+  gridCell: number;
   hasSelection: boolean;
   onZoomToSelection: () => void;
 };
@@ -26,7 +27,7 @@ type MenuItem = {
   run: () => void;
 };
 
-const ZoomControl = ({ style, canvasView, hasSelection, onZoomToSelection }: ZoomControlProps) => {
+const ZoomControl = ({ style, canvasView, gridCell, hasSelection, onZoomToSelection }: ZoomControlProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const shortcuts = zoomControlUtils.getShortcuts();
@@ -75,6 +76,13 @@ const ZoomControl = ({ style, canvasView, hasSelection, onZoomToSelection }: Zoo
           <p className={styles.hint}>{TEXTS.hint}</p>
         </div>
       )}
+      <span className={styles.grid} title={TEXTS.grid} aria-label={`${TEXTS.grid}: ${gridCell} ${TEXTS.pixels}`}>
+        <svg className={styles.gridIcon} viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 2.5h11v11h-11zM8 2.5v11M2.5 8h11" />
+        </svg>
+        <span className={styles.gridValue}>{gridCell}</span>
+        <span className={styles.gridUnit}>{TEXTS.pixels}</span>
+      </span>
       <button type="button" className={styles.step} aria-label={TEXTS.zoomOut} onClick={canvasView.zoomOut}>
         <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true">
           <path d="M3.5 8h9" />
