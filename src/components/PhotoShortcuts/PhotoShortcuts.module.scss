@@ -10,27 +10,33 @@
 }
 
 .toggle {
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid $line;
+  display: grid;
+  place-items: center;
+  width: $touch-target;
+  height: $touch-target;
+  padding: 0;
+  border: 0;
   border-radius: $hud-radius;
-  background: $surface;
+  background: none;
   font-family: $font-mono;
   font-size: 13px;
   font-weight: 500;
-  color: $paper;
+  color: $grey-1;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
-    border-color 200ms $ease-out,
+    background-color 200ms $ease-out,
     color 200ms $ease-out;
 
-  &:hover {
-    border-color: $grey-4;
+  &:hover,
+  &:focus-visible {
+    background: $surface-hover;
+    color: $paper;
+    outline: none;
   }
 
   &[aria-expanded='true'] {
-    border-color: $lime;
+    background: rgba($lime, 0.08);
     color: $lime;
   }
 }
@@ -38,7 +44,7 @@
 .list {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 24px);
   z-index: $z-dropdown;
   display: flex;
   flex-direction: column;

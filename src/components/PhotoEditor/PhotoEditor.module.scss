@@ -3,48 +3,6 @@
 $panel-width: 400px;
 $controls-fade: 18px;
 
-@mixin hud-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid $line;
-  border-radius: $hud-radius;
-  background: $surface;
-  font-family: $font-body;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: $paper;
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
-  transition:
-    border-color 200ms $ease-out,
-    color 200ms $ease-out,
-    background-color 200ms $ease-out;
-
-  &:hover:not(:disabled) {
-    border-color: $grey-4;
-    background: $surface-raised;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  @media (pointer: coarse) {
-    min-height: 40px;
-  }
-}
-
 .editor {
   position: fixed;
   inset: 0;
@@ -257,11 +215,12 @@ $controls-fade: 18px;
 .toolbar {
   grid-area: toolbar;
   display: flex;
+  align-items: center;
   justify-content: center;
   justify-content: safe center;
-  gap: 6px;
+  gap: 2px;
   overflow-x: auto;
-  padding: 10px 12px;
+  padding: 8px 12px;
   scrollbar-width: none;
   border-top: 1px solid $line;
   background: $ink;
@@ -273,13 +232,78 @@ $controls-fade: 18px;
 }
 
 .tool {
-  @include hud-button;
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 8px;
+  height: $touch-target;
+  padding: 0 9px;
+  border: 0;
+  border-radius: $hud-radius;
+  background: none;
+  font-family: $font-mono;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: $grey-1;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: $surface-hover;
+    color: $paper;
+    outline: none;
+  }
 
   &:active:not(:disabled),
   &[aria-pressed='true'] {
-    border-color: $lime;
+    background: rgba($lime, 0.08);
     color: $lime;
+  }
+
+  &:disabled {
+    color: $grey-4;
+    cursor: default;
+  }
+
+  @media (min-width: $bp-desktop) {
+    padding: 0 14px;
+    letter-spacing: 0.1em;
+  }
+}
+
+.toolTextWide {
+  display: none;
+
+  @media (min-width: $bp-desktop) {
+    display: inline;
+  }
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: $line;
+
+  @media (min-width: $bp-desktop) {
+    margin: 0 8px;
+  }
+
+  &:last-of-type {
+    display: none;
+
+    @media (min-width: $bp-desktop) {
+      display: block;
+    }
   }
 }
 

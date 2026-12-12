@@ -258,6 +258,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
           </svg>
           {texts.split.button}
         </button>
+        <span className={styles.divider} aria-hidden="true" />
         <button type="button" className={styles.tool} onClick={editor.applyAuto} disabled={!image}>
           <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
@@ -265,9 +266,20 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
           </svg>
           {texts.auto}
         </button>
-        <button type="button" className={styles.tool} onClick={editor.resetAll}>
-          {texts.resetAll}
+        <button
+          type="button"
+          className={styles.tool}
+          aria-label={texts.resetAll}
+          title={texts.resetAll}
+          onClick={editor.resetAll}
+        >
+          <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span className={styles.toolTextWide}>{texts.resetAll}</span>
         </button>
+        <span className={styles.divider} aria-hidden="true" />
         <PhotoShortcuts
           isOpen={editor.isShortcutsOpen}
           onToggle={editor.toggleShortcuts}
