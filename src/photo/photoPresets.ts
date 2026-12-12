@@ -21,6 +21,11 @@ import type {
   PhotoEffects,
   PhotoTab,
   Toning,
+  ColorGrade,
+  GradeRange,
+  SelectiveKey,
+  SkinKey,
+  SkinTone,
 } from './photoTypes';
 
 type AdjustmentData = {
@@ -100,9 +105,30 @@ const PHOTO_TABS: PhotoTab[] = [
   'details',
   'effects',
   'masks',
+  'grading',
 ];
 
-const PRO_PHOTO_TABS: PhotoTab[] = ['masks'];
+const PRO_PHOTO_TABS: PhotoTab[] = ['masks', 'grading'];
+
+const GRADE_RANGES: GradeRange[] = ['shadows', 'midtones', 'highlights'];
+
+const DEFAULT_GRADING: ColorGrade = {
+  shadows: { hue: 220, amount: 0, luminance: 0 },
+  midtones: { hue: 40, amount: 0, luminance: 0 },
+  highlights: { hue: 40, amount: 0, luminance: 0 },
+  blending: 50,
+  balance: 0,
+};
+
+const SKIN_KEYS: SkinKey[] = ['hue', 'saturation', 'uniformity'];
+
+const DEFAULT_SKIN: SkinTone = { hue: 0, saturation: 0, uniformity: 0 };
+
+const SELECTIVE_KEYS: SelectiveKey[] = ['hueShift', 'saturation', 'luminance'];
+
+const DEFAULT_SELECTIVE_RANGE = 30;
+
+const MAX_SELECTIVE_COLORS = 4;
 
 const MASK_KINDS: MaskKind[] = ['linear', 'radial', 'brush'];
 
@@ -240,6 +266,10 @@ const DEFAULT_EDITS: PhotoEdits = {
   decor: DEFAULT_DECOR,
   regions: [],
   masks: [],
+  grading: DEFAULT_GRADING,
+  skin: DEFAULT_SKIN,
+  selectiveColors: [],
+  lut: null,
 };
 
 export {
@@ -253,13 +283,17 @@ export {
   DEFAULT_DECOR,
   DEFAULT_EDITS,
   DEFAULT_EFFECTS,
+  DEFAULT_GRADING,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
   DEFAULT_MASK_ADJUSTMENTS,
+  DEFAULT_SELECTIVE_RANGE,
+  DEFAULT_SKIN,
   DEFAULT_TONING,
   DUOTONES,
   EFFECT_COLOR_IDS,
   EFFECT_COLORS,
+  GRADE_RANGES,
   HSL_COLORS,
   HSL_KEYS,
   IDENTITY_CURVE,
@@ -268,8 +302,11 @@ export {
   MASK_KINDS,
   MAX_MASKS,
   MAX_REGIONS,
+  MAX_SELECTIVE_COLORS,
   PHOTO_TABS,
   PRO_PHOTO_TABS,
+  SELECTIVE_KEYS,
+  SKIN_KEYS,
   TONING_HUES,
   type AdjustmentData,
   type DecorGroup,

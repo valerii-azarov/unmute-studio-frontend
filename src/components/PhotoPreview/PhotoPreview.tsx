@@ -4,8 +4,11 @@ import { usePhotoPreview } from '../../hooks/usePhotoPreview';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
 import type { PhotoMasks } from '../../hooks/usePhotoMasks';
+import { photoColorPickUtils, type PickedColor } from '../../photo/photoColorPickUtils';
+import type { Point } from '../../photo/photoGeometryUtils';
 import type { Histogram } from '../../photo/photoHistogramUtils';
 import type { CropRect, PhotoEdits, PhotoRegion } from '../../photo/photoTypes';
+import { ColorPickOverlay } from '../ColorPickOverlay/ColorPickOverlay';
 import { CompareDivider } from '../CompareDivider/CompareDivider';
 import { CropOverlay } from '../CropOverlay/CropOverlay';
 import { MaskOverlay } from '../MaskOverlay/MaskOverlay';
@@ -27,11 +30,12 @@ type PhotoPreviewProps = {
   onRegionPreview: (region: PhotoRegion) => void;
   onRegionCommit: () => void;
   masks: PhotoMasks | null;
+  onPickColor?: (color: PickedColor) => void;
 };
 
 const PhotoPreview = (props: PhotoPreviewProps) => {
   const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
-  const { elementWidth, region, onRegionPreview, onRegionCommit, masks } = props;
+  const { elementWidth, region, onRegionPreview, onRegionCommit, masks, onPickColor } = props;
   const isSplit = props.isSplit && !isCropping && !isOriginal;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -50,6 +54,12 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
   const viewLongSide = Math.max(view.width, view.height) * scale;
   const activeMask = isCropping || isOriginal ? null : (masks?.active ?? null);
   const shownMaskId = masks?.isShown ? (masks.activeId ?? null) : null;
+
+  const handlePick = (share: Point) => {
+    const canvas = canvasRef.current;
+    const color = canvas ? photoColorPickUtils.readColor(canvas, share.x, share.y) : null;
+    if (color) onPickColor?.(color);
+  };
 
   const handleRegionPreview = (rect: CropRect) => {
     if (region) onRegionPreview({ ...region, ...rect });
@@ -98,6 +108,7 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
             onCommit={onRegionCommit}
           />
         )}
+        {onPickColor && !isCropping && !isOriginal && <ColorPickOverlay onPick={handlePick} />}
         {activeMask && masks && (
           <MaskOverlay
             containerRef={frameRef}

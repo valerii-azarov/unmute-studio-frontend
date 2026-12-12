@@ -1,0 +1,75 @@
+@use '../../styles/tokens' as *;
+
+$wheel-hues: #ff3b3b, #ffd23b, #9dff3b, #3bffd2, #3b8bff, #b03bff, #ff3b3b;
+
+.wheelField {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wheel {
+  position: relative;
+  width: 100%;
+  max-width: 112px;
+  aspect-ratio: 1;
+  border: 1px solid $line;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, rgba($grey-4, 0.95), rgba($grey-4, 0)), conic-gradient(from 90deg, $wheel-hues);
+  cursor: crosshair;
+  touch-action: none;
+  opacity: 0.75;
+  transition:
+    opacity 200ms $ease-out,
+    box-shadow 200ms $ease-out;
+
+  .wheelField[data-active='true'] & {
+    opacity: 1;
+    box-shadow:
+      0 0 0 2px $ink,
+      0 0 0 3px $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
+  }
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  background: $ink;
+}
+
+.puck {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid $ink;
+  background: $paper;
+  box-shadow: 0 0 0 1px $paper;
+  pointer-events: none;
+}
+
+.label {
+  @include hud-label;
+  color: $grey-2;
+
+  .wheelField[data-active='true'] & {
+    color: $lime;
+  }
+}
+
+.value {
+  @include hud-label;
+  font-size: 9.5px;
+}

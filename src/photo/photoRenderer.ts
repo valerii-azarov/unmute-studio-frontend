@@ -6,6 +6,8 @@ import { photoEffectUniforms } from './photoEffectUniforms';
 import { photoFilterUtils, type ResolvedEdits } from './photoFilterUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
 import { photoGeometryUtils } from './photoGeometryUtils';
+import { photoGradeUniforms } from './photoGradeUniforms';
+import type { LutTable } from './photoLutUtils';
 import { photoMaskUniforms } from './photoMaskUniforms';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './photoShader';
 import type { AdjustmentKey, CropRect, PhotoEdits, PhotoSize } from './photoTypes';
@@ -34,6 +36,8 @@ type Engine = {
   curves: WebGLTexture;
   brush: WebGLTexture;
   uploadedBrush: BrushTexture | null;
+  lut: WebGLTexture;
+  uploadedLut: LutTable | null;
 };
 
 const MAX_TEXTURE_SIDE = 2048;
@@ -116,6 +120,17 @@ const createEngine = (): Engine | null => {
     'uMaskColor',
     'uMaskShown',
     'uMaskBrush',
+    'uGradeTint',
+    'uGradeLuminance',
+    'uGradeBlending',
+    'uGradeBalance',
+    'uSelectiveCount',
+    'uSelectiveTarget',
+    'uSelectiveAmount',
+    'uSkin',
+    'uLut',
+    'uLutStrength',
+    'uLutSize',
   ];
   const locations = new Map(
     [...names, ...ADJUSTMENTS.map(({ key }) => getUniformName(key))].map((name) => [
@@ -134,6 +149,8 @@ const createEngine = (): Engine | null => {
     curves: createLookupTexture(gl),
     brush: createLookupTexture(gl),
     uploadedBrush: null,
+    lut: createLutTexture(gl),
+    uploadedLut: null,
   };
 };
 
@@ -144,6 +161,18 @@ const createLookupTexture = (gl: WebGL2RenderingContext) => {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return texture;
+};
+
+const createLutTexture = (gl: WebGL2RenderingContext) => {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, texture);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA, 1, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   return texture;
 };
 
@@ -285,6 +314,37 @@ const setMaskUniforms = (current: Engine, options: RenderOptions, view: PhotoSiz
   gl.uniform1i(location('uMaskShown'), uniforms.shownIndex);
 };
 
+const uploadLut = (current: Engine, table: LutTable | null) => {
+  const { gl } = current;
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_3D, current.lut);
+  if (!table || current.uploadedLut === table) return;
+
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB8, table.size, table.size, table.size, 0, gl.RGB, gl.UNSIGNED_BYTE, table.data);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+  current.uploadedLut = table;
+};
+
+const setGradeUniforms = (current: Engine, edits: PhotoEdits) => {
+  const { gl, locations } = current;
+  const { grading, selective, skin, lut } = photoGradeUniforms.getGradeUniforms(edits);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  uploadLut(current, lut.table);
+  gl.uniform1i(location('uLut'), 3);
+  gl.uniform1f(location('uLutStrength'), lut.strength);
+  gl.uniform1f(location('uLutSize'), lut.table?.size ?? 1);
+  gl.uniform3fv(location('uGradeTint'), grading.tints);
+  gl.uniform3fv(location('uGradeLuminance'), grading.luminance);
+  gl.uniform1f(location('uGradeBlending'), grading.blending);
+  gl.uniform1f(location('uGradeBalance'), grading.balance);
+  gl.uniform1i(location('uSelectiveCount'), selective.count);
+  gl.uniform4fv(location('uSelectiveTarget'), selective.targets);
+  gl.uniform4fv(location('uSelectiveAmount'), selective.amounts);
+  gl.uniform3fv(location('uSkin'), skin);
+};
+
 const copyToTarget = (pixels: CanvasImageSource, { target, output }: RenderOptions) => {
   target.width = output.width;
   target.height = output.height;
@@ -329,6 +389,7 @@ const render = (renderOptions: RenderOptions) => {
   gl.bindTexture(gl.TEXTURE_2D, texture.texture);
   setUniforms(current, texture, options, crop);
   setColorUniforms(current, resolved);
+  setGradeUniforms(current, resolved.edits);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

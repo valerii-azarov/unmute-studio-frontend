@@ -55,6 +55,17 @@ uniform vec4 uMaskLight[4];
 uniform vec4 uMaskColor[4];
 uniform int uMaskShown;
 uniform sampler2D uMaskBrush;
+uniform vec3 uGradeTint[3];
+uniform vec3 uGradeLuminance;
+uniform float uGradeBlending;
+uniform float uGradeBalance;
+uniform int uSelectiveCount;
+uniform vec4 uSelectiveTarget[4];
+uniform vec4 uSelectiveAmount[4];
+uniform vec3 uSkin;
+uniform highp sampler3D uLut;
+uniform float uLutStrength;
+uniform float uLutSize;
 
 out vec4 outColor;
 
@@ -70,6 +81,10 @@ const float REGION_FEATHER = 0.08;
 const int MAX_MASKS = 4;
 const vec3 MASK_TINT = vec3(0.784, 1.0, 0.239);
 const float MASK_TINT_OPACITY = 0.55;
+const int MAX_SELECTIVE = 4;
+const float SKIN_HUE = 25.0 / 360.0;
+const float SKIN_RANGE = 30.0 / 360.0;
+const float SKIN_SHIFT = 10.0 / 360.0;
 
 float luma(vec3 color) {
   return dot(color, LUMA);
@@ -275,6 +290,61 @@ vec3 applyHsl(vec3 color) {
   return hslToRgb(hsl);
 }
 
+vec3 applySelective(vec3 color) {
+  vec3 hsl = rgbToHsl(clamp(color, 0.0, 1.0));
+  float colorfulness = smoothstep(0.04, 0.2, hsl.y);
+  if (colorfulness <= 0.0) return color;
+
+  vec3 shifted = hsl;
+  for (int index = 0; index < MAX_SELECTIVE; index++) {
+    if (index >= uSelectiveCount) break;
+
+    vec4 target = uSelectiveTarget[index];
+    float delta = abs(circularDelta(target.x, hsl.x));
+    float weight = (1.0 - smoothstep(target.y * 0.5, target.y, delta)) * colorfulness;
+    if (weight <= 0.0) continue;
+
+    vec4 amount = uSelectiveAmount[index];
+    shifted.x = fract(shifted.x + amount.x * HUE_SHIFT * weight);
+    shifted.y = clamp(shifted.y * (1.0 + amount.y * weight), 0.0, 1.0);
+    shifted.z = clamp(shifted.z + amount.z * 0.25 * weight, 0.0, 1.0);
+  }
+  return hslToRgb(shifted);
+}
+
+float skinWeight(vec3 hsl) {
+  float hue = 1.0 - smoothstep(SKIN_RANGE * 0.5, SKIN_RANGE, abs(circularDelta(SKIN_HUE, hsl.x)));
+  float saturation = smoothstep(0.08, 0.2, hsl.y) * (1.0 - smoothstep(0.75, 0.95, hsl.y));
+  float lightness = smoothstep(0.1, 0.25, hsl.z) * (1.0 - smoothstep(0.85, 0.98, hsl.z));
+  return hue * saturation * lightness;
+}
+
+vec3 applySkin(vec3 color) {
+  vec3 hsl = rgbToHsl(clamp(color, 0.0, 1.0));
+  float weight = skinWeight(hsl);
+  if (weight <= 0.0) return color;
+
+  float shift = circularDelta(hsl.x, SKIN_HUE) * uSkin.z + uSkin.x * SKIN_SHIFT;
+  hsl.x = fract(hsl.x + shift * weight);
+  hsl.y = clamp(hsl.y * (1.0 + uSkin.y * 0.6 * weight), 0.0, 1.0);
+  return hslToRgb(hsl);
+}
+
+vec3 applyGrading(vec3 color) {
+  float level = clamp(luma(color) + uGradeBalance * 0.25, 0.0, 1.0);
+  float spread = mix(0.1, 0.45, uGradeBlending);
+  float shadow = 1.0 - smoothstep(0.0, 0.25 + spread, level);
+  float highlight = smoothstep(0.75 - spread, 1.0, level);
+  float midtone = clamp(1.0 - abs(level - 0.5) / (0.15 + spread), 0.0, 1.0);
+  color += uGradeTint[0] * shadow + uGradeTint[1] * midtone + uGradeTint[2] * highlight;
+  return color + dot(uGradeLuminance, vec3(shadow, midtone, highlight)) * 0.25;
+}
+
+vec3 applyLut(vec3 color) {
+  vec3 position = clamp(color, 0.0, 1.0) * ((uLutSize - 1.0) / uLutSize) + 0.5 / uLutSize;
+  return mix(color, texture(uLut, position).rgb, uLutStrength);
+}
+
 vec3 applyToning(vec3 color) {
   float level = clamp(luma(color) + uToningBalance * 0.35, 0.0, 1.0);
   float highlight = smoothstep(0.35, 1.0, level);
@@ -324,7 +394,11 @@ void main() {
   color = applyCurves(color);
   color = applyColor(color);
   color = applyHsl(color);
+  if (uSelectiveCount > 0) color = applySelective(color);
+  if (uSkin != vec3(0.0)) color = applySkin(color);
   color = applyToning(color);
+  color = applyGrading(color);
+  if (uLutStrength > 0.0) color = applyLut(color);
   color = applyDuotone(color);
   color = mix(color, uOverlayColor, uOverlayOpacity);
   color = applyVignette(color, uv);

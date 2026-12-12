@@ -6,17 +6,23 @@ import {
   DEFAULT_DECOR,
   DEFAULT_EDITS,
   DEFAULT_EFFECTS,
+  DEFAULT_GRADING,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
+  DEFAULT_SKIN,
   DEFAULT_TONING,
   HSL_COLORS,
   HSL_KEYS,
   LEVELS,
   MAX_MASKS,
+  GRADE_RANGES,
   MAX_REGIONS,
+  MAX_SELECTIVE_COLORS,
+  SELECTIVE_KEYS,
+  SKIN_KEYS,
 } from './photoPresets';
 import { photoMaskUtils } from './photoMaskUtils';
-import type { Adjustments, HslAdjustments, PhotoEdits, PhotoStyle } from './photoTypes';
+import type { Adjustments, ColorGrade, HslAdjustments, PhotoEdits, PhotoStyle } from './photoTypes';
 
 const AUTO_SAMPLE_SIDE = 160;
 const AUTO_LOW_PERCENTILE = 0.01;
@@ -31,6 +37,14 @@ const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const normalizeHsl = (hsl: Partial<HslAdjustments> | undefined): HslAdjustments => {
   return Object.fromEntries(HSL_COLORS.map(({ id }) => [id, { ...DEFAULT_HSL[id], ...hsl?.[id] }])) as HslAdjustments;
 };
+
+const normalizeGrading = (grading: Partial<ColorGrade> | undefined): ColorGrade => ({
+  ...DEFAULT_GRADING,
+  ...grading,
+  shadows: { ...DEFAULT_GRADING.shadows, ...grading?.shadows },
+  midtones: { ...DEFAULT_GRADING.midtones, ...grading?.midtones },
+  highlights: { ...DEFAULT_GRADING.highlights, ...grading?.highlights },
+});
 
 const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
   if (!edits) return DEFAULT_EDITS;
@@ -52,6 +66,10 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
     decor: { ...DEFAULT_DECOR, ...edits.decor },
     regions: (edits.regions ?? []).slice(0, MAX_REGIONS),
     masks: (edits.masks ?? []).slice(0, MAX_MASKS).map(photoMaskUtils.normalize),
+    grading: normalizeGrading(edits.grading),
+    skin: { ...DEFAULT_SKIN, ...edits.skin },
+    selectiveColors: (edits.selectiveColors ?? []).slice(0, MAX_SELECTIVE_COLORS),
+    lut: edits.lut ?? null,
   };
 };
 
@@ -72,6 +90,12 @@ const hasEffects = ({ effects }: PhotoEdits) => {
   );
 };
 
+const hasGrading = ({ grading, skin, selectiveColors, lut }: PhotoEdits) =>
+  GRADE_RANGES.some((range) => grading[range].amount !== 0 || grading[range].luminance !== 0) ||
+  SKIN_KEYS.some((key) => skin[key] !== 0) ||
+  selectiveColors.some((color) => SELECTIVE_KEYS.some((key) => color[key] !== 0)) ||
+  Boolean(lut?.strength);
+
 const hasColorWork = (edits: PhotoEdits) => {
   const { levels, toning } = edits;
   return (
@@ -84,7 +108,8 @@ const hasColorWork = (edits: PhotoEdits) => {
     Boolean(edits.filter?.strength) ||
     hasEffects(edits) ||
     edits.regions.length > 0 ||
-    edits.masks.some(photoMaskUtils.isActive)
+    edits.masks.some(photoMaskUtils.isActive) ||
+    hasGrading(edits)
   );
 };
 
@@ -94,8 +119,9 @@ const needsProcessing = (edits: PhotoEdits) => hasGeometry(edits) || hasColorWor
 
 const isDefault = (edits: PhotoEdits) => !needsProcessing(edits) && !hasDecor(edits);
 
-const getStyle = ({ adjustments, curves, levels, hsl, toning, filter, effects }: PhotoEdits): PhotoStyle => {
-  return { adjustments, curves, levels, hsl, toning, filter, effects };
+const getStyle = (edits: PhotoEdits): PhotoStyle => {
+  const { adjustments, curves, levels, hsl, toning, filter, effects, grading, skin } = edits;
+  return { adjustments, curves, levels, hsl, toning, filter, effects, grading, skin };
 };
 
 const withStyle = (edits: PhotoEdits, style: PhotoStyle): PhotoEdits => ({ ...edits, ...getStyle(normalize(style)) });
@@ -104,6 +130,8 @@ const withoutColor = (edits: PhotoEdits): PhotoEdits => ({
   ...withStyle(edits, getStyle(DEFAULT_EDITS)),
   regions: [],
   masks: [],
+  selectiveColors: [],
+  lut: null,
 });
 
 const readLevels = (source: HTMLImageElement) => {

@@ -41,6 +41,7 @@ const getColorUniforms = ({ edits, filterCurve }: ResolvedEdits) => ({
 });
 
 const photoColorUniforms = {
+  getTint,
   getColorUniforms,
 };
 

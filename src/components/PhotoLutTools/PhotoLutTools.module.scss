@@ -1,0 +1,91 @@
+@use '../../styles/tokens' as *;
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $grey-3;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  @include hud-chip;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  &[aria-checked='true'] {
+    @include hud-chip-selected;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.upload {
+  @include hud-chip;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:focus-within {
+    border-color: $lime;
+  }
+
+  &[data-disabled='true'] {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.remove {
+  @include hud-chip;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+
+  &:hover {
+    border-color: $error;
+    color: $error;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.error {
+  margin: 0;
+  font-size: 12.5px;
+  color: $error;
+}

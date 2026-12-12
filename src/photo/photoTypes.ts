@@ -19,7 +19,8 @@ type AdjustmentGroup = 'light' | 'color' | 'details';
 
 type Adjustments = Record<AdjustmentKey, number>;
 
-type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects' | 'masks';
+type PhotoTab =
+  'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects' | 'masks' | 'grading';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -110,6 +111,38 @@ type PhotoRegion = {
   y: number;
   width: number;
   height: number;
+  strength: number;
+};
+
+type GradeRange = 'shadows' | 'midtones' | 'highlights';
+
+type GradeWheel = {
+  hue: number;
+  amount: number;
+  luminance: number;
+};
+
+type ColorGrade = Record<GradeRange, GradeWheel> & {
+  blending: number;
+  balance: number;
+};
+
+type SelectiveKey = 'hueShift' | 'saturation' | 'luminance';
+
+type SelectiveColor = Record<SelectiveKey, number> & {
+  id: string;
+  hue: number;
+  range: number;
+  swatch: string;
+};
+
+type SkinKey = 'hue' | 'saturation' | 'uniformity';
+
+type SkinTone = Record<SkinKey, number>;
+
+type PhotoLut = {
+  id: string;
+  name: string;
   strength: number;
 };
 
@@ -208,9 +241,16 @@ type PhotoEdits = {
   decor: PhotoDecor;
   regions: PhotoRegion[];
   masks: PhotoMask[];
+  grading: ColorGrade;
+  skin: SkinTone;
+  selectiveColors: SelectiveColor[];
+  lut: PhotoLut | null;
 };
 
-type PhotoStyle = Pick<PhotoEdits, 'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter' | 'effects'>;
+type PhotoStyle = Pick<
+  PhotoEdits,
+  'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter' | 'effects' | 'grading' | 'skin'
+>;
 
 type SavedStyle = {
   id: string;
@@ -230,6 +270,7 @@ export type {
   AspectId,
   BorderId,
   BrushStroke,
+  ColorGrade,
   CropRect,
   CurveChannel,
   CurvePoint,
@@ -240,6 +281,8 @@ export type {
   FilterGroup,
   FilterId,
   FilterLook,
+  GradeRange,
+  GradeWheel,
   HslAdjustment,
   HslAdjustments,
   HslColor,
@@ -257,6 +300,7 @@ export type {
   PhotoFilter,
   PhotoFocus,
   PhotoForm,
+  PhotoLut,
   PhotoMask,
   PhotoSize,
   PhotoStyle,
@@ -266,6 +310,10 @@ export type {
   RegionKind,
   RegionShape,
   SavedStyle,
+  SelectiveColor,
+  SelectiveKey,
+  SkinKey,
+  SkinTone,
   Toning,
   ToningRange,
   ToningTone,

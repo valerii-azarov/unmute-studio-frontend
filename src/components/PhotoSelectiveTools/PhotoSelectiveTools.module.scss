@@ -1,0 +1,96 @@
+@use '../../styles/tokens' as *;
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pick {
+  @include hud-chip;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &[aria-pressed='true'] {
+    @include hud-chip-selected;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    box-shadow:
+      0 0 0 2px $ink,
+      0 0 0 3px $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 3px;
+  }
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $grey-3;
+
+  &[data-active='true'] {
+    color: $lime;
+  }
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.remove {
+  @include hud-chip;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 8px;
+
+  &:hover {
+    border-color: $error;
+    color: $error;
+  }
+}
