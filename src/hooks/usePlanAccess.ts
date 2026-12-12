@@ -20,12 +20,16 @@ const usePlanAccess = () => {
     return can('fullPhotoEditor') || subscriptionConfig.basicPhotoTabs.includes(tab);
   };
 
+  const getPageFeature = (pageCount: number): PlanFeature =>
+    pageCount < subscriptionConfig.pageLimits.lite ? 'carousel' : 'largeCarousel';
+
   const cloudAccess: CloudAccess = status === 'loading' ? 'unknown' : can('cloudDesigns') ? 'allowed' : 'blocked';
 
   return {
     plan,
     cloudAccess,
     pageLimit: subscriptionConfig.pageLimits[plan],
+    getPageFeature,
     can,
     hasPlan: (requiredPlan: PlanId) => subscriptionUtils.hasPlan(plan, requiredPlan),
     canUsePhotoTab,

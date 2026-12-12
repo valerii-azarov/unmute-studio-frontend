@@ -1,23 +1,59 @@
 @use '../../styles/tokens' as *;
 
-$thumb-height: 52px;
+$thumb-height: 56px;
 
 .strip {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   min-width: 0;
+}
+
+.counter {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 14px;
+  border-right: 1px solid $line;
+
+  @media (min-width: $bp-desktop) {
+    display: flex;
+  }
+}
+
+.counterLabel {
+  @include hud-label;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  &::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: $lime;
+  }
+}
+
+.counterValue {
+  font-family: $font-mono;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: $paper;
 }
 
 .pages {
   display: flex;
   flex: 1;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
-  padding: 4px 2px;
+  padding: 6px 6px 2px;
   overflow-x: auto;
   scrollbar-width: none;
 
@@ -27,19 +63,36 @@ $thumb-height: 52px;
 }
 
 .page,
-.pageActive {
-  position: relative;
+.add {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.thumb,
+.addTile {
+  position: relative;
+  display: block;
   height: $thumb-height;
   aspect-ratio: 4 / 5;
-  padding: 0;
-  overflow: hidden;
   border: 1px solid $line;
   border-radius: 2px;
   background: $surface-raised;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: border-color 200ms $ease-out;
+  transition:
+    border-color 200ms $ease-out,
+    opacity 200ms $ease-out,
+    color 200ms $ease-out;
 
   [data-format='square'] & {
     aspect-ratio: 1;
@@ -49,30 +102,33 @@ $thumb-height: 52px;
     aspect-ratio: 9 / 16;
   }
 
-  &:hover {
-    border-color: $grey-4;
-  }
-
-  &:focus-visible {
+  :focus-visible > & {
     outline: 2px solid $lime;
     outline-offset: 2px;
   }
 }
 
-.pageActive {
-  overflow: visible;
-  border-color: $lime;
+.thumb {
+  overflow: hidden;
+  opacity: 0.62;
 
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    @include hud-corners($lime, 6px);
-    pointer-events: none;
+  .page:hover & {
+    border-color: $grey-4;
+    opacity: 1;
   }
 
-  &:hover {
+  .page[aria-current='true'] & {
+    overflow: visible;
     border-color: $lime;
+    opacity: 1;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      @include hud-corners($lime, 6px);
+      pointer-events: none;
+    }
   }
 }
 
@@ -84,66 +140,38 @@ $thumb-height: 52px;
 }
 
 .number {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  min-width: 16px;
-  padding: 1px 4px;
-  background: rgba(10, 10, 11, 0.8);
-  font-family: $font-mono;
-  font-size: 10px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 14px;
-  color: $paper;
+  @include hud-label;
+  line-height: 1;
+  transition: color 200ms $ease-out;
 
-  .pageActive & {
-    background: $lime;
-    color: $ink;
+  .page:hover &,
+  .add:hover & {
+    color: $paper;
+  }
+
+  .page[aria-current='true'] & {
+    color: $lime;
+  }
+}
+
+.addTile {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  border-color: $grey-4;
+  background: transparent;
+  color: $grey-2;
+
+  .add:hover & {
+    border-color: $lime;
+    color: $lime;
   }
 }
 
 .pro {
   position: absolute;
-  top: -5px;
-  right: -5px;
-}
-
-.add {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  height: $thumb-height;
-  aspect-ratio: 4 / 5;
-  padding: 0;
-  border: 1px dashed $grey-4;
-  border-radius: 2px;
-  background: transparent;
-  color: $grey-2;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    border-color 200ms $ease-out,
-    color 200ms $ease-out;
-
-  [data-format='square'] & {
-    aspect-ratio: 1;
-  }
-
-  [data-format='story'] & {
-    aspect-ratio: 9 / 16;
-  }
-
-  &:hover {
-    border-color: $lime;
-    color: $lime;
-  }
-
-  &:focus-visible {
-    outline: 2px solid $lime;
-    outline-offset: 2px;
-  }
+  top: -7px;
+  right: -9px;
 }
 
 .actions {
@@ -151,6 +179,19 @@ $thumb-height: 52px;
   flex: none;
   align-items: center;
   gap: 2px;
+  padding: 4px;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: rgba($ink, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: $line;
 }
 
 .action {

@@ -1,13 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { ui } from '../../content/ui';
 import { pageUtils } from '../../design/pageUtils';
 import { useDesign } from '../../hooks/useDesign';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { ProMark } from '../ProMark/ProMark';
+import { pageStripUtils } from './utils/pageStripUtils';
 import styles from './PageStrip.module.scss';
 
 type PageAction = {
   key: string;
+  group: number;
   label: string;
   icon: ReactNode;
   isDisabled: boolean;
@@ -27,15 +29,16 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
   const access = usePlanAccess();
   const canAdd = pageUtils.canAddPage(document);
   const isPlanLimit = canAdd && pageCount >= access.pageLimit;
-  const carouselPlan = access.getRequiredPlan('carousel');
+  const pageFeature = access.getPageFeature(pageCount);
+  const pagePlan = access.getRequiredPlan(pageFeature);
 
   const handleAddPage = () => {
-    if (isPlanLimit) access.requestUpgrade('carousel');
+    if (isPlanLimit) access.requestUpgrade(pageFeature);
     else addPage();
   };
 
   const handleDuplicatePage = () => {
-    if (isPlanLimit) access.requestUpgrade('carousel');
+    if (isPlanLimit) access.requestUpgrade(pageFeature);
     else duplicatePage();
   };
 
@@ -43,6 +46,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
   const actions: PageAction[] = [
     {
       key: 'left',
+      group: 0,
       label: texts.moveLeft,
       icon: <path d="M14 6 8 12l6 6" />,
       isDisabled: pageIndex === 0,
@@ -50,6 +54,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
     },
     {
       key: 'right',
+      group: 0,
       label: texts.moveRight,
       icon: <path d="m10 6 6 6-6 6" />,
       isDisabled: pageIndex === pageCount - 1,
@@ -57,6 +62,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
     },
     {
       key: 'duplicate',
+      group: 1,
       label: texts.duplicate,
       icon: (
         <>
@@ -69,6 +75,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
     },
     {
       key: 'remove',
+      group: 1,
       label: texts.remove,
       icon: <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" />,
       isDisabled: !hasPages,
@@ -76,6 +83,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
     },
     {
       key: 'download',
+      group: 2,
       label: texts.download,
       icon: <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />,
       isDisabled: false,
@@ -83,6 +91,7 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
     },
   ];
   const visibleActions = hasPages ? actions : actions.filter((action) => action.key === 'duplicate');
+  const counter = `${pageStripUtils.formatCount(pageCount)} / ${pageStripUtils.formatCount(access.pageLimit)}`;
 
   useEffect(() => {
     const active = pagesRef.current?.querySelector('[aria-current="true"]');
@@ -91,48 +100,57 @@ const PageStrip = ({ thumbnails, onDownloadPage }: PageStripProps) => {
 
   return (
     <div className={styles.strip} data-format={document.format} aria-label={texts.label} role="group">
+      <div className={styles.counter} title={texts.counter}>
+        <span className={styles.counterLabel}>{texts.label}</span>
+        <span className={styles.counterValue}>{counter}</span>
+      </div>
       <div ref={pagesRef} className={styles.pages}>
-        {pages.map((index) => {
-          const isActive = index === pageIndex;
-          const thumbnail = thumbnails[index];
-          return (
-            <button
-              key={index}
-              type="button"
-              className={isActive ? styles.pageActive : styles.page}
-              aria-label={`${texts.page} ${index + 1}`}
-              aria-current={isActive}
-              onClick={() => setPageIndex(index)}
-            >
-              {thumbnail && <img className={styles.thumbnail} src={thumbnail} alt="" />}
-              <span className={styles.number}>{index + 1}</span>
-            </button>
-          );
-        })}
+        {pages.map((index) => (
+          <button
+            key={index}
+            type="button"
+            className={styles.page}
+            aria-label={`${texts.page} ${index + 1}`}
+            aria-current={index === pageIndex}
+            onClick={() => setPageIndex(index)}
+          >
+            <span className={styles.thumb}>
+              {thumbnails[index] && <img className={styles.thumbnail} src={thumbnails[index]} alt="" />}
+            </span>
+            <span className={styles.number}>{pageStripUtils.formatCount(index + 1)}</span>
+          </button>
+        ))}
         {canAdd && (
           <button type="button" className={styles.add} aria-label={texts.add} title={texts.add} onClick={handleAddPage}>
-            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            {isPlanLimit && <ProMark plan={carouselPlan} className={styles.pro} />}
+            <span className={styles.addTile}>
+              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              {isPlanLimit && <ProMark plan={pagePlan} className={styles.pro} />}
+            </span>
+            <span className={styles.number}>{texts.addShort}</span>
           </button>
         )}
       </div>
       <div className={styles.actions}>
-        {visibleActions.map((action) => (
-          <button
-            key={action.key}
-            type="button"
-            className={styles.action}
-            aria-label={action.label}
-            title={action.label}
-            disabled={action.isDisabled}
-            onClick={action.onClick}
-          >
-            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-              {action.icon}
-            </svg>
-          </button>
+        {visibleActions.map((action, index) => (
+          <Fragment key={action.key}>
+            {index > 0 && visibleActions[index - 1].group !== action.group && (
+              <span className={styles.divider} aria-hidden="true" />
+            )}
+            <button
+              type="button"
+              className={styles.action}
+              aria-label={action.label}
+              title={action.label}
+              disabled={action.isDisabled}
+              onClick={action.onClick}
+            >
+              <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+                {action.icon}
+              </svg>
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>

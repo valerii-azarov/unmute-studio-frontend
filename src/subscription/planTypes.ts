@@ -3,6 +3,7 @@ const PLAN_IDS = ['free', 'lite', 'pro'] as const;
 const PLAN_FEATURES = [
   'fullPhotoEditor',
   'carousel',
+  'largeCarousel',
   'brush',
   'userTemplates',
   'backgroundStyles',

@@ -3,10 +3,11 @@ import type { PlanFeature, PlanId } from '../subscription/planTypes';
 
 const DEFAULT_PLAN: PlanId = 'free';
 const BACKGROUND_REMOVAL_LIMITS: Record<PlanId, number | null> = { free: 3, lite: 30, pro: null };
-const PAGE_LIMITS: Record<PlanId, number> = { free: 3, lite: 10, pro: 10 };
+const PAGE_LIMITS: Record<PlanId, number> = { free: 1, lite: 3, pro: 10 };
 const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   fullPhotoEditor: 'lite',
   carousel: 'lite',
+  largeCarousel: 'pro',
   brush: 'pro',
   userTemplates: 'pro',
   backgroundStyles: 'pro',
