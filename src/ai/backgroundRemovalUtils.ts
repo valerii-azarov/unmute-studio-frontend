@@ -15,6 +15,7 @@ const MODEL_SHORT_SIDE = 512;
 const MODEL_MAX_SIDE = 640;
 const MODEL_STEP = 32;
 const OUTPUT_MAX_SIDE = 2560;
+const PERSON_MASK_SIDE = 1024;
 const CUTOUT_TYPE = 'image/webp';
 const CUTOUT_QUALITY = 0.95;
 const NO_PERSON_MESSAGE = 'No person';
@@ -110,10 +111,19 @@ const removeBackground = async (src: string) => {
   return URL.createObjectURL(blob);
 };
 
+const segmentPerson = async (image: HTMLImageElement) => {
+  const naturalSize = { width: image.naturalWidth, height: image.naturalHeight };
+  const input = readPixels(image, getModelSize(naturalSize));
+  const photo = readPixels(image, scaleToFit(naturalSize, PERSON_MASK_SIDE));
+  const result = await segment(input, photo);
+  return result.hasPerson ? drawResult(result) : null;
+};
+
 const isNoPerson = (error: unknown) => error instanceof Error && error.message === NO_PERSON_MESSAGE;
 
 const backgroundRemovalUtils = {
   removeBackground,
+  segmentPerson,
   encodeCutout,
   isNoPerson,
   hasModel: () => hasModel,

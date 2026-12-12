@@ -1,5 +1,5 @@
 import { ASPECTS } from './photoPresets';
-import type { AspectId, CropRect, PhotoEdits, PhotoSize, QuarterTurns } from './photoTypes';
+import type { AspectId, CropRect, PhotoEdits, PhotoSize, QuarterTurns, RetouchSpot } from './photoTypes';
 
 type Point = {
   x: number;
@@ -155,6 +155,19 @@ const turnCrop = ({ x, y, width, height }: CropRect): CropRect => ({
   height: width,
 });
 
+const turnSpot = (spot: RetouchSpot): RetouchSpot => ({
+  ...spot,
+  targetX: 1 - spot.targetY,
+  targetY: spot.targetX,
+  sourceX: 1 - spot.sourceY,
+  sourceY: spot.sourceX,
+});
+
+const flipSpot = (spot: RetouchSpot, axis: 'x' | 'y'): RetouchSpot => {
+  if (axis === 'x') return { ...spot, targetX: 1 - spot.targetX, sourceX: 1 - spot.sourceX };
+  return { ...spot, targetY: 1 - spot.targetY, sourceY: 1 - spot.sourceY };
+};
+
 const turnEdits = (edits: PhotoEdits): PhotoEdits => {
   const keepsAspect = edits.aspect === 'free' || edits.aspect === 'original' || edits.aspect === '1:1';
   return {
@@ -165,6 +178,12 @@ const turnEdits = (edits: PhotoEdits): PhotoEdits => {
     crop: turnCrop(edits.crop),
     aspect: keepsAspect ? edits.aspect : 'free',
     regions: edits.regions.map((region) => ({ ...region, ...turnCrop(region) })),
+    retouch: {
+      ...edits.retouch,
+      vertical: -edits.retouch.horizontal,
+      horizontal: edits.retouch.vertical,
+      spots: edits.retouch.spots.map(turnSpot),
+    },
   };
 };
 
@@ -180,6 +199,12 @@ const flipEdits = (edits: PhotoEdits, axis: 'x' | 'y'): PhotoEdits => {
     straighten: -edits.straighten,
     crop: flipRect(edits.crop, axis),
     regions: edits.regions.map((region) => flipRect(region, axis)),
+    retouch: {
+      ...edits.retouch,
+      vertical: axis === 'y' ? -edits.retouch.vertical : edits.retouch.vertical,
+      horizontal: axis === 'x' ? -edits.retouch.horizontal : edits.retouch.horizontal,
+      spots: edits.retouch.spots.map((spot) => flipSpot(spot, axis)),
+    },
   };
 };
 

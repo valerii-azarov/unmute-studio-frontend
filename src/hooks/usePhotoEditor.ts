@@ -38,6 +38,7 @@ import { useImageElement } from './useImageElement';
 import { usePhotoEditHistory } from './usePhotoEditHistory';
 import { usePhotoFx } from './usePhotoFx';
 import { usePhotoGrading } from './usePhotoGrading';
+import { usePhotoRetouch } from './usePhotoRetouch';
 import { usePhotoMasks } from './usePhotoMasks';
 
 type PhotoEditorOptions = {
@@ -71,6 +72,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const masks = usePhotoMasks({ edits, preview, previewWith: history.previewWith, apply, commit });
   const source = image ? { width: image.naturalWidth, height: image.naturalHeight } : { width: 1, height: 1 };
   const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
+  const retouch = usePhotoRetouch({ edits, image, view, preview, apply, commit });
   const cropRatio = edits.aspect === 'free' ? null : photoGeometryUtils.getAspectRatio(edits.aspect, view);
 
   useHistoryShortcuts({ isEnabled: true, onUndo: history.undo, onRedo: history.redo });
@@ -276,6 +278,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     masks,
     grading,
     fx,
+    retouch,
     activeRegion: edits.regions.find((region) => region.id === activeRegionId) ?? null,
     activeRegionId,
     setActiveRegionId,

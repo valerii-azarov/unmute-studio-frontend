@@ -24,6 +24,7 @@ type PhotoPreviewOptions = {
   displaySize: PhotoSize;
   isOriginal: boolean;
   shownMaskId: string | null;
+  personMaskVersion: number;
   onHistogram?: (histogram: Histogram) => void;
 };
 
@@ -103,6 +104,7 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
     displaySize,
     isOriginal,
     shownMaskId,
+    personMaskVersion,
     onHistogram,
   } = options;
   const { width, height } = displaySize;
@@ -138,6 +140,7 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
     height,
     isOriginal,
     shownMaskId,
+    personMaskVersion,
     onHistogram,
     optionsRef,
   ]);

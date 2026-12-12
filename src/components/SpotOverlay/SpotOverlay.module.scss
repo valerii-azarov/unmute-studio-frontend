@@ -1,0 +1,104 @@
+@use '../../styles/tokens' as *;
+
+$dot-size: 12px;
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.area {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.target,
+.source {
+  fill: none;
+  stroke: $paper;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+
+.source {
+  stroke: $lime;
+  stroke-dasharray: 5 4;
+  opacity: 1;
+}
+
+.spot[data-active='true'] .target {
+  stroke: $lime;
+  opacity: 1;
+}
+
+.link {
+  stroke: $lime;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.targetHandle,
+.sourceHandle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: $touch-target;
+  height: $touch-target;
+  margin: -$touch-target * 0.5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  pointer-events: auto;
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: -8px;
+  }
+}
+
+.sourceHandle {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.targetDot,
+.sourceDot {
+  width: $dot-size;
+  height: $dot-size;
+  border: 2px solid $ink;
+  background: $paper;
+  pointer-events: none;
+}
+
+.targetHandle[aria-pressed='true'] .targetDot {
+  background: $lime;
+}
+
+.sourceDot {
+  background: $ink;
+  box-shadow: inset 0 0 0 2px $lime;
+}

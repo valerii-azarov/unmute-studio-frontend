@@ -31,7 +31,8 @@ type PhotoTab =
   | 'effects'
   | 'masks'
   | 'grading'
-  | 'fx';
+  | 'fx'
+  | 'retouch';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -155,6 +156,25 @@ type PhotoLut = {
   id: string;
   name: string;
   strength: number;
+};
+
+type SpotKind = 'heal' | 'clone';
+
+type RetouchSpot = {
+  id: string;
+  kind: SpotKind;
+  targetX: number;
+  targetY: number;
+  sourceX: number;
+  sourceY: number;
+  size: number;
+};
+
+type RetouchKey = 'vertical' | 'horizontal' | 'smoothing';
+
+type PhotoRetouch = Record<RetouchKey, number> & {
+  isPersonOnly: boolean;
+  spots: RetouchSpot[];
 };
 
 type FocusMode = 'lens' | 'tiltShift' | 'all';
@@ -283,6 +303,7 @@ type PhotoEdits = {
   selectiveColors: SelectiveColor[];
   lut: PhotoLut | null;
   fx: PhotoFx;
+  retouch: PhotoRetouch;
 };
 
 type PhotoStyle = Pick<
@@ -328,6 +349,9 @@ export type {
   HslColor,
   HslKey,
   LeakColor,
+  RetouchKey,
+  RetouchSpot,
+  SpotKind,
   LevelKey,
   Levels,
   MaskAdjustmentKey,
@@ -342,6 +366,7 @@ export type {
   PhotoFocus,
   PhotoForm,
   PhotoFx,
+  PhotoRetouch,
   PhotoLut,
   PhotoMask,
   PhotoSize,

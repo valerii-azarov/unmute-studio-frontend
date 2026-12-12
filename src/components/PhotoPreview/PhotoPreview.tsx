@@ -1,10 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { ui } from '../../content/ui';
 import { usePhotoPreview } from '../../hooks/usePhotoPreview';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
 import type { PhotoFxTools } from '../../hooks/usePhotoFx';
 import type { PhotoMasks } from '../../hooks/usePhotoMasks';
+import type { PhotoRetouchTools } from '../../hooks/usePhotoRetouch';
+import { photoPersonMaskStore } from '../../photo/photoPersonMaskStore';
 import { photoColorPickUtils, type PickedColor } from '../../photo/photoColorPickUtils';
 import type { Point } from '../../photo/photoGeometryUtils';
 import type { Histogram } from '../../photo/photoHistogramUtils';
@@ -14,6 +16,7 @@ import { CompareDivider } from '../CompareDivider/CompareDivider';
 import { CropOverlay } from '../CropOverlay/CropOverlay';
 import { MaskOverlay } from '../MaskOverlay/MaskOverlay';
 import { RegionOverlay } from '../RegionOverlay/RegionOverlay';
+import { SpotOverlay } from '../SpotOverlay/SpotOverlay';
 import styles from './PhotoPreview.module.scss';
 
 type PhotoPreviewProps = {
@@ -33,11 +36,12 @@ type PhotoPreviewProps = {
   masks: PhotoMasks | null;
   onPickColor?: (color: PickedColor) => void;
   focus?: PhotoFxTools | null;
+  retouch?: PhotoRetouchTools | null;
 };
 
 const PhotoPreview = (props: PhotoPreviewProps) => {
   const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
-  const { elementWidth, region, onRegionPreview, onRegionCommit, masks, onPickColor, focus } = props;
+  const { elementWidth, region, onRegionPreview, onRegionCommit, masks, onPickColor, focus, retouch } = props;
   const isSplit = props.isSplit && !isCropping && !isOriginal;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -55,6 +59,7 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
   const decorUnit = displaySize.width / Math.max(elementWidth, 1);
   const viewLongSide = Math.max(view.width, view.height) * scale;
   const activeMask = isCropping || isOriginal ? null : (masks?.active ?? null);
+  const personMaskVersion = useSyncExternalStore(photoPersonMaskStore.subscribe, photoPersonMaskStore.getVersion);
   const shownMaskId = masks?.isShown ? (masks.activeId ?? null) : null;
 
   const handlePick = (share: Point) => {
@@ -79,6 +84,7 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
     displaySize,
     isOriginal,
     shownMaskId,
+    personMaskVersion,
     onHistogram,
   });
 
@@ -120,6 +126,15 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
             crop={edits.crop}
             onPreview={focus.previewFocusArea}
             onCommit={focus.commit}
+          />
+        )}
+        {retouch && !isCropping && !isOriginal && (
+          <SpotOverlay
+            containerRef={frameRef}
+            tools={retouch}
+            crop={edits.crop}
+            size={displaySize}
+            viewLongSide={viewLongSide}
           />
         )}
         {activeMask && masks && (

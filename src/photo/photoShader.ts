@@ -66,6 +66,13 @@ uniform vec3 uSkin;
 uniform highp sampler3D uLut;
 uniform float uLutStrength;
 uniform float uLutSize;
+uniform mat3 uPerspective;
+uniform int uSpotCount;
+uniform vec4 uSpots[24];
+uniform vec2 uSpotParams[24];
+uniform float uSmoothing;
+uniform float uSmoothPerson;
+uniform sampler2D uPerson;
 uniform int uFxFocusMode;
 uniform vec4 uFxFocusArea;
 uniform vec3 uFxTilt;
@@ -92,6 +99,8 @@ const float HUE_SHIFT = 30.0 / 360.0;
 const float LUT_SCALE = 255.0 / 256.0;
 const float LUT_OFFSET = 0.5 / 256.0;
 const int MAX_REGIONS = 6;
+const int MAX_SPOTS = 24;
+const int SPOT_RING_TAPS = 8;
 const float REGION_FEATHER = 0.08;
 const int MAX_MASKS = 4;
 const vec3 MASK_TINT = vec3(0.784, 1.0, 0.239);
@@ -153,12 +162,51 @@ float regionWeight(vec2 point, vec4 rect, vec4 params) {
   return 1.0 - smoothstep(1.0 - REGION_FEATHER, 1.0, distanceToEdge);
 }
 
+vec2 unwarp(vec2 point) {
+  vec3 warped = uPerspective * vec3(point, 1.0);
+  return warped.xy / warped.z;
+}
+
+vec2 toSource(vec2 imagePoint) {
+  return clamp((uMatrix * vec3((imagePoint - uCrop.xy) / uCrop.zw, 1.0)).xy, 0.0, 1.0);
+}
+
+vec3 ringAverage(vec2 center, float radius, float lod) {
+  vec3 sum = vec3(0.0);
+  for (int index = 0; index < SPOT_RING_TAPS; index++) {
+    float angle = float(index) * TAU / float(SPOT_RING_TAPS);
+    vec2 offset = vec2(cos(angle), sin(angle)) * radius * 1.15 * max(uViewSize.x, uViewSize.y) / uViewSize;
+    sum += textureLod(uImage, toSource(center + offset), lod).rgb;
+  }
+  return sum / float(SPOT_RING_TAPS);
+}
+
+vec4 applySpots(vec4 base, vec2 point, float pixelRadius) {
+  float longView = max(uViewSize.x, uViewSize.y);
+  float texelsPerView = max(uTextureSize.x, uTextureSize.y) / longView;
+  for (int index = 0; index < MAX_SPOTS; index++) {
+    if (index >= uSpotCount) break;
+
+    vec4 spot = uSpots[index];
+    vec2 params = uSpotParams[index];
+    float distanceToCenter = length((point - spot.xy) * uViewSize) / (params.x * longView);
+    if (distanceToCenter >= 1.0) continue;
+
+    vec4 replacement = textureLod(uImage, toSource(point + spot.zw - spot.xy), log2(pixelRadius));
+    if (params.y < 0.5) {
+      float lod = log2(max(params.x * longView * texelsPerView * 0.5, 1.0));
+      replacement.rgb += ringAverage(spot.xy, params.x, lod) - ringAverage(spot.zw, params.x, lod);
+    }
+    base = mix(base, replacement, 1.0 - smoothstep(0.55, 1.0, distanceToCenter));
+  }
+  return base;
+}
+
 vec4 pixelate(vec2 point, float strength) {
   float longView = max(uViewSize.x, uViewSize.y);
   vec2 block = vec2(mix(0.012, 0.06, strength) * longView) / uViewSize;
   vec2 snapped = (floor(point / block) + 0.5) * block;
-  vec2 uv = (snapped - uCrop.xy) / uCrop.zw;
-  vec2 source = clamp((uMatrix * vec3(uv, 1.0)).xy, 0.0, 1.0);
+  vec2 source = toSource(unwarp(snapped));
   float texelsPerView = max(uTextureSize.x, uTextureSize.y) / longView;
   return textureLod(uImage, source, log2(max(block.x * uViewSize.x * texelsPerView, 1.0)));
 }
@@ -270,8 +318,8 @@ vec4 bokeh(vec2 uv, float radius) {
 vec4 splitChannels(vec4 base, vec2 uv, float lod) {
   vec2 offset = (uv - 0.5) * uFxAberration * 0.03 + vec2(uFxGlitch * 0.012, 0.0);
   vec2 shifted = uFxGlitch > 0.0 ? glitchUv(uv) : uv;
-  vec4 red = textureLod(uImage, clamp((uMatrix * vec3(shifted + offset, 1.0)).xy, 0.0, 1.0), lod);
-  vec4 blue = textureLod(uImage, clamp((uMatrix * vec3(shifted - offset, 1.0)).xy, 0.0, 1.0), lod);
+  vec4 red = textureLod(uImage, toSource(unwarp(uCrop.xy + (shifted + offset) * uCrop.zw)), lod);
+  vec4 blue = textureLod(uImage, toSource(unwarp(uCrop.xy + (shifted - offset) * uCrop.zw)), lod);
   return vec4(red.r, base.g, blue.b, base.a);
 }
 
@@ -468,18 +516,29 @@ vec3 applyVignette(vec3 color, vec2 uv) {
   return mix(color, vec3(1.0), -uVignette * 0.7 * mask);
 }
 
+vec3 applySmoothing(vec3 color, vec2 source, float longSide) {
+  float weight = skinWeight(rgbToHsl(clamp(color, 0.0, 1.0))) * uSmoothing;
+  if (uSmoothPerson > 0.5) weight *= texture(uPerson, source).a;
+  if (weight <= 0.0) return color;
+
+  vec3 blurred = straight(average(source, longSide * 0.006));
+  float edge = 1.0 - smoothstep(0.12, 0.32, length(color - blurred));
+  return mix(color, blurred, weight * edge * 0.92);
+}
+
 void main() {
   vec2 uv = vec2(gl_FragCoord.x / uOutputSize.x, 1.0 - gl_FragCoord.y / uOutputSize.y);
-  vec2 source = (uMatrix * vec3(uv, 1.0)).xy;
+  vec2 point = uCrop.xy + uv * uCrop.zw;
+  vec2 imagePoint = unwarp(point);
+  vec2 source = (uMatrix * vec3((imagePoint - uCrop.xy) / uCrop.zw, 1.0)).xy;
   if (any(lessThan(source, vec2(0.0))) || any(greaterThan(source, vec2(1.0)))) {
     outColor = uOutside;
     return;
   }
 
-  if (uFxGlitch > 0.0) source = clamp((uMatrix * vec3(glitchUv(uv), 1.0)).xy, 0.0, 1.0);
+  if (uFxGlitch > 0.0) source = toSource(unwarp(uCrop.xy + glitchUv(uv) * uCrop.zw));
   float pixelRadius = max(uPixelRadius, 1.0);
   float longSide = max(uTextureSize.x, uTextureSize.y);
-  vec2 point = uCrop.xy + uv * uCrop.zw;
   vec4 base = textureLod(uImage, source, log2(pixelRadius));
 
   if (uBlur > 0.0) base = average(source, max(uBlur * longSide * 0.025, pixelRadius));
@@ -488,8 +547,10 @@ void main() {
   if (uFxAberration > 0.0 || uFxGlitch > 0.0) {
     base = splitChannels(base, uv, log2(max(max(fxRadius, pixelRadius) * 0.5, 1.0)));
   }
+  if (uSpotCount > 0) base = applySpots(base, imagePoint, pixelRadius);
   if (uRegionCount > 0) base = applyRegions(base, point, source, longSide);
   vec3 color = straight(base);
+  if (uSmoothing > 0.0) color = applySmoothing(color, source, longSide);
   if (uSharpness != 0.0) color += (color - straight(average(source, pixelRadius * 1.5))) * uSharpness * 1.6;
   if (uClarity != 0.0) {
     float midtones = 1.0 - pow(abs(luma(color) * 2.0 - 1.0), 2.0);

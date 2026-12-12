@@ -8,6 +8,8 @@ import {
   DEFAULT_EFFECTS,
   DEFAULT_FX,
   DEFAULT_GRADING,
+  DEFAULT_RETOUCH,
+  MAX_SPOTS,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
   DEFAULT_SKIN,
@@ -72,6 +74,7 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
     selectiveColors: (edits.selectiveColors ?? []).slice(0, MAX_SELECTIVE_COLORS),
     lut: edits.lut ?? null,
     fx: { ...DEFAULT_FX, ...edits.fx },
+    retouch: { ...DEFAULT_RETOUCH, ...edits.retouch, spots: (edits.retouch?.spots ?? []).slice(0, MAX_SPOTS) },
   };
 };
 
@@ -107,6 +110,9 @@ const hasFx = ({ fx }: PhotoEdits) =>
   fx.dust > 0 ||
   fx.scratches > 0;
 
+const hasRetouch = ({ retouch }: PhotoEdits) =>
+  retouch.vertical !== 0 || retouch.horizontal !== 0 || retouch.smoothing > 0 || retouch.spots.length > 0;
+
 const hasColorWork = (edits: PhotoEdits) => {
   const { levels, toning } = edits;
   return (
@@ -127,7 +133,7 @@ const hasColorWork = (edits: PhotoEdits) => {
 
 const hasDecor = ({ decor }: PhotoEdits) => decor.shadowOpacity > 0 || decor.glowSize > 0 || decor.outlineWidth > 0;
 
-const needsProcessing = (edits: PhotoEdits) => hasGeometry(edits) || hasColorWork(edits);
+const needsProcessing = (edits: PhotoEdits) => hasGeometry(edits) || hasColorWork(edits) || hasRetouch(edits);
 
 const isDefault = (edits: PhotoEdits) => !needsProcessing(edits) && !hasDecor(edits);
 
@@ -145,6 +151,7 @@ const withoutColor = (edits: PhotoEdits): PhotoEdits => ({
   selectiveColors: [],
   lut: null,
   fx: DEFAULT_FX,
+  retouch: { ...edits.retouch, smoothing: 0, spots: [] },
 });
 
 const readLevels = (source: HTMLImageElement) => {

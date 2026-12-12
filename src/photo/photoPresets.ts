@@ -26,6 +26,9 @@ import type {
   FxKey,
   LeakColor,
   PhotoFx,
+  PhotoRetouch,
+  RetouchKey,
+  SpotKind,
   GradeRange,
   SelectiveKey,
   SkinKey,
@@ -37,6 +40,12 @@ type FxSliderData = {
   min: number;
   max: number;
   unit: string;
+};
+
+type RetouchSliderData = {
+  key: RetouchKey;
+  min: number;
+  max: number;
 };
 
 type FxGroup = 'focus' | 'tilt' | 'optics' | 'glitch' | 'halftone' | 'leak' | 'film';
@@ -120,9 +129,32 @@ const PHOTO_TABS: PhotoTab[] = [
   'masks',
   'grading',
   'fx',
+  'retouch',
 ];
 
-const PRO_PHOTO_TABS: PhotoTab[] = ['masks', 'grading', 'fx'];
+const PRO_PHOTO_TABS: PhotoTab[] = ['masks', 'grading', 'fx', 'retouch'];
+
+const SPOT_KINDS: SpotKind[] = ['heal', 'clone'];
+
+const MAX_SPOTS = 24;
+
+const SPOT_SIZE = { min: 1, max: 15, initial: 4 };
+
+const RETOUCH_SLIDERS: Record<'perspective' | 'skin', RetouchSliderData[]> = {
+  perspective: [
+    { key: 'vertical', min: -100, max: 100 },
+    { key: 'horizontal', min: -100, max: 100 },
+  ],
+  skin: [{ key: 'smoothing', min: 0, max: 100 }],
+};
+
+const DEFAULT_RETOUCH: PhotoRetouch = {
+  vertical: 0,
+  horizontal: 0,
+  smoothing: 0,
+  isPersonOnly: false,
+  spots: [],
+};
 
 const FOCUS_MODES: FocusMode[] = ['lens', 'tiltShift', 'all'];
 
@@ -343,6 +375,7 @@ const DEFAULT_EDITS: PhotoEdits = {
   selectiveColors: [],
   lut: null,
   fx: DEFAULT_FX,
+  retouch: DEFAULT_RETOUCH,
 };
 
 export {
@@ -358,6 +391,7 @@ export {
   DEFAULT_EFFECTS,
   DEFAULT_FX,
   DEFAULT_GRADING,
+  DEFAULT_RETOUCH,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
   DEFAULT_MASK_ADJUSTMENTS,
@@ -375,6 +409,10 @@ export {
   IDENTITY_CURVE,
   LEAK_COLORS,
   LEVELS,
+  MAX_SPOTS,
+  RETOUCH_SLIDERS,
+  SPOT_KINDS,
+  SPOT_SIZE,
   MASK_ADJUSTMENT_KEYS,
   MASK_KINDS,
   MAX_MASKS,

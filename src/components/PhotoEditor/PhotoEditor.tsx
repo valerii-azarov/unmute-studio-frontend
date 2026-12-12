@@ -16,6 +16,7 @@ import { PhotoDecorTools } from '../PhotoDecorTools/PhotoDecorTools';
 import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
 import { PhotoFxTools } from '../PhotoFxTools/PhotoFxTools';
+import { PhotoRetouchTools } from '../PhotoRetouchTools/PhotoRetouchTools';
 import { PhotoGradingTools } from '../PhotoGradingTools/PhotoGradingTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoMaskTools } from '../PhotoMaskTools/PhotoMaskTools';
@@ -48,6 +49,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const pickColor = tab === 'grading' && editor.grading.isPicking ? editor.grading.pickColor : undefined;
   const isLensFocus = tab === 'fx' && !editor.isComparing && edits.fx.focusMode === 'lens';
   const editedFocus = isLensFocus ? editor.fx : null;
+  const editedRetouch = tab === 'retouch' && !editor.isComparing ? editor.retouch : null;
   const editedMasks = tab === 'masks' && !editor.isComparing ? editor.masks : null;
   const style = photoEditUtils.getStyle(edits);
   const hasStyle = photoEditUtils.hasColorWork(edits);
@@ -149,6 +151,8 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
         return <PhotoGradingTools tools={editor.grading} />;
       case 'fx':
         return <PhotoFxTools tools={editor.fx} />;
+      case 'retouch':
+        return <PhotoRetouchTools tools={editor.retouch} />;
       default:
         return (
           <PhotoAdjustments
@@ -230,6 +234,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             masks={editedMasks}
             onPickColor={pickColor}
             focus={editedFocus}
+            retouch={editedRetouch}
           />
         ) : (
           <p className={styles.loading}>{texts.loading}</p>

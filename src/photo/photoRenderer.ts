@@ -10,6 +10,8 @@ import { photoGeometryUtils } from './photoGeometryUtils';
 import { photoGradeUniforms } from './photoGradeUniforms';
 import type { LutTable } from './photoLutUtils';
 import { photoMaskUniforms } from './photoMaskUniforms';
+import { photoPersonMaskStore } from './photoPersonMaskStore';
+import { photoRetouchUniforms } from './photoRetouchUniforms';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './photoShader';
 import type { AdjustmentKey, CropRect, PhotoEdits, PhotoSize } from './photoTypes';
 
@@ -39,6 +41,8 @@ type Engine = {
   uploadedBrush: BrushTexture | null;
   lut: WebGLTexture;
   uploadedLut: LutTable | null;
+  person: WebGLTexture;
+  uploadedPerson: HTMLCanvasElement | null;
 };
 
 const MAX_TEXTURE_SIDE = 2048;
@@ -132,6 +136,13 @@ const createEngine = (): Engine | null => {
     'uLut',
     'uLutStrength',
     'uLutSize',
+    'uPerspective',
+    'uSpotCount',
+    'uSpots',
+    'uSpotParams',
+    'uSmoothing',
+    'uSmoothPerson',
+    'uPerson',
     'uFxFocusMode',
     'uFxFocusArea',
     'uFxTilt',
@@ -167,6 +178,8 @@ const createEngine = (): Engine | null => {
     uploadedBrush: null,
     lut: createLutTexture(gl),
     uploadedLut: null,
+    person: createLookupTexture(gl),
+    uploadedPerson: null,
   };
 };
 
@@ -382,6 +395,27 @@ const setFxUniforms = ({ gl, locations }: Engine, edits: PhotoEdits) => {
   gl.uniform1f(location('uFxScratches'), fx.scratches);
 };
 
+const setRetouchUniforms = (current: Engine, edits: PhotoEdits, source: HTMLImageElement) => {
+  const { gl, locations } = current;
+  const mask = edits.retouch.isPersonOnly ? photoPersonMaskStore.getMask(source) : null;
+  const retouch = photoRetouchUniforms.getRetouchUniforms(edits.retouch, mask !== null);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  gl.activeTexture(gl.TEXTURE4);
+  gl.bindTexture(gl.TEXTURE_2D, current.person);
+  if (mask && current.uploadedPerson !== mask) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+    current.uploadedPerson = mask;
+  }
+  gl.uniform1i(location('uPerson'), 4);
+  gl.uniformMatrix3fv(location('uPerspective'), false, retouch.perspective);
+  gl.uniform1i(location('uSpotCount'), retouch.spotCount);
+  gl.uniform4fv(location('uSpots'), retouch.spots);
+  gl.uniform2fv(location('uSpotParams'), retouch.params);
+  gl.uniform1f(location('uSmoothing'), retouch.smoothing);
+  gl.uniform1f(location('uSmoothPerson'), retouch.isPersonOnly ? 1 : 0);
+};
+
 const copyToTarget = (pixels: CanvasImageSource, { target, output }: RenderOptions) => {
   target.width = output.width;
   target.height = output.height;
@@ -428,6 +462,7 @@ const render = (renderOptions: RenderOptions) => {
   setColorUniforms(current, resolved);
   setGradeUniforms(current, resolved.edits);
   setFxUniforms(current, resolved.edits);
+  setRetouchUniforms(current, resolved.edits, options.source);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
