@@ -1,6 +1,7 @@
 @use '../../styles/tokens' as *;
 
 $panel-width: 400px;
+$controls-fade: 18px;
 
 @mixin hud-button {
   display: inline-flex;
@@ -267,16 +268,21 @@ $panel-width: 400px;
 
   @media (min-width: $bp-desktop) {
     max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-top: 0;
     border-left: 1px solid $line;
   }
 }
 
 .tabs {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: none;
   gap: 6px;
-  padding: 12px 12px 0;
+  padding: 12px 12px 10px;
+  background: $ink;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -287,8 +293,13 @@ $panel-width: 400px;
 
   @media (min-width: $bp-desktop) {
     display: grid;
+    position: sticky;
+    top: 0;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 20px 20px 0;
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba($paper, 0.06);
+    background: rgba($ink, 0.62);
+    backdrop-filter: blur(18px) saturate(140%);
     overflow: visible;
   }
 }
@@ -368,9 +379,13 @@ $panel-width: 400px;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  mask-image: linear-gradient(to bottom, transparent 0, $ink $controls-fade);
 
   @media (min-width: $bp-desktop) {
+    flex: none;
     padding: 22px 20px 28px;
+    overflow: visible;
+    mask-image: none;
   }
 }
 
