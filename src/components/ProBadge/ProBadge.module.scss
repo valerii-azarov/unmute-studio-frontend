@@ -78,13 +78,21 @@ $panel-edge: 16px;
   z-index: $z-menu;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 16px;
+  padding: 22px 20px 20px;
   border: 1px solid $line;
   border-radius: 8px;
   background: $surface-raised;
   box-shadow: 0 24px 60px rgba($ink, 0.55);
   animation: rise 220ms $ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    @include hud-corners($lime, 10px);
+    pointer-events: none;
+  }
 
   @media (min-width: $bp-desktop) {
     position: absolute;
@@ -99,29 +107,57 @@ $panel-edge: 16px;
   }
 }
 
-.head {
+.top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.name {
-  font-family: $font-display;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.04em;
-  color: $paper;
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: $font-mono;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $grey-2;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: $lime;
+  }
 }
 
 .badge {
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: $hud-radius;
   background: $lime;
   @include hud-caption;
   font-size: 9px;
   color: $ink;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid $line;
+}
+
+.name {
+  font-family: $font-display;
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: $lime;
 }
 
 .plan {
@@ -134,59 +170,43 @@ $panel-edge: 16px;
 .features {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
-  padding: 14px 0 0;
-  border-top: 1px solid $line;
+  padding: 0;
   list-style: none;
 }
 
 .feature {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   font-size: 13px;
+  line-height: 1.4;
   color: $paper;
 }
 
 .check {
   flex: none;
-  width: 10px;
+  width: 6px;
   height: 6px;
-  margin-top: -3px;
-  border-bottom: 2px solid $lime;
-  border-left: 2px solid $lime;
-  transform: rotate(-45deg);
+  background: $lime;
+  transform: translateY(-1px);
 }
 
 .more {
+  @include primary-tool-button;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: $touch-target;
-  padding: 0 14px;
-  border: 1px solid $line;
-  border-radius: $hud-radius;
-  background: transparent;
-  color: $paper;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-
-  &:hover,
-  &:focus-visible {
-    border-color: $grey-4;
-    background: $surface-hover;
-    outline: none;
-  }
+  width: 100%;
+  padding: 0 16px;
 }
 
 .arrow {
   width: 8px;
   height: 8px;
-  border-top: 1.5px solid $lime;
-  border-right: 1.5px solid $lime;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
   transform: rotate(45deg);
 }
 

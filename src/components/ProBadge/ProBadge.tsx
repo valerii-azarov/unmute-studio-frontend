@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useSubscription } from '../../hooks/useSubscription';
+import { AiUsageMeter } from '../AiUsageMeter/AiUsageMeter';
 import { PriceTag } from '../PriceTag/PriceTag';
 import styles from './ProBadge.module.scss';
 
@@ -16,9 +17,7 @@ const ProBadge = ({ onOpenPlans }: ProBadgeProps) => {
   const subscription = useSubscription();
   const texts = ui.subscription;
   const plan = texts.plans[subscription.plan];
-  const planTitle = `${texts.brand} ${plan.name}`;
-  const { planLabel } = subscription;
-  const { badge } = subscription;
+  const { planLabel, badge, isGifted } = subscription;
 
   const close = () => setIsOpen(false);
 
@@ -48,13 +47,17 @@ const ProBadge = ({ onOpenPlans }: ProBadgeProps) => {
       </button>
 
       {isOpen && (
-        <div className={styles.panel} role="dialog" aria-label={planTitle}>
-          <div className={styles.head}>
-            <span className={styles.name}>{planTitle}</span>
+        <div className={styles.panel} role="dialog" aria-label={plan.name}>
+          <div className={styles.top}>
+            <span className={styles.eyebrow}>{texts.greeting}</span>
             {badge && <span className={styles.badge}>{badge}</span>}
           </div>
-          <PriceTag price={plan.price} regularPrice={plan.regularPrice} size="small" isAccent />
-          <p className={styles.plan}>{planLabel}</p>
+          <div className={styles.head}>
+            <span className={styles.name}>{plan.name}</span>
+            <PriceTag price={plan.price} regularPrice={plan.regularPrice} size="small" />
+          </div>
+          {isGifted && <p className={styles.plan}>{planLabel}</p>}
+          <AiUsageMeter />
           <ul className={styles.features}>
             {plan.features.map((feature) => (
               <li key={feature} className={styles.feature}>
