@@ -66,6 +66,21 @@ uniform vec3 uSkin;
 uniform highp sampler3D uLut;
 uniform float uLutStrength;
 uniform float uLutSize;
+uniform int uFxFocusMode;
+uniform vec4 uFxFocusArea;
+uniform vec3 uFxTilt;
+uniform float uFxBlur;
+uniform float uFxBokeh;
+uniform float uFxAberration;
+uniform float uFxGlitch;
+uniform float uFxGlitchSeed;
+uniform float uFxHalftone;
+uniform float uFxHalftoneSize;
+uniform vec3 uFxLeakColor;
+uniform float uFxLeakStrength;
+uniform float uFxLeakAngle;
+uniform float uFxDust;
+uniform float uFxScratches;
 
 out vec4 outColor;
 
@@ -85,6 +100,12 @@ const int MAX_SELECTIVE = 4;
 const float SKIN_HUE = 25.0 / 360.0;
 const float SKIN_RANGE = 30.0 / 360.0;
 const float SKIN_SHIFT = 10.0 / 360.0;
+const int BOKEH_TAPS = 40;
+const float GOLDEN_ANGLE = 2.39996;
+const float BASE_WIDTH = 1080.0;
+const vec3 HALFTONE_INK = vec3(0.039, 0.039, 0.043);
+const vec3 HALFTONE_PAPER = vec3(0.929, 0.922, 0.902);
+const mat2 HALFTONE_ROTATION = mat2(0.7071, -0.7071, 0.7071, 0.7071);
 
 float luma(vec3 color) {
   return dot(color, LUMA);
@@ -206,6 +227,87 @@ vec3 applyMasks(vec3 color, vec2 point, vec3 detail) {
     color = mix(color, applyLocal(color, uMaskLight[index], uMaskColor[index], detail), weight);
   }
   return color;
+}
+
+vec2 glitchUv(vec2 uv) {
+  float rows = 18.0 + mod(uFxGlitchSeed, 7.0) * 4.0;
+  float row = floor(uv.y * rows);
+  float isActive = step(1.0 - uFxGlitch * 0.55, hash(vec2(row, uFxGlitchSeed)));
+  float shift = (hash(vec2(row * 1.7, uFxGlitchSeed + 3.0)) - 0.5) * 0.16 * uFxGlitch;
+  return vec2(uv.x + shift * isActive, uv.y);
+}
+
+float focusAmount(vec2 point, vec2 uv) {
+  if (uFxFocusMode == 2) return 0.0;
+
+  if (uFxFocusMode == 0) {
+    float distanceToCenter = length((point - uFxFocusArea.xy) / max(uFxFocusArea.zw, vec2(1e-4)));
+    return 1.0 - smoothstep(1.0, 1.9, distanceToCenter);
+  }
+
+  vec2 aspect = uOutputSize / max(uOutputSize.x, uOutputSize.y);
+  vec2 normal = vec2(-sin(uFxTilt.z), cos(uFxTilt.z));
+  float distanceToBand = abs(dot((uv - vec2(0.5, uFxTilt.x)) * aspect, normal));
+  float halfWidth = uFxTilt.y * 0.5 * aspect.y;
+  return 1.0 - smoothstep(halfWidth, halfWidth * 2.5 + 0.04, distanceToBand);
+}
+
+vec4 bokeh(vec2 uv, float radius) {
+  float lod = log2(max(radius * 0.45, 1.0));
+  vec4 sum = vec4(0.0);
+  float total = 0.0;
+  for (int index = 0; index < BOKEH_TAPS; index++) {
+    float share = sqrt((float(index) + 0.5) / float(BOKEH_TAPS));
+    float angle = float(index) * GOLDEN_ANGLE;
+    vec4 tap = textureLod(uImage, uv + vec2(cos(angle), sin(angle)) * share * radius / uTextureSize, lod);
+    float weight = 1.0 + uFxBokeh * 6.0 * pow(clamp(luma(straight(tap)), 0.0, 1.0), 4.0);
+    sum += tap * weight;
+    total += weight;
+  }
+  return sum / total;
+}
+
+vec4 splitChannels(vec4 base, vec2 uv, float lod) {
+  vec2 offset = (uv - 0.5) * uFxAberration * 0.03 + vec2(uFxGlitch * 0.012, 0.0);
+  vec2 shifted = uFxGlitch > 0.0 ? glitchUv(uv) : uv;
+  vec4 red = textureLod(uImage, clamp((uMatrix * vec3(shifted + offset, 1.0)).xy, 0.0, 1.0), lod);
+  vec4 blue = textureLod(uImage, clamp((uMatrix * vec3(shifted - offset, 1.0)).xy, 0.0, 1.0), lod);
+  return vec4(red.r, base.g, blue.b, base.a);
+}
+
+vec3 applyHalftone(vec3 color, vec2 uv) {
+  float cell = max(uFxHalftoneSize / BASE_WIDTH * uOutputSize.x, 3.0);
+  vec2 rotated = HALFTONE_ROTATION * (uv * uOutputSize);
+  vec2 local = rotated - (floor(rotated / cell) + 0.5) * cell;
+  float radius = sqrt(1.0 - clamp(luma(color), 0.0, 1.0)) * cell * 0.72;
+  float inkDot = 1.0 - smoothstep(radius - 0.75, radius + 0.75, length(local));
+  return mix(color, mix(HALFTONE_PAPER, HALFTONE_INK, inkDot), uFxHalftone);
+}
+
+vec3 applyLeak(vec3 color, vec2 uv) {
+  vec2 aspect = vec2(1.0, uOutputSize.y / uOutputSize.x);
+  vec2 direction = vec2(cos(uFxLeakAngle), sin(uFxLeakAngle));
+  float near = length((uv - (0.5 + direction * 0.7)) * aspect);
+  float far = length((uv - (0.5 + direction * 0.35)) * aspect);
+  float glow = exp(-near * near * 4.0) + exp(-far * far * 9.0) * 0.35;
+  vec3 leak = clamp(uFxLeakColor * glow * uFxLeakStrength, 0.0, 1.0);
+  return 1.0 - (1.0 - clamp(color, 0.0, 1.0)) * (1.0 - leak);
+}
+
+vec3 applyFilmDamage(vec3 color, vec2 uv) {
+  float scale = uOutputSize.x / BASE_WIDTH;
+  vec2 pixel = uv * uOutputSize;
+  float speckSize = 9.0 * scale;
+  vec2 cell = floor(pixel / speckSize);
+  float isSpeck = step(1.0 - uFxDust * 0.02, hash(cell + 7.3));
+  float speckRadius = mix(0.12, 0.42, hash(cell + 2.9));
+  float speck = isSpeck * (1.0 - smoothstep(speckRadius - 0.08, speckRadius, length(fract(pixel / speckSize) - 0.5)));
+  color = mix(color, vec3(hash(cell + 1.7) > 0.5 ? 0.95 : 0.06), speck * 0.85);
+
+  float column = floor(pixel.x / max(1.5 * scale, 1.0));
+  float isScratch = step(1.0 - uFxScratches * 0.006, hash(vec2(column, 3.1)));
+  float flicker = smoothstep(0.25, 0.75, hash(vec2(column, floor(pixel.y / (60.0 * scale)))));
+  return mix(color, vec3(0.9), isScratch * flicker * 0.55);
 }
 
 vec3 applyLight(vec3 color) {
@@ -374,12 +476,18 @@ void main() {
     return;
   }
 
+  if (uFxGlitch > 0.0) source = clamp((uMatrix * vec3(glitchUv(uv), 1.0)).xy, 0.0, 1.0);
   float pixelRadius = max(uPixelRadius, 1.0);
   float longSide = max(uTextureSize.x, uTextureSize.y);
+  vec2 point = uCrop.xy + uv * uCrop.zw;
   vec4 base = textureLod(uImage, source, log2(pixelRadius));
 
   if (uBlur > 0.0) base = average(source, max(uBlur * longSide * 0.025, pixelRadius));
-  vec2 point = uCrop.xy + uv * uCrop.zw;
+  float fxRadius = uFxBlur > 0.0 ? uFxBlur * (1.0 - focusAmount(point, uv)) * longSide * 0.025 : 0.0;
+  if (fxRadius > pixelRadius) base = bokeh(source, fxRadius);
+  if (uFxAberration > 0.0 || uFxGlitch > 0.0) {
+    base = splitChannels(base, uv, log2(max(max(fxRadius, pixelRadius) * 0.5, 1.0)));
+  }
   if (uRegionCount > 0) base = applyRegions(base, point, source, longSide);
   vec3 color = straight(base);
   if (uSharpness != 0.0) color += (color - straight(average(source, pixelRadius * 1.5))) * uSharpness * 1.6;
@@ -402,6 +510,9 @@ void main() {
   color = applyDuotone(color);
   color = mix(color, uOverlayColor, uOverlayOpacity);
   color = applyVignette(color, uv);
+  if (uFxHalftone > 0.0) color = applyHalftone(color, uv);
+  if (uFxLeakStrength > 0.0) color = applyLeak(color, uv);
+  if (uFxDust > 0.0 || uFxScratches > 0.0) color = applyFilmDamage(color, uv);
   if (uGrain > 0.0) color += (hash(gl_FragCoord.xy) - 0.5) * uGrain * 0.22;
   if (uMaskShown >= 0) color = mix(color, MASK_TINT, maskWeight(uMaskShown, point) * MASK_TINT_OPACITY);
 

@@ -22,11 +22,24 @@ import type {
   PhotoTab,
   Toning,
   ColorGrade,
+  FocusMode,
+  FxKey,
+  LeakColor,
+  PhotoFx,
   GradeRange,
   SelectiveKey,
   SkinKey,
   SkinTone,
 } from './photoTypes';
+
+type FxSliderData = {
+  key: FxKey;
+  min: number;
+  max: number;
+  unit: string;
+};
+
+type FxGroup = 'focus' | 'tilt' | 'optics' | 'glitch' | 'halftone' | 'leak' | 'film';
 
 type AdjustmentData = {
   key: AdjustmentKey;
@@ -106,9 +119,68 @@ const PHOTO_TABS: PhotoTab[] = [
   'effects',
   'masks',
   'grading',
+  'fx',
 ];
 
-const PRO_PHOTO_TABS: PhotoTab[] = ['masks', 'grading'];
+const PRO_PHOTO_TABS: PhotoTab[] = ['masks', 'grading', 'fx'];
+
+const FOCUS_MODES: FocusMode[] = ['lens', 'tiltShift', 'all'];
+
+const LEAK_COLORS: Record<LeakColor, string> = {
+  warm: '#FF8A3D',
+  lime: '#C8FF3D',
+  rose: '#FF4D8D',
+  blue: '#3DA5FF',
+};
+
+const FX_SLIDERS: Record<FxGroup, FxSliderData[]> = {
+  focus: [
+    { key: 'blur', min: 0, max: 100, unit: '' },
+    { key: 'bokeh', min: 0, max: 100, unit: '' },
+  ],
+  tilt: [
+    { key: 'tiltPosition', min: 0, max: 100, unit: '%' },
+    { key: 'tiltWidth', min: 5, max: 80, unit: '%' },
+    { key: 'tiltAngle', min: -90, max: 90, unit: '°' },
+  ],
+  optics: [{ key: 'aberration', min: 0, max: 100, unit: '' }],
+  glitch: [
+    { key: 'glitch', min: 0, max: 100, unit: '' },
+    { key: 'glitchSeed', min: 1, max: 99, unit: '' },
+  ],
+  halftone: [
+    { key: 'halftone', min: 0, max: 100, unit: '%' },
+    { key: 'halftoneSize', min: 4, max: 40, unit: '' },
+  ],
+  leak: [
+    { key: 'leakStrength', min: 0, max: 100, unit: '%' },
+    { key: 'leakAngle', min: 0, max: 359, unit: '°' },
+  ],
+  film: [
+    { key: 'dust', min: 0, max: 100, unit: '' },
+    { key: 'scratches', min: 0, max: 100, unit: '' },
+  ],
+};
+
+const DEFAULT_FX: PhotoFx = {
+  focusMode: 'lens',
+  focusArea: { x: 0.3, y: 0.25, width: 0.4, height: 0.5 },
+  leak: null,
+  blur: 0,
+  bokeh: 40,
+  tiltPosition: 50,
+  tiltWidth: 25,
+  tiltAngle: 0,
+  aberration: 0,
+  glitch: 0,
+  glitchSeed: 17,
+  halftone: 0,
+  halftoneSize: 12,
+  leakStrength: 60,
+  leakAngle: 315,
+  dust: 0,
+  scratches: 0,
+};
 
 const GRADE_RANGES: GradeRange[] = ['shadows', 'midtones', 'highlights'];
 
@@ -270,6 +342,7 @@ const DEFAULT_EDITS: PhotoEdits = {
   skin: DEFAULT_SKIN,
   selectiveColors: [],
   lut: null,
+  fx: DEFAULT_FX,
 };
 
 export {
@@ -283,6 +356,7 @@ export {
   DEFAULT_DECOR,
   DEFAULT_EDITS,
   DEFAULT_EFFECTS,
+  DEFAULT_FX,
   DEFAULT_GRADING,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
@@ -293,10 +367,13 @@ export {
   DUOTONES,
   EFFECT_COLOR_IDS,
   EFFECT_COLORS,
+  FOCUS_MODES,
+  FX_SLIDERS,
   GRADE_RANGES,
   HSL_COLORS,
   HSL_KEYS,
   IDENTITY_CURVE,
+  LEAK_COLORS,
   LEVELS,
   MASK_ADJUSTMENT_KEYS,
   MASK_KINDS,
@@ -310,4 +387,5 @@ export {
   TONING_HUES,
   type AdjustmentData,
   type DecorGroup,
+  type FxGroup,
 };

@@ -3,6 +3,7 @@ import { ui } from '../../content/ui';
 import { usePhotoPreview } from '../../hooks/usePhotoPreview';
 import { useScaleToFit } from '../../hooks/useScaleToFit';
 import { photoGeometryUtils } from '../../photo/photoGeometryUtils';
+import type { PhotoFxTools } from '../../hooks/usePhotoFx';
 import type { PhotoMasks } from '../../hooks/usePhotoMasks';
 import { photoColorPickUtils, type PickedColor } from '../../photo/photoColorPickUtils';
 import type { Point } from '../../photo/photoGeometryUtils';
@@ -31,11 +32,12 @@ type PhotoPreviewProps = {
   onRegionCommit: () => void;
   masks: PhotoMasks | null;
   onPickColor?: (color: PickedColor) => void;
+  focus?: PhotoFxTools | null;
 };
 
 const PhotoPreview = (props: PhotoPreviewProps) => {
   const { image, edits, isCropping, isOriginal, cropRatio, onCropPreview, onCropCommit, onHistogram } = props;
-  const { elementWidth, region, onRegionPreview, onRegionCommit, masks, onPickColor } = props;
+  const { elementWidth, region, onRegionPreview, onRegionCommit, masks, onPickColor, focus } = props;
   const isSplit = props.isSplit && !isCropping && !isOriginal;
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -109,6 +111,17 @@ const PhotoPreview = (props: PhotoPreviewProps) => {
           />
         )}
         {onPickColor && !isCropping && !isOriginal && <ColorPickOverlay onPick={handlePick} />}
+        {focus && !isCropping && !isOriginal && (
+          <RegionOverlay
+            containerRef={frameRef}
+            region={focus.fx.focusArea}
+            shape="ellipse"
+            label={ui.photoEditor.fx.focusArea}
+            crop={edits.crop}
+            onPreview={focus.previewFocusArea}
+            onCommit={focus.commit}
+          />
+        )}
         {activeMask && masks && (
           <MaskOverlay
             containerRef={frameRef}

@@ -15,6 +15,7 @@ import { PhotoCurveTools } from '../PhotoCurveTools/PhotoCurveTools';
 import { PhotoDecorTools } from '../PhotoDecorTools/PhotoDecorTools';
 import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
+import { PhotoFxTools } from '../PhotoFxTools/PhotoFxTools';
 import { PhotoGradingTools } from '../PhotoGradingTools/PhotoGradingTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
 import { PhotoMaskTools } from '../PhotoMaskTools/PhotoMaskTools';
@@ -45,6 +46,8 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const isCurvesTab = tab === 'curves';
   const editedRegion = tab === 'effects' && !editor.isComparing ? editor.activeRegion : null;
   const pickColor = tab === 'grading' && editor.grading.isPicking ? editor.grading.pickColor : undefined;
+  const isLensFocus = tab === 'fx' && !editor.isComparing && edits.fx.focusMode === 'lens';
+  const editedFocus = isLensFocus ? editor.fx : null;
   const editedMasks = tab === 'masks' && !editor.isComparing ? editor.masks : null;
   const style = photoEditUtils.getStyle(edits);
   const hasStyle = photoEditUtils.hasColorWork(edits);
@@ -144,6 +147,8 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
         return <PhotoMaskTools masks={editor.masks} />;
       case 'grading':
         return <PhotoGradingTools tools={editor.grading} />;
+      case 'fx':
+        return <PhotoFxTools tools={editor.fx} />;
       default:
         return (
           <PhotoAdjustments
@@ -224,6 +229,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             onRegionCommit={editor.commit}
             masks={editedMasks}
             onPickColor={pickColor}
+            focus={editedFocus}
           />
         ) : (
           <p className={styles.loading}>{texts.loading}</p>

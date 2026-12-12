@@ -5,6 +5,7 @@ import { photoEditUtils } from './photoEditUtils';
 import { photoEffectUniforms } from './photoEffectUniforms';
 import { photoFilterUtils, type ResolvedEdits } from './photoFilterUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
+import { photoFxUniforms } from './photoFxUniforms';
 import { photoGeometryUtils } from './photoGeometryUtils';
 import { photoGradeUniforms } from './photoGradeUniforms';
 import type { LutTable } from './photoLutUtils';
@@ -131,6 +132,21 @@ const createEngine = (): Engine | null => {
     'uLut',
     'uLutStrength',
     'uLutSize',
+    'uFxFocusMode',
+    'uFxFocusArea',
+    'uFxTilt',
+    'uFxBlur',
+    'uFxBokeh',
+    'uFxAberration',
+    'uFxGlitch',
+    'uFxGlitchSeed',
+    'uFxHalftone',
+    'uFxHalftoneSize',
+    'uFxLeakColor',
+    'uFxLeakStrength',
+    'uFxLeakAngle',
+    'uFxDust',
+    'uFxScratches',
   ];
   const locations = new Map(
     [...names, ...ADJUSTMENTS.map(({ key }) => getUniformName(key))].map((name) => [
@@ -345,6 +361,27 @@ const setGradeUniforms = (current: Engine, edits: PhotoEdits) => {
   gl.uniform3fv(location('uSkin'), skin);
 };
 
+const setFxUniforms = ({ gl, locations }: Engine, edits: PhotoEdits) => {
+  const fx = photoFxUniforms.getFxUniforms(edits.fx);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  gl.uniform1i(location('uFxFocusMode'), fx.focusMode);
+  gl.uniform4fv(location('uFxFocusArea'), fx.focusArea);
+  gl.uniform3fv(location('uFxTilt'), fx.tilt);
+  gl.uniform1f(location('uFxBlur'), fx.blur);
+  gl.uniform1f(location('uFxBokeh'), fx.bokeh);
+  gl.uniform1f(location('uFxAberration'), fx.aberration);
+  gl.uniform1f(location('uFxGlitch'), fx.glitch);
+  gl.uniform1f(location('uFxGlitchSeed'), fx.glitchSeed);
+  gl.uniform1f(location('uFxHalftone'), fx.halftone);
+  gl.uniform1f(location('uFxHalftoneSize'), fx.halftoneSize);
+  gl.uniform3fv(location('uFxLeakColor'), fx.leakColor);
+  gl.uniform1f(location('uFxLeakStrength'), fx.leakStrength);
+  gl.uniform1f(location('uFxLeakAngle'), fx.leakAngle);
+  gl.uniform1f(location('uFxDust'), fx.dust);
+  gl.uniform1f(location('uFxScratches'), fx.scratches);
+};
+
 const copyToTarget = (pixels: CanvasImageSource, { target, output }: RenderOptions) => {
   target.width = output.width;
   target.height = output.height;
@@ -390,6 +427,7 @@ const render = (renderOptions: RenderOptions) => {
   setUniforms(current, texture, options, crop);
   setColorUniforms(current, resolved);
   setGradeUniforms(current, resolved.edits);
+  setFxUniforms(current, resolved.edits);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

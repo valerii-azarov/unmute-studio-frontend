@@ -36,6 +36,7 @@ import { useHistoryShortcuts } from './useHistoryShortcuts';
 import { usePhotoEditorShortcuts } from './usePhotoEditorShortcuts';
 import { useImageElement } from './useImageElement';
 import { usePhotoEditHistory } from './usePhotoEditHistory';
+import { usePhotoFx } from './usePhotoFx';
 import { usePhotoGrading } from './usePhotoGrading';
 import { usePhotoMasks } from './usePhotoMasks';
 
@@ -66,6 +67,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const straightenBaseRef = useRef<CropRect | null>(null);
   const { edits, preview, commit, apply } = history;
   const grading = usePhotoGrading({ edits, preview, apply, commit });
+  const fx = usePhotoFx({ edits, preview, apply, commit });
   const masks = usePhotoMasks({ edits, preview, previewWith: history.previewWith, apply, commit });
   const source = image ? { width: image.naturalWidth, height: image.naturalHeight } : { width: 1, height: 1 };
   const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
@@ -273,6 +275,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     applyStyle,
     masks,
     grading,
+    fx,
     activeRegion: edits.regions.find((region) => region.id === activeRegionId) ?? null,
     activeRegionId,
     setActiveRegionId,

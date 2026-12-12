@@ -20,7 +20,18 @@ type AdjustmentGroup = 'light' | 'color' | 'details';
 type Adjustments = Record<AdjustmentKey, number>;
 
 type PhotoTab =
-  'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects' | 'masks' | 'grading';
+  | 'crop'
+  | 'filters'
+  | 'light'
+  | 'curves'
+  | 'color'
+  | 'hsl'
+  | 'toning'
+  | 'details'
+  | 'effects'
+  | 'masks'
+  | 'grading'
+  | 'fx';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -146,6 +157,32 @@ type PhotoLut = {
   strength: number;
 };
 
+type FocusMode = 'lens' | 'tiltShift' | 'all';
+
+type LeakColor = 'warm' | 'lime' | 'rose' | 'blue';
+
+type FxKey =
+  | 'blur'
+  | 'bokeh'
+  | 'tiltPosition'
+  | 'tiltWidth'
+  | 'tiltAngle'
+  | 'aberration'
+  | 'glitch'
+  | 'glitchSeed'
+  | 'halftone'
+  | 'halftoneSize'
+  | 'leakStrength'
+  | 'leakAngle'
+  | 'dust'
+  | 'scratches';
+
+type PhotoFx = Record<FxKey, number> & {
+  focusMode: FocusMode;
+  focusArea: CropRect;
+  leak: LeakColor | null;
+};
+
 type MaskKind = 'linear' | 'radial' | 'brush';
 
 type MaskAdjustmentKey = Extract<
@@ -245,6 +282,7 @@ type PhotoEdits = {
   skin: SkinTone;
   selectiveColors: SelectiveColor[];
   lut: PhotoLut | null;
+  fx: PhotoFx;
 };
 
 type PhotoStyle = Pick<
@@ -281,12 +319,15 @@ export type {
   FilterGroup,
   FilterId,
   FilterLook,
+  FocusMode,
+  FxKey,
   GradeRange,
   GradeWheel,
   HslAdjustment,
   HslAdjustments,
   HslColor,
   HslKey,
+  LeakColor,
   LevelKey,
   Levels,
   MaskAdjustmentKey,
@@ -300,6 +341,7 @@ export type {
   PhotoFilter,
   PhotoFocus,
   PhotoForm,
+  PhotoFx,
   PhotoLut,
   PhotoMask,
   PhotoSize,

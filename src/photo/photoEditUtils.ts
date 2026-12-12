@@ -6,6 +6,7 @@ import {
   DEFAULT_DECOR,
   DEFAULT_EDITS,
   DEFAULT_EFFECTS,
+  DEFAULT_FX,
   DEFAULT_GRADING,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
@@ -70,6 +71,7 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
     skin: { ...DEFAULT_SKIN, ...edits.skin },
     selectiveColors: (edits.selectiveColors ?? []).slice(0, MAX_SELECTIVE_COLORS),
     lut: edits.lut ?? null,
+    fx: { ...DEFAULT_FX, ...edits.fx },
   };
 };
 
@@ -96,6 +98,15 @@ const hasGrading = ({ grading, skin, selectiveColors, lut }: PhotoEdits) =>
   selectiveColors.some((color) => SELECTIVE_KEYS.some((key) => color[key] !== 0)) ||
   Boolean(lut?.strength);
 
+const hasFx = ({ fx }: PhotoEdits) =>
+  fx.blur > 0 ||
+  fx.aberration > 0 ||
+  fx.glitch > 0 ||
+  fx.halftone > 0 ||
+  (fx.leak !== null && fx.leakStrength > 0) ||
+  fx.dust > 0 ||
+  fx.scratches > 0;
+
 const hasColorWork = (edits: PhotoEdits) => {
   const { levels, toning } = edits;
   return (
@@ -109,7 +120,8 @@ const hasColorWork = (edits: PhotoEdits) => {
     hasEffects(edits) ||
     edits.regions.length > 0 ||
     edits.masks.some(photoMaskUtils.isActive) ||
-    hasGrading(edits)
+    hasGrading(edits) ||
+    hasFx(edits)
   );
 };
 
@@ -132,6 +144,7 @@ const withoutColor = (edits: PhotoEdits): PhotoEdits => ({
   masks: [],
   selectiveColors: [],
   lut: null,
+  fx: DEFAULT_FX,
 });
 
 const readLevels = (source: HTMLImageElement) => {

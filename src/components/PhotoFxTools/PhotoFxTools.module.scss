@@ -1,0 +1,90 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $grey-3;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode {
+  @include hud-chip;
+  padding: 0 6px;
+  white-space: nowrap;
+
+  &[aria-checked='true'] {
+    @include hud-chip-selected;
+  }
+}
+
+.leaks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leak {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    border-color: $lime;
+    box-shadow: 0 0 0 1px $lime;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.leakSwatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+
+  &[data-empty='true'] {
+    position: relative;
+    border: 1px solid $grey-4;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: -2px;
+      right: -2px;
+      height: 1px;
+      background: $grey-3;
+      transform: rotate(-45deg);
+      content: '';
+    }
+  }
+}
