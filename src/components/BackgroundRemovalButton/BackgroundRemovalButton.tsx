@@ -4,6 +4,7 @@ import type { ElementPatch, ImageElement } from '../../design/types';
 import { useBackgroundRemoval, type RemovalStatus } from '../../hooks/useBackgroundRemoval';
 import { usePlanAccess } from '../../hooks/usePlanAccess';
 import { AiNextSteps } from '../AiNextSteps/AiNextSteps';
+import { AiUsageMeter } from '../AiUsageMeter/AiUsageMeter';
 import { AiSectionHeader } from '../AiSectionHeader/AiSectionHeader';
 import { CutoutBrush } from '../CutoutBrush/CutoutBrush';
 import { PersonFrontToggle } from '../PersonFrontToggle/PersonFrontToggle';
@@ -31,10 +32,6 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
   const busyLabel = removal.status === 'loadingModel' ? texts.loadingModel : texts.working;
   const label = removal.isBusy ? busyLabel : texts.action;
   const message = MESSAGES[removal.status] ?? null;
-  const quota =
-    removal.remaining === null || removal.limit === null
-      ? null
-      : `${texts.remaining} ${removal.remaining} ${texts.remainingOf} ${removal.limit} ${texts.remainingPeriod}`;
 
   const handleOpenBrush = () => {
     if (canBrush) setIsBrushOpen(true);
@@ -97,7 +94,7 @@ const BackgroundRemovalButton = ({ element, onChange }: BackgroundRemovalButtonP
           {message}
         </p>
       )}
-      {!message && quota && <p className={styles.quota}>{quota}</p>}
+      {!message && <AiUsageMeter />}
       {!message && <p className={styles.hint}>{texts.hint}</p>}
     </div>
   );

@@ -3,26 +3,99 @@
 .properties {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+  counter-reset: property-section;
 }
 
 .head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+}
+
+.thumb {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: $surface;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.kind {
+  @include hud-label;
+  color: $lime;
 }
 
 .title {
-  @include panel-title;
+  margin: 0;
+  overflow: hidden;
+  font-family: $font-display;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: $paper;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  gap: 4px;
+}
+
+.tool,
+.toolDanger {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid $line;
+  border-radius: $hud-radius;
+  background: transparent;
+  color: $grey-2;
+  cursor: pointer;
+  transition:
+    border-color 200ms $ease-out,
+    color 200ms $ease-out;
+
+  &:hover {
+    border-color: $grey-4;
+    color: $paper;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $lime;
+    outline-offset: 2px;
+  }
+}
+
+.toolDanger:hover {
+  border-color: rgba($error, 0.5);
+  color: $error;
+}
+
+.toolIcon {
+  width: 16px;
+  height: 16px;
 }
 
 .done {
   @include tool-button;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: $lime;
+  min-height: 36px;
+  padding: 0 14px;
   border-color: $lime;
+  background: $lime;
   color: $ink;
 
   &:hover {
@@ -35,26 +108,11 @@
   }
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.action,
-.actionDanger {
-  @include tool-button;
-}
-
-.actionDanger {
-  color: $error;
-}
-
 .note {
   margin: 0;
   padding: 10px 12px;
   border: 1px solid $line;
-  border-radius: 14px;
+  border-radius: $hud-radius;
   font-size: 13px;
   line-height: 1.4;
   color: $grey-2;

@@ -1033,7 +1033,6 @@ const ui = {
         'Час | Що відбувається\n18:00 | Знайомство і розминка\n18:30 | Вправи на сцені\n19:30 | Вільний мікрофон',
     },
     arrange: {
-      title: 'Положення',
       align: 'Вирівняти',
       alignToPage: 'Вирівняти на сторінці',
       alignModes: {
@@ -1128,6 +1127,19 @@ const ui = {
       remove: 'Видалити',
       done: 'Готово',
       none: 'Немає',
+    },
+    propSections: {
+      content: 'Текст',
+      font: 'Шрифт',
+      paragraph: 'Абзац',
+      color: 'Колір і ефекти',
+      curve: 'Вигин',
+      photo: 'Фото',
+      frame: 'Кадр',
+      form: 'Форма',
+      look: 'Вигляд',
+      position: 'Розмір і позиція',
+      layer: 'Шар',
     },
     fonts: {
       display: 'Unbounded',
@@ -1436,9 +1448,6 @@ const ui = {
       noPerson: 'Не знайшли людину на фото. Спробуй інше фото — ШІ вирізає саме людей.',
       failed: 'Не вийшло прибрати фон. Спробуй ще раз.',
       limitReached: 'Ліміт цього місяця вичерпано. Більше — у тарифах Lite і Pro.',
-      remaining: 'Залишилось',
-      remainingOf: 'з',
-      remainingPeriod: 'цього місяця',
     },
     faceFraming: {
       action: 'Обличчя в центр',

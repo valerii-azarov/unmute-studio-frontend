@@ -14,6 +14,7 @@ import { PhotoFramingFields } from '../PhotoFramingFields/PhotoFramingFields';
 import { PhotoSaveActions } from '../PhotoSaveActions/PhotoSaveActions';
 import { PhotoStyleActions } from '../PhotoStyleActions/PhotoStyleActions';
 import { ElementRangeField } from '../ElementRangeField/ElementRangeField';
+import { PropertySection } from '../PropertySection/PropertySection';
 import { Segmented } from '../Segmented/Segmented';
 import styles from './ImageProperties.module.scss';
 
@@ -31,6 +32,7 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
   const { document, pageIndex, pageCount, setEditingId, select, replaceElements } = useDesign();
   const frames = ui.freeMode.frames;
   const pages = ui.freeMode.pages;
+  const sections = ui.freeMode.propSections;
   const isEmpty = !element.src;
   const isPhotoMissing = photoRefUtils.isPhotoRef(element.src);
   const hasPhoto = !isEmpty && !isPhotoMissing;
@@ -65,60 +67,68 @@ const ImageProperties = ({ element, onChange }: ImagePropertiesProps) => {
 
   return (
     <>
-      {isEmpty && <p className={styles.missing}>{frames.emptyFrame}</p>}
-      {isPhotoMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
-      {element.collage && (
-        <button type="button" className={styles.replace} onClick={() => select(element.id)}>
-          {frames.selectCollage}
-        </button>
-      )}
-      {hasPhoto && (
-        <button type="button" className={styles.edit} onClick={() => setEditingId(element.id)}>
-          <svg className={styles.editIcon} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-            <circle cx="16" cy="7" r="2" />
-            <circle cx="10" cy="17" r="2" />
-          </svg>
-          {ui.photoEditor.open}
-        </button>
-      )}
-      {hasPhoto && <BackgroundRemovalButton element={element} onChange={onChange} />}
-      {hasPhoto && <PhotoStyleActions element={element} />}
-      <FileButton className={needsUpload ? styles.upload : styles.replace} onImage={handleImage}>
-        {needsUpload ? uploadLabel : ui.freeMode.props.replacePhoto}
-      </FileButton>
-      {canRemovePhoto && (
-        <button type="button" className={styles.replace} onClick={handleRemovePhoto}>
-          {frames.removePhoto}
-        </button>
-      )}
-      {hasPhoto && (
-        <Segmented
-          label={ui.freeMode.props.fit}
-          value={element.fit}
-          options={FIT_OPTIONS}
-          onChange={(fit) => onChange({ fit })}
-        />
-      )}
-      {hasPhoto && element.fit === 'cover' && <PhotoFramingFields element={element} onChange={onChange} />}
-      {canStretch && (
-        <>
-          <button type="button" className={styles.replace} onClick={handlePanorama}>
-            {pages.panorama}
+      <PropertySection title={sections.photo}>
+        {isEmpty && <p className={styles.missing}>{frames.emptyFrame}</p>}
+        {isPhotoMissing && <p className={styles.missing}>{ui.freeMode.missingPhoto.text}</p>}
+        {element.collage && (
+          <button type="button" className={styles.replace} onClick={() => select(element.id)}>
+            {frames.selectCollage}
           </button>
-          <p className={styles.missing}>{pages.panoramaHint}</p>
-        </>
+        )}
+        {hasPhoto && (
+          <button type="button" className={styles.edit} onClick={() => setEditingId(element.id)}>
+            <svg className={styles.editIcon} viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
+            {ui.photoEditor.open}
+          </button>
+        )}
+        {hasPhoto && <BackgroundRemovalButton element={element} onChange={onChange} />}
+        {hasPhoto && <PhotoStyleActions element={element} />}
+        <FileButton className={needsUpload ? styles.upload : styles.replace} onImage={handleImage}>
+          {needsUpload ? uploadLabel : ui.freeMode.props.replacePhoto}
+        </FileButton>
+        {canRemovePhoto && (
+          <button type="button" className={styles.replace} onClick={handleRemovePhoto}>
+            {frames.removePhoto}
+          </button>
+        )}
+        {hasPhoto && <PhotoSaveActions element={element} />}
+      </PropertySection>
+      {(hasPhoto || canStretch) && (
+        <PropertySection title={sections.frame}>
+          {hasPhoto && (
+            <Segmented
+              label={ui.freeMode.props.fit}
+              value={element.fit}
+              options={FIT_OPTIONS}
+              onChange={(fit) => onChange({ fit })}
+            />
+          )}
+          {hasPhoto && element.fit === 'cover' && <PhotoFramingFields element={element} onChange={onChange} />}
+          {canStretch && (
+            <>
+              <button type="button" className={styles.replace} onClick={handlePanorama}>
+                {pages.panorama}
+              </button>
+              <p className={styles.missing}>{pages.panoramaHint}</p>
+            </>
+          )}
+        </PropertySection>
       )}
-      <PhotoFormFields form={element.form} onChange={onChange} />
-      <ElementRangeField
-        elementId={element.id}
-        property="cornerRadius"
-        label={ui.freeMode.props.cornerRadius}
-        value={element.cornerRadius}
-        unit="px"
-        onChange={onChange}
-      />
-      {hasPhoto && <PhotoSaveActions element={element} />}
+      <PropertySection title={sections.form}>
+        <PhotoFormFields form={element.form} onChange={onChange} />
+        <ElementRangeField
+          elementId={element.id}
+          property="cornerRadius"
+          label={ui.freeMode.props.cornerRadius}
+          value={element.cornerRadius}
+          unit="px"
+          onChange={onChange}
+        />
+      </PropertySection>
     </>
   );
 };

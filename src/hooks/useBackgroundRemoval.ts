@@ -43,7 +43,7 @@ const useBackgroundRemoval = ({ element, onChange }: BackgroundRemovalInput) => 
     setStatus('idle');
   };
 
-  return { status, isBusy, canRestore, remaining: usage.remaining, limit: usage.limit, remove, restore };
+  return { status, isBusy, canRestore, remove, restore };
 };
 
 export type { RemovalStatus };

@@ -68,8 +68,7 @@ const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
   };
 
   return (
-    <section className={styles.position} aria-label={texts.title}>
-      <h3 className={styles.title}>{texts.title}</h3>
+    <div className={styles.position}>
       {!isLocked && <AlignButtons label={texts.alignToPage} onAlign={handleAlign} />}
       <div className={styles.grid}>
         <NumberField label={texts.x} value={pageX} isDisabled={isLocked} onCommit={handleX} />
@@ -107,7 +106,7 @@ const PositionFields = ({ element, format, onChange }: PositionFieldsProps) => {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 };
 
