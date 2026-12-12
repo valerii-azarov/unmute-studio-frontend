@@ -5,6 +5,7 @@ import { ConfirmDialog } from '../ConfirmDialog/ConfirmDialog';
 import { DesignStage } from '../DesignStage/DesignStage';
 import { EditorActions } from '../EditorActions/EditorActions';
 import { EditorTabs } from '../EditorTabs/EditorTabs';
+import { ExportDialog } from '../ExportDialog/ExportDialog';
 import { FreeEditorPanel } from '../FreeEditorPanel/FreeEditorPanel';
 import { HudFrame } from '../HudFrame/HudFrame';
 import { PhotoEditor } from '../PhotoEditor/PhotoEditor';
@@ -40,7 +41,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
     <>
       <section className={classNames.stage} aria-label={ui.previewLabel}>
         <HudFrame className={styles.stageFrame} />
-        <DesignStage stageRef={workspace.stageRef} onDownloadPage={workspace.downloadPage} />
+        <DesignStage stageRef={workspace.stageRef} onDownloadPage={workspace.openPageExport} />
         {saveError && (
           <p className={styles.saveError} role="status">
             {saveError}
@@ -78,7 +79,7 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
         <EditorActions
           hasError={exporter.hasError}
           isExporting={exporter.isExporting}
-          onDownload={workspace.download}
+          onDownload={workspace.openExport}
         />
       </div>
 
@@ -88,6 +89,17 @@ const FreeEditorWorkspace = ({ classNames, ...options }: FreeEditorWorkspaceProp
           element={workspace.editedPhoto}
           onDone={workspace.finishPhotoEditing}
           onCancel={workspace.cancelPhotoEditing}
+        />
+      )}
+
+      {workspace.exportPagesDraft && (
+        <ExportDialog
+          pageCount={workspace.pageCount}
+          initialPages={workspace.exportPagesDraft}
+          settings={workspace.exportSettings}
+          size={workspace.exportSize}
+          onExport={workspace.runExport}
+          onClose={workspace.closeExport}
         />
       )}
 

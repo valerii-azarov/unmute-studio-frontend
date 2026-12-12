@@ -2,7 +2,10 @@ import type Konva from 'konva';
 import { useCallback, useRef, useState } from 'react';
 import type { DesignSession, SaveStatus } from '../design/types';
 import type { PhotoEdits } from '../photo/photoTypes';
-import { stageExportUtils, type ExportKind } from '../utils/stageExportUtils';
+import type { ExportRequest, ExportSettings } from '../components/ExportDialog/ExportDialog';
+import { exportConfig } from '../config/exportConfig';
+import { FORMATS } from '../content/formats';
+import { stageExportUtils } from '../utils/stageExportUtils';
 import { useAutosave } from './useAutosave';
 import { useDesign } from './useDesign';
 import { useDownload } from './useDownload';
@@ -14,6 +17,11 @@ import { useSaveTemplate } from './useSaveTemplate';
 import { useSelectionShortcuts } from './useSelectionShortcuts';
 import { useEditorPanel } from './useEditorPanel';
 import { useTemplateActions } from './useTemplateActions';
+
+const DEFAULT_EXPORT_SETTINGS: ExportSettings = {
+  kind: exportConfig.defaultKind,
+  resolution: exportConfig.defaultResolution,
+};
 
 type FreeEditorWorkspaceOptions = {
   initialSession: DesignSession;
@@ -27,7 +35,8 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
   const sessionRef = useRef(initialSession);
   const stageRef = useRef<Konva.Stage>(null);
   const [isRestartOpen, setIsRestartOpen] = useState(false);
-  const [exportKind, setExportKind] = useState<ExportKind>('png');
+  const [exportSettings, setExportSettings] = useState<ExportSettings>(DEFAULT_EXPORT_SETTINGS);
+  const [exportPagesDraft, setExportPagesDraft] = useState<number[] | null>(null);
 
   const getPreview = usePagePreview(stageRef, document);
   const access = usePlanAccess();
@@ -42,24 +51,23 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
   useSelectionShortcuts(!editingId && !isRestartOpen);
   useHistoryShortcuts({ isEnabled: !editingId && !isRestartOpen, onUndo: undo, onRedo: redo });
 
-  const exportPages = (indexes: number[], kind: ExportKind) => {
+  const openExport = () => setExportPagesDraft(Array.from({ length: pageCount }, (_, index) => index));
+
+  const openPageExport = () => setExportPagesDraft([pageIndex]);
+
+  const closeExport = useCallback(() => setExportPagesDraft(null), []);
+
+  const runExport = ({ pages: indexes, kind, resolution }: ExportRequest) => {
     const stage = stageRef.current;
+    setExportPagesDraft(null);
+    setExportSettings({ kind, resolution });
     if (!stage) return;
 
     select(null);
-    const pages = { indexes, isNumbered: pageCount > 1, kind };
+    const pixelRatio = exportConfig.pixelRatios[resolution];
+    const pages = { indexes, isNumbered: pageCount > 1, kind, pixelRatio };
     exporter.download((options) => stageExportUtils.exportPages(stage, options, pages));
   };
-
-  const download = (kind: ExportKind) => {
-    setExportKind(kind);
-    exportPages(
-      Array.from({ length: pageCount }, (_, index) => index),
-      kind,
-    );
-  };
-
-  const downloadPage = () => exportPages([pageIndex], exportKind);
 
   const editedPhoto = selected?.type === 'image' && editingId === selected.id ? selected : null;
 
@@ -87,8 +95,14 @@ const useFreeEditorWorkspace = ({ initialSession, onSaveStatusChange, onLeaveRea
     exporter,
     template,
     isRestartOpen,
-    download,
-    downloadPage,
+    pageCount,
+    exportSize: FORMATS[document.format],
+    exportSettings,
+    exportPagesDraft,
+    openExport,
+    openPageExport,
+    closeExport,
+    runExport,
     editedPhoto,
     finishPhotoEditing,
     cancelPhotoEditing,

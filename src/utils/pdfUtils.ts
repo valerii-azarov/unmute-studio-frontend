@@ -7,6 +7,7 @@ type PdfPage = {
   jpeg: Uint8Array<ArrayBuffer>;
   width: number;
   height: number;
+  pixelRatio: number;
 };
 
 type PdfWriter = {
@@ -42,8 +43,8 @@ const writeStream = (writer: PdfWriter, number: number, dictionary: string, data
 
 const writePage = (writer: PdfWriter, page: PdfPage, index: number) => {
   const pageNumber = FIRST_PAGE_OBJECT + index * OBJECTS_PER_PAGE;
-  const width = page.width * POINTS_PER_PIXEL;
-  const height = page.height * POINTS_PER_PIXEL;
+  const width = (page.width / page.pixelRatio) * POINTS_PER_PIXEL;
+  const height = (page.height / page.pixelRatio) * POINTS_PER_PIXEL;
   const content = encoder.encode(`q ${width} 0 0 ${height} 0 0 cm /Im0 Do Q`);
   const image = `/Type/XObject/Subtype/Image/Width ${page.width}/Height ${page.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode`;
   const resources = `/Resources<</XObject<</Im0 ${pageNumber + 2} 0 R>>>>`;

@@ -27,6 +27,8 @@ const FEATURE_PLANS: Record<PlanFeature, PlanId> = {
   profileGrid: 'lite',
   backgroundGradients: 'lite',
   photoPro: 'pro',
+  exportFormats: 'lite',
+  highResolution: 'pro',
 };
 const BASIC_PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light'];
 

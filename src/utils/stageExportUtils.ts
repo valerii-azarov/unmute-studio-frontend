@@ -30,11 +30,13 @@ type ExportPages = {
   indexes: number[];
   isNumbered: boolean;
   kind: ExportKind;
+  pixelRatio: number;
 };
 
 type ExportStageOptions = Size & {
   pages: number[];
   isTransparent?: boolean;
+  pixelRatio?: number;
 };
 
 type ExportStageRun<T> = (exportStage: Konva.Stage, showPage: (index: number) => void) => T;
@@ -103,10 +105,11 @@ const withExportStage = <T>(stage: Konva.Stage, options: ExportStageOptions, run
 const renderPageCanvases = async (stage: Konva.Stage, options: ExportStageOptions) => {
   await fontUtils.loadFonts();
   await waitForStageImages(stage);
+  const { width, height, pixelRatio = 1 } = options;
   return withExportStage(stage, options, (exportStage, showPage) => {
     return options.pages.map((index) => {
       showPage(index);
-      return exportStage.toCanvas({ x: 0, y: 0, width: options.width, height: options.height, pixelRatio: 1 });
+      return exportStage.toCanvas({ x: 0, y: 0, width, height, pixelRatio });
     });
   });
 };
@@ -175,11 +178,11 @@ const getPageFilename = (filename: string, index: number, extension: string) => 
   return filename.replace(PNG_EXTENSION, `-${number}.${extension}`);
 };
 
-const createPdfFile = async (canvases: HTMLCanvasElement[], filename: string) => {
+const createPdfFile = async (canvases: HTMLCanvasElement[], filename: string, pixelRatio: number) => {
   const pages = await Promise.all(
     canvases.map(async (canvas) => {
       const jpeg = new Uint8Array(await (await canvasToBlob(canvas, JPEG_FORMAT)).arrayBuffer());
-      return { jpeg, width: canvas.width, height: canvas.height };
+      return { jpeg, width: canvas.width, height: canvas.height, pixelRatio };
     }),
   );
   return new File([pdfUtils.createPdf(pages)], withExtension(filename, 'pdf'), { type: 'application/pdf' });
@@ -199,10 +202,11 @@ const createImageFiles = async (canvases: HTMLCanvasElement[], options: ExportOp
 
 const exportPages = async (stage: Konva.Stage, options: ExportOptions, pages: ExportPages) => {
   const isTransparent = pages.kind === 'transparent';
-  const canvases = await renderPageCanvases(stage, { ...options, pages: pages.indexes, isTransparent });
+  const { pixelRatio } = pages;
+  const canvases = await renderPageCanvases(stage, { ...options, pages: pages.indexes, isTransparent, pixelRatio });
   const files =
     pages.kind === 'pdf'
-      ? [await createPdfFile(canvases, options.filename)]
+      ? [await createPdfFile(canvases, options.filename, pixelRatio)]
       : await createImageFiles(canvases, options, pages);
   await exportUtils.saveFiles(files, withExtension(options.filename, 'zip'));
 };

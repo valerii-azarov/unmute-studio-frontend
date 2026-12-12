@@ -51,10 +51,6 @@
   stroke-linejoin: round;
 }
 
-.downloadWrap {
-  position: relative;
-}
-
 .download {
   @include sweep-button;
   border-radius: $hud-radius;

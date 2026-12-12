@@ -23,6 +23,8 @@ const PLAN_FEATURES = [
   'profileGrid',
   'backgroundGradients',
   'photoPro',
+  'exportFormats',
+  'highResolution',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];
