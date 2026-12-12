@@ -13,6 +13,9 @@ import type {
   HslKey,
   LevelKey,
   Levels,
+  MaskAdjustmentKey,
+  MaskAdjustments,
+  MaskKind,
   PhotoDecor,
   PhotoEdits,
   PhotoEffects,
@@ -86,7 +89,46 @@ const ASPECTS: AspectData[] = [
   { id: '3:2', ratio: 3 / 2 },
 ];
 
-const PHOTO_TABS: PhotoTab[] = ['crop', 'filters', 'light', 'curves', 'color', 'hsl', 'toning', 'details', 'effects'];
+const PHOTO_TABS: PhotoTab[] = [
+  'crop',
+  'filters',
+  'light',
+  'curves',
+  'color',
+  'hsl',
+  'toning',
+  'details',
+  'effects',
+  'masks',
+];
+
+const PRO_PHOTO_TABS: PhotoTab[] = ['masks'];
+
+const MASK_KINDS: MaskKind[] = ['linear', 'radial', 'brush'];
+
+const MASK_ADJUSTMENT_KEYS: MaskAdjustmentKey[] = [
+  'brightness',
+  'contrast',
+  'highlights',
+  'shadows',
+  'saturation',
+  'temperature',
+  'tint',
+  'clarity',
+];
+
+const DEFAULT_MASK_ADJUSTMENTS: MaskAdjustments = {
+  brightness: 0,
+  contrast: 0,
+  highlights: 0,
+  shadows: 0,
+  saturation: 0,
+  temperature: 0,
+  tint: 0,
+  clarity: 0,
+};
+
+const MAX_MASKS = 4;
 
 const CURVE_CHANNELS: CurveChannel[] = ['rgb', 'red', 'green', 'blue'];
 
@@ -197,6 +239,7 @@ const DEFAULT_EDITS: PhotoEdits = {
   effects: DEFAULT_EFFECTS,
   decor: DEFAULT_DECOR,
   regions: [],
+  masks: [],
 };
 
 export {
@@ -212,6 +255,7 @@ export {
   DEFAULT_EFFECTS,
   DEFAULT_HSL,
   DEFAULT_LEVELS,
+  DEFAULT_MASK_ADJUSTMENTS,
   DEFAULT_TONING,
   DUOTONES,
   EFFECT_COLOR_IDS,
@@ -220,8 +264,12 @@ export {
   HSL_KEYS,
   IDENTITY_CURVE,
   LEVELS,
+  MASK_ADJUSTMENT_KEYS,
+  MASK_KINDS,
+  MAX_MASKS,
   MAX_REGIONS,
   PHOTO_TABS,
+  PRO_PHOTO_TABS,
   TONING_HUES,
   type AdjustmentData,
   type DecorGroup,

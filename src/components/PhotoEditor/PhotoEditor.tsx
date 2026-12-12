@@ -16,6 +16,7 @@ import { PhotoDecorTools } from '../PhotoDecorTools/PhotoDecorTools';
 import { PhotoEffectTools } from '../PhotoEffectTools/PhotoEffectTools';
 import { PhotoFilterTools } from '../PhotoFilterTools/PhotoFilterTools';
 import { PhotoHslTools } from '../PhotoHslTools/PhotoHslTools';
+import { PhotoMaskTools } from '../PhotoMaskTools/PhotoMaskTools';
 import { PhotoPreview } from '../PhotoPreview/PhotoPreview';
 import { PhotoShortcuts } from '../PhotoShortcuts/PhotoShortcuts';
 import { PhotoStyleTools } from '../PhotoStyleTools/PhotoStyleTools';
@@ -42,6 +43,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
   const isCropping = tab === 'crop' && !editor.isComparing;
   const isCurvesTab = tab === 'curves';
   const editedRegion = tab === 'effects' && !editor.isComparing ? editor.activeRegion : null;
+  const editedMasks = tab === 'masks' && !editor.isComparing ? editor.masks : null;
   const style = photoEditUtils.getStyle(edits);
   const hasStyle = photoEditUtils.hasColorWork(edits);
   const uid = user?.uid ?? null;
@@ -136,6 +138,8 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             onCommit={editor.commit}
           />
         );
+      case 'masks':
+        return <PhotoMaskTools masks={editor.masks} />;
       default:
         return (
           <PhotoAdjustments
@@ -214,6 +218,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             region={editedRegion}
             onRegionPreview={editor.previewRegion}
             onRegionCommit={editor.commit}
+            masks={editedMasks}
           />
         ) : (
           <p className={styles.loading}>{texts.loading}</p>
@@ -273,7 +278,7 @@ const PhotoEditor = ({ element, onDone, onCancel }: PhotoEditorProps) => {
             >
               <span className={styles.tabNumber}>{formatNumber(PHOTO_TABS.indexOf(item))}</span>
               <span className={styles.tabName}>{texts.tabs[item]}</span>
-              {!editor.canUseTab(item) && <ProMark plan={editor.fullEditorPlan} className={styles.tabMark} />}
+              {!editor.canUseTab(item) && <ProMark plan={editor.getTabPlan(item)} className={styles.tabMark} />}
             </button>
           ))}
         </div>

@@ -12,8 +12,10 @@ import {
   HSL_COLORS,
   HSL_KEYS,
   LEVELS,
+  MAX_MASKS,
   MAX_REGIONS,
 } from './photoPresets';
+import { photoMaskUtils } from './photoMaskUtils';
 import type { Adjustments, HslAdjustments, PhotoEdits, PhotoStyle } from './photoTypes';
 
 const AUTO_SAMPLE_SIDE = 160;
@@ -49,6 +51,7 @@ const normalize = (edits: Partial<PhotoEdits> | undefined): PhotoEdits => {
     effects: { ...DEFAULT_EFFECTS, ...edits.effects },
     decor: { ...DEFAULT_DECOR, ...edits.decor },
     regions: (edits.regions ?? []).slice(0, MAX_REGIONS),
+    masks: (edits.masks ?? []).slice(0, MAX_MASKS).map(photoMaskUtils.normalize),
   };
 };
 
@@ -80,7 +83,8 @@ const hasColorWork = (edits: PhotoEdits) => {
     toning.shadows.saturation !== 0 ||
     Boolean(edits.filter?.strength) ||
     hasEffects(edits) ||
-    edits.regions.length > 0
+    edits.regions.length > 0 ||
+    edits.masks.some(photoMaskUtils.isActive)
   );
 };
 
@@ -96,7 +100,11 @@ const getStyle = ({ adjustments, curves, levels, hsl, toning, filter, effects }:
 
 const withStyle = (edits: PhotoEdits, style: PhotoStyle): PhotoEdits => ({ ...edits, ...getStyle(normalize(style)) });
 
-const withoutColor = (edits: PhotoEdits): PhotoEdits => ({ ...withStyle(edits, getStyle(DEFAULT_EDITS)), regions: [] });
+const withoutColor = (edits: PhotoEdits): PhotoEdits => ({
+  ...withStyle(edits, getStyle(DEFAULT_EDITS)),
+  regions: [],
+  masks: [],
+});
 
 const readLevels = (source: HTMLImageElement) => {
   const factor = Math.min(1, AUTO_SAMPLE_SIDE / Math.max(source.naturalWidth, source.naturalHeight));

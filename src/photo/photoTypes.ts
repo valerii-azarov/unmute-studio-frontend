@@ -19,7 +19,7 @@ type AdjustmentGroup = 'light' | 'color' | 'details';
 
 type Adjustments = Record<AdjustmentKey, number>;
 
-type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects';
+type PhotoTab = 'crop' | 'filters' | 'light' | 'curves' | 'color' | 'hsl' | 'toning' | 'details' | 'effects' | 'masks';
 
 type CurveChannel = 'rgb' | 'red' | 'green' | 'blue';
 
@@ -113,6 +113,39 @@ type PhotoRegion = {
   strength: number;
 };
 
+type MaskKind = 'linear' | 'radial' | 'brush';
+
+type MaskAdjustmentKey = Extract<
+  AdjustmentKey,
+  'brightness' | 'contrast' | 'highlights' | 'shadows' | 'saturation' | 'temperature' | 'tint' | 'clarity'
+>;
+
+type MaskAdjustments = Record<MaskAdjustmentKey, number>;
+
+type MaskLine = {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+};
+
+type BrushStroke = {
+  size: number;
+  isErasing: boolean;
+  points: number[];
+};
+
+type PhotoMask = {
+  id: string;
+  kind: MaskKind;
+  area: CropRect;
+  line: MaskLine;
+  feather: number;
+  isInverted: boolean;
+  strokes: BrushStroke[];
+  adjustments: MaskAdjustments;
+};
+
 type MaskId =
   | 'none'
   | 'rounded'
@@ -174,6 +207,7 @@ type PhotoEdits = {
   effects: PhotoEffects;
   decor: PhotoDecor;
   regions: PhotoRegion[];
+  masks: PhotoMask[];
 };
 
 type PhotoStyle = Pick<PhotoEdits, 'adjustments' | 'curves' | 'levels' | 'hsl' | 'toning' | 'filter' | 'effects'>;
@@ -195,6 +229,7 @@ export type {
   Adjustments,
   AspectId,
   BorderId,
+  BrushStroke,
   CropRect,
   CurveChannel,
   CurvePoint,
@@ -211,13 +246,18 @@ export type {
   HslKey,
   LevelKey,
   Levels,
+  MaskAdjustmentKey,
+  MaskAdjustments,
   MaskId,
+  MaskKind,
+  MaskLine,
   PhotoDecor,
   PhotoEdits,
   PhotoEffects,
   PhotoFilter,
   PhotoFocus,
   PhotoForm,
+  PhotoMask,
   PhotoSize,
   PhotoStyle,
   PhotoRegion,

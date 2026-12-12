@@ -10,6 +10,12 @@ const usePhotoEditHistory = (initialEdits: PhotoEdits) => {
     [],
   );
 
+  const previewWith = useCallback(
+    (update: (edits: PhotoEdits) => PhotoEdits) =>
+      setHistory((current) => photoHistory.previewEdits(current, update(current.present))),
+    [],
+  );
+
   const commit = useCallback(() => setHistory(photoHistory.commitEdits), []);
 
   const apply = useCallback(
@@ -26,6 +32,7 @@ const usePhotoEditHistory = (initialEdits: PhotoEdits) => {
     canUndo: history.past.length > 0 || history.present !== history.committed,
     canRedo: history.future.length > 0,
     preview,
+    previewWith,
     commit,
     apply,
     undo,

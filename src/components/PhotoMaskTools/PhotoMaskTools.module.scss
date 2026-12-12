@@ -1,0 +1,166 @@
+@use '../../styles/tokens' as *;
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title {
+  @include panel-title;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $grey-3;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.kind {
+  @include hud-chip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 10px 6px;
+
+  &:hover:not(:disabled) {
+    border-color: $lime;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.kindIcon {
+  width: 20px;
+  height: 20px;
+  color: $lime;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.item {
+  @include hud-chip;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+
+  &[aria-checked='true'] {
+    @include hud-chip-selected;
+  }
+}
+
+.itemNumber {
+  @include hud-label;
+
+  .item[aria-checked='true'] & {
+    color: $lime;
+  }
+}
+
+.itemIcon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.itemName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activeHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid $line;
+}
+
+.activeNumber {
+  @include hud-label;
+  color: $lime;
+}
+
+.activeName {
+  flex: 1;
+  min-width: 0;
+  font-family: $font-display;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: $paper;
+}
+
+.iconButton {
+  @include hud-chip;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+
+  &:hover {
+    border-color: $error;
+    color: $error;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.toggle {
+  @include hud-chip;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    @include hud-chip-selected;
+  }
+}
+
+.clear {
+  @include hud-chip;
+  align-self: flex-start;
+}
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

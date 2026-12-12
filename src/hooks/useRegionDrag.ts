@@ -1,13 +1,13 @@
 import { useRef, type PointerEvent, type RefObject } from 'react';
 import type { CropHandle } from '../photo/photoCropUtils';
 import { photoRegionUtils } from '../photo/photoRegionUtils';
-import type { CropRect, PhotoRegion } from '../photo/photoTypes';
+import type { CropRect } from '../photo/photoTypes';
 
 type RegionDragOptions = {
   containerRef: RefObject<HTMLElement | null>;
-  region: PhotoRegion;
+  region: CropRect;
   crop: CropRect;
-  onPreview: (region: PhotoRegion) => void;
+  onPreview: (region: CropRect) => void;
   onCommit: () => void;
 };
 
@@ -16,7 +16,7 @@ type DragStart = {
   pointerId: number;
   clientX: number;
   clientY: number;
-  region: PhotoRegion;
+  region: CropRect;
 };
 
 const useRegionDrag = ({ containerRef, region, crop, onPreview, onCommit }: RegionDragOptions) => {

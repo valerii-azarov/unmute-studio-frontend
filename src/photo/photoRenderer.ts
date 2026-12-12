@@ -1,3 +1,4 @@
+import { photoBrushMaskUtils, type BrushTexture } from './photoBrushMaskUtils';
 import { photoColorUniforms } from './photoColorUniforms';
 import { photoCurveUtils } from './photoCurveUtils';
 import { photoEditUtils } from './photoEditUtils';
@@ -5,6 +6,7 @@ import { photoEffectUniforms } from './photoEffectUniforms';
 import { photoFilterUtils, type ResolvedEdits } from './photoFilterUtils';
 import { ADJUSTMENT_MAX, ADJUSTMENTS } from './photoPresets';
 import { photoGeometryUtils } from './photoGeometryUtils';
+import { photoMaskUniforms } from './photoMaskUniforms';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './photoShader';
 import type { AdjustmentKey, CropRect, PhotoEdits, PhotoSize } from './photoTypes';
 
@@ -16,6 +18,7 @@ type RenderOptions = {
   crop?: CropRect;
   isOriginal?: boolean;
   isFullSize?: boolean;
+  shownMaskId?: string | null;
 };
 
 type CachedTexture = {
@@ -29,6 +32,8 @@ type Engine = {
   locations: Map<string, WebGLUniformLocation | null>;
   textures: Map<HTMLImageElement, CachedTexture>;
   curves: WebGLTexture;
+  brush: WebGLTexture;
+  uploadedBrush: BrushTexture | null;
 };
 
 const MAX_TEXTURE_SIDE = 2048;
@@ -104,6 +109,13 @@ const createEngine = (): Engine | null => {
     'uRegionCount',
     'uRegions',
     'uRegionParams',
+    'uMaskCount',
+    'uMaskGeometry',
+    'uMaskParams',
+    'uMaskLight',
+    'uMaskColor',
+    'uMaskShown',
+    'uMaskBrush',
   ];
   const locations = new Map(
     [...names, ...ADJUSTMENTS.map(({ key }) => getUniformName(key))].map((name) => [
@@ -114,10 +126,18 @@ const createEngine = (): Engine | null => {
   canvas.addEventListener('webglcontextlost', () => {
     engine = null;
   });
-  return { gl, canvas, locations, textures: new Map(), curves: createCurvesTexture(gl) };
+  return {
+    gl,
+    canvas,
+    locations,
+    textures: new Map(),
+    curves: createLookupTexture(gl),
+    brush: createLookupTexture(gl),
+    uploadedBrush: null,
+  };
 };
 
-const createCurvesTexture = (gl: WebGL2RenderingContext) => {
+const createLookupTexture = (gl: WebGL2RenderingContext) => {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -206,6 +226,7 @@ const setUniforms = (current: Engine, texture: CachedTexture, options: RenderOpt
     gl.uniform1f(locations.get(getUniformName(key)) ?? null, edits.adjustments[key] / ADJUSTMENT_MAX);
   });
   setEffectUniforms(current, edits, crop, view);
+  setMaskUniforms(current, options, view);
 };
 
 const setEffectUniforms = ({ gl, locations }: Engine, edits: PhotoEdits, crop: CropRect, view: PhotoSize) => {
@@ -239,6 +260,29 @@ const setColorUniforms = ({ gl, locations, curves }: Engine, resolved: ResolvedE
   gl.uniform3f(location('uHighlightTint'), ...uniforms.highlightTint);
   gl.uniform3f(location('uShadowTint'), ...uniforms.shadowTint);
   gl.uniform1f(location('uToningBalance'), uniforms.toningBalance);
+};
+
+const setMaskUniforms = (current: Engine, options: RenderOptions, view: PhotoSize) => {
+  const { gl, locations } = current;
+  const { masks } = options.edits;
+  const shownIndex = masks.findIndex(({ id }) => id === options.shownMaskId);
+  const uniforms = photoMaskUniforms.getMaskUniforms(masks, shownIndex);
+  const brush = photoBrushMaskUtils.build(masks, view);
+  const location = (name: string) => locations.get(name) ?? null;
+
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D, current.brush);
+  if (current.uploadedBrush !== brush) {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, brush.width, brush.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, brush.pixels);
+    current.uploadedBrush = brush;
+  }
+  gl.uniform1i(location('uMaskBrush'), 2);
+  gl.uniform1i(location('uMaskCount'), uniforms.count);
+  gl.uniform4fv(location('uMaskGeometry'), uniforms.geometry);
+  gl.uniform4fv(location('uMaskParams'), uniforms.params);
+  gl.uniform4fv(location('uMaskLight'), uniforms.light);
+  gl.uniform4fv(location('uMaskColor'), uniforms.color);
+  gl.uniform1i(location('uMaskShown'), uniforms.shownIndex);
 };
 
 const copyToTarget = (pixels: CanvasImageSource, { target, output }: RenderOptions) => {

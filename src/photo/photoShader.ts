@@ -48,6 +48,13 @@ uniform vec2 uViewSize;
 uniform int uRegionCount;
 uniform vec4 uRegions[6];
 uniform vec4 uRegionParams[6];
+uniform int uMaskCount;
+uniform vec4 uMaskGeometry[4];
+uniform vec4 uMaskParams[4];
+uniform vec4 uMaskLight[4];
+uniform vec4 uMaskColor[4];
+uniform int uMaskShown;
+uniform sampler2D uMaskBrush;
 
 out vec4 outColor;
 
@@ -60,6 +67,9 @@ const float LUT_SCALE = 255.0 / 256.0;
 const float LUT_OFFSET = 0.5 / 256.0;
 const int MAX_REGIONS = 6;
 const float REGION_FEATHER = 0.08;
+const int MAX_MASKS = 4;
+const vec3 MASK_TINT = vec3(0.784, 1.0, 0.239);
+const float MASK_TINT_OPACITY = 0.55;
 
 float luma(vec3 color) {
   return dot(color, LUMA);
@@ -127,6 +137,58 @@ vec4 applyRegions(vec4 color, vec2 point, vec2 source, float longSide) {
 
     vec4 hidden = params.x < 0.5 ? pixelate(point, params.z) : averageWide(source, mix(0.01, 0.05, params.z) * longSide);
     color = mix(color, hidden, weight);
+  }
+  return color;
+}
+
+float linearWeight(vec4 geometry, vec2 point) {
+  vec2 delta = (geometry.zw - geometry.xy) * uViewSize;
+  float along = dot((point - geometry.xy) * uViewSize, delta) / max(dot(delta, delta), 1e-4);
+  return 1.0 - smoothstep(0.0, 1.0, along);
+}
+
+float radialWeight(vec4 geometry, float feather, vec2 point) {
+  float distanceToCenter = length((point - geometry.xy) / max(geometry.zw, vec2(1e-4)));
+  return 1.0 - smoothstep(1.0 - max(feather, 0.01), 1.0, distanceToCenter);
+}
+
+float brushWeight(float channel, vec2 point) {
+  vec4 brush = texture(uMaskBrush, point);
+  if (channel < 0.5) return brush.r;
+  if (channel < 1.5) return brush.g;
+  if (channel < 2.5) return brush.b;
+  return brush.a;
+}
+
+float maskWeight(int index, vec2 point) {
+  vec4 params = uMaskParams[index];
+  float weight = params.x < 0.5
+    ? linearWeight(uMaskGeometry[index], point)
+    : params.x < 1.5 ? radialWeight(uMaskGeometry[index], params.y, point) : brushWeight(params.w, point);
+  return params.z > 0.5 ? 1.0 - weight : weight;
+}
+
+vec3 applyLocal(vec3 color, vec4 light, vec4 tone, vec3 detail) {
+  color = pow(max(color, 0.0), vec3(exp2(-light.x * 0.9)));
+  float contrast = light.y >= 0.0 ? 1.0 + light.y : 1.0 + light.y * 0.7;
+  color = (color - 0.5) * contrast + 0.5;
+  float level = clamp(luma(color), 0.0, 1.0);
+  color += light.w * 0.32 * (1.0 - level) * (1.0 - level) + light.z * 0.32 * level * level;
+  color *= vec3(1.0 + tone.y * 0.12, 1.0 - tone.z * 0.1, 1.0 - tone.y * 0.12);
+  float gray = luma(color);
+  color = mix(vec3(gray), color, 1.0 + tone.x);
+  float midtones = 1.0 - pow(abs(clamp(gray, 0.0, 1.0) * 2.0 - 1.0), 2.0);
+  return color + detail * tone.w * 0.9 * midtones;
+}
+
+vec3 applyMasks(vec3 color, vec2 point, vec3 detail) {
+  for (int index = 0; index < MAX_MASKS; index++) {
+    if (index >= uMaskCount) break;
+
+    float weight = maskWeight(index, point);
+    if (weight <= 0.0) continue;
+
+    color = mix(color, applyLocal(color, uMaskLight[index], uMaskColor[index], detail), weight);
   }
   return color;
 }
@@ -247,7 +309,8 @@ void main() {
   vec4 base = textureLod(uImage, source, log2(pixelRadius));
 
   if (uBlur > 0.0) base = average(source, max(uBlur * longSide * 0.025, pixelRadius));
-  if (uRegionCount > 0) base = applyRegions(base, uCrop.xy + uv * uCrop.zw, source, longSide);
+  vec2 point = uCrop.xy + uv * uCrop.zw;
+  if (uRegionCount > 0) base = applyRegions(base, point, source, longSide);
   vec3 color = straight(base);
   if (uSharpness != 0.0) color += (color - straight(average(source, pixelRadius * 1.5))) * uSharpness * 1.6;
   if (uClarity != 0.0) {
@@ -255,7 +318,9 @@ void main() {
     color += (color - straight(average(source, longSide * 0.03))) * uClarity * 0.9 * midtones;
   }
 
+  vec3 detail = uMaskCount > 0 ? color - straight(average(source, longSide * 0.03)) : vec3(0.0);
   color = applyLight(color);
+  if (uMaskCount > 0) color = applyMasks(color, point, detail);
   color = applyCurves(color);
   color = applyColor(color);
   color = applyHsl(color);
@@ -264,6 +329,7 @@ void main() {
   color = mix(color, uOverlayColor, uOverlayOpacity);
   color = applyVignette(color, uv);
   if (uGrain > 0.0) color += (hash(gl_FragCoord.xy) - 0.5) * uGrain * 0.22;
+  if (uMaskShown >= 0) color = mix(color, MASK_TINT, maskWeight(uMaskShown, point) * MASK_TINT_OPACITY);
 
   outColor = vec4(clamp(color, 0.0, 1.0), base.a);
 }

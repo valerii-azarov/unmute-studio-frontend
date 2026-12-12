@@ -1,0 +1,23 @@
+@use '../../styles/tokens' as *;
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: none;
+  touch-action: none;
+}
+
+.cursor {
+  position: absolute;
+  border: 1.5px solid $lime;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba($ink, 0.6);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  &[data-erasing='true'] {
+    border-style: dashed;
+    border-color: $paper;
+  }
+}

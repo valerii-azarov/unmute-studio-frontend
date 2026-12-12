@@ -21,6 +21,7 @@ const PLAN_FEATURES = [
   'layerNames',
   'profileGrid',
   'backgroundGradients',
+  'photoPro',
 ] as const;
 
 type PlanId = (typeof PLAN_IDS)[number];

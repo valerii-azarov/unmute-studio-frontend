@@ -27,7 +27,7 @@ const createRegion = (id: string, kind: RegionKind, crop: CropRect): PhotoRegion
   };
 };
 
-const moveRegion = (region: PhotoRegion, offset: Offset): PhotoRegion => ({
+const moveRegion = <T extends CropRect>(region: T, offset: Offset): T => ({
   ...region,
   x: clamp(region.x + offset.x, 0, 1 - region.width),
   y: clamp(region.y + offset.y, 0, 1 - region.height),
@@ -42,7 +42,7 @@ const resizeEdge = (start: number, end: number, moved: number, isStart: boolean)
   return { start, size: next - start };
 };
 
-const dragRegion = (region: PhotoRegion, handle: CropHandle, offset: Offset): PhotoRegion => {
+const dragRegion = <T extends CropRect>(region: T, handle: CropHandle, offset: Offset): T => {
   if (handle === 'move') return moveRegion(region, offset);
 
   const isLeft = handle === 'topLeft' || handle === 'bottomLeft';
@@ -54,7 +54,7 @@ const dragRegion = (region: PhotoRegion, handle: CropHandle, offset: Offset): Ph
   return { ...region, x: horizontal.start, width: horizontal.size, y: vertical.start, height: vertical.size };
 };
 
-const toDisplayRect = (region: PhotoRegion, crop: CropRect): CropRect => ({
+const toDisplayRect = (region: CropRect, crop: CropRect): CropRect => ({
   x: (region.x - crop.x) / crop.width,
   y: (region.y - crop.y) / crop.height,
   width: region.width / crop.width,

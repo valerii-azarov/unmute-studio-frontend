@@ -23,6 +23,7 @@ type PhotoPreviewOptions = {
   crop: CropRect;
   displaySize: PhotoSize;
   isOriginal: boolean;
+  shownMaskId: string | null;
   onHistogram?: (histogram: Histogram) => void;
 };
 
@@ -64,14 +65,14 @@ type PassOptions = PhotoPreviewOptions & {
 
 const renderPass = (options: PassOptions) => {
   const { canvas, originalRef, isSplit, decorRef, decorUnit, image, edits, crop, displaySize, isOriginal } = options;
-  const { isMoving, onHistogram } = options;
+  const { isMoving, onHistogram, shownMaskId } = options;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   const fullSide = Math.min(MAX_PREVIEW_SIDE, Math.max(displaySize.width, displaySize.height) * pixelRatio);
   const maxSide = isMoving ? Math.max(MOVING_MIN_SIDE, fullSide * MOVING_SCALE) : fullSide;
   const source = { width: image.naturalWidth, height: image.naturalHeight };
   const output = photoGeometryUtils.getOutputSize(source, edits, crop, maxSide);
 
-  photoRenderer.render({ source: image, edits, crop, output, target: canvas, isOriginal });
+  photoRenderer.render({ source: image, edits, crop, output, target: canvas, isOriginal, shownMaskId });
   const original = isSplit ? originalRef.current : null;
   if (original) photoRenderer.render({ source: image, edits, crop, output, target: original, isOriginal: true });
   if (isMoving) return;
@@ -101,6 +102,7 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
     crop,
     displaySize,
     isOriginal,
+    shownMaskId,
     onHistogram,
   } = options;
   const { width, height } = displaySize;
@@ -135,6 +137,7 @@ const usePhotoPreview = (options: PhotoPreviewOptions) => {
     width,
     height,
     isOriginal,
+    shownMaskId,
     onHistogram,
     optionsRef,
   ]);

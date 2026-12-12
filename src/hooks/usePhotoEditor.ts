@@ -36,6 +36,7 @@ import { useHistoryShortcuts } from './useHistoryShortcuts';
 import { usePhotoEditorShortcuts } from './usePhotoEditorShortcuts';
 import { useImageElement } from './useImageElement';
 import { usePhotoEditHistory } from './usePhotoEditHistory';
+import { usePhotoMasks } from './usePhotoMasks';
 
 type PhotoEditorOptions = {
   element: ImageElement;
@@ -63,6 +64,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
   const [activeRegionId, setActiveRegionId] = useState<string | null>(null);
   const straightenBaseRef = useRef<CropRect | null>(null);
   const { edits, preview, commit, apply } = history;
+  const masks = usePhotoMasks({ edits, preview, previewWith: history.previewWith, apply, commit });
   const source = image ? { width: image.naturalWidth, height: image.naturalHeight } : { width: 1, height: 1 };
   const view = photoGeometryUtils.getViewSize(source, edits.quarterTurns);
   const cropRatio = edits.aspect === 'free' ? null : photoGeometryUtils.getAspectRatio(edits.aspect, view);
@@ -215,7 +217,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
 
   const chooseTab = (nextTab: PhotoTab) => {
     if (access.canUsePhotoTab(nextTab)) setTab(nextTab);
-    else access.requestUpgrade('fullPhotoEditor');
+    else access.requestUpgrade(access.getPhotoTabFeature(nextTab));
   };
 
   usePhotoEditorShortcuts({
@@ -239,7 +241,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     canUndo: history.canUndo,
     canRedo: history.canRedo,
     canUseTab: access.canUsePhotoTab,
-    fullEditorPlan: access.getRequiredPlan('fullPhotoEditor'),
+    getTabPlan: (photoTab: PhotoTab) => access.getRequiredPlan(access.getPhotoTabFeature(photoTab)),
     chooseTab,
     setIsComparing,
     toggleSplitView,
@@ -267,6 +269,7 @@ const usePhotoEditor = ({ element, onDone, onCancel }: PhotoEditorOptions) => {
     changeFilterStrength,
     resetFilterStrength,
     applyStyle,
+    masks,
     activeRegion: edits.regions.find((region) => region.id === activeRegionId) ?? null,
     activeRegionId,
     setActiveRegionId,
