@@ -1,18 +1,18 @@
 import { useId } from 'react';
+import cutoutUrl from '../../assets/aiGuide/cutout.webp';
+import photoUrl from '../../assets/aiGuide/photo.webp';
 import { ui } from '../../content/ui';
 import type { AiGuideStep } from '../../content/types';
 import styles from './AiGuideIllustration.module.scss';
 
 const WIDTH = 160;
 const HEIGHT = 120;
-const SPLIT_X = 80;
+const SPLIT_X = 120;
+const KNOB_Y = 16;
+const WORD_X = 80;
+const WORD_Y = 46;
 const RADIUS = 10;
-const BLUR = 2.6;
-const HILLS = 'M0 78c22-14 40-18 62-10s38 4 56-8 30-8 42-2v62H0z';
-const GROUND = 'M0 96c40-6 100-6 160 0v24H0z';
-const HAIR = 'M63 57a17 17 0 0 1 34 0c-4-7-10-10-17-10s-13 3-17 10z';
-const BODY = 'M48 120c2-24 15-38 32-38s30 14 32 38z';
-const COLLAR = 'M72 84c2 5 5 7 8 7s6-2 8-7';
+const BLUR = 2.4;
 
 type AiGuideIllustrationProps = {
   step: AiGuideStep;
@@ -26,15 +26,8 @@ const AiGuideIllustration = ({ step }: AiGuideIllustrationProps) => {
   const isSplit = step !== 'front';
   const handleClass = step === 'backdrop' ? styles.handleLate : styles.handle;
 
-  const renderScene = (filter?: string) => (
-    <g filter={filter}>
-      <rect className={styles.sky} width={WIDTH} height={HEIGHT} />
-      <circle className={styles.sun} cx="122" cy="30" r="12" />
-      <path className={styles.hills} d={HILLS} />
-      <path className={styles.ground} d={GROUND} />
-      <rect className={styles.trunk} x="24" y="68" width="4" height="18" />
-      <circle className={styles.tree} cx="26" cy="62" r="12" />
-    </g>
+  const renderImage = (href: string, filter?: string) => (
+    <image href={href} width={WIDTH} height={HEIGHT} preserveAspectRatio="xMidYMid slice" filter={filter} />
   );
 
   return (
@@ -53,8 +46,8 @@ const AiGuideIllustration = ({ step }: AiGuideIllustrationProps) => {
         </filter>
       </defs>
       <g clipPath={`url(#${clipId})`}>
-        {renderScene()}
-        {step === 'backdrop' && <g className={styles.blurIn}>{renderScene(`url(#${blurId})`)}</g>}
+        {renderImage(photoUrl)}
+        {step === 'backdrop' && <g className={styles.blurIn}>{renderImage(photoUrl, `url(#${blurId})`)}</g>}
         {step === 'remove' && (
           <g className={styles.sweep}>
             <rect x={SPLIT_X} width={WIDTH - SPLIT_X} height={HEIGHT} fill={`url(#${patternId})`} />
@@ -67,7 +60,7 @@ const AiGuideIllustration = ({ step }: AiGuideIllustrationProps) => {
         )}
         {step === 'front' && (
           <g className={styles.rise}>
-            <text className={styles.word} x={SPLIT_X} y="84" textAnchor="middle">
+            <text className={styles.word} x={WORD_X} y={WORD_Y} textAnchor="middle">
               {ui.ai.guide.illustrationWord}
             </text>
           </g>
@@ -75,14 +68,14 @@ const AiGuideIllustration = ({ step }: AiGuideIllustrationProps) => {
         {isSplit && (
           <g className={handleClass}>
             <line className={styles.handleLine} x1={SPLIT_X} y1="0" x2={SPLIT_X} y2={HEIGHT} />
-            <circle className={styles.handleKnob} cx={SPLIT_X} cy="18" r="7" />
-            <path className={styles.handleArrows} d="M77 15l-3 3 3 3M83 15l3 3-3 3" />
+            <circle className={styles.handleKnob} cx={SPLIT_X} cy={KNOB_Y} r="7" />
+            <path
+              className={styles.handleArrows}
+              d={`M${SPLIT_X - 3} ${KNOB_Y - 3}l-3 3 3 3M${SPLIT_X + 3} ${KNOB_Y - 3}l3 3-3 3`}
+            />
           </g>
         )}
-        <path className={styles.body} d={BODY} />
-        <path className={styles.collar} d={COLLAR} />
-        <circle className={styles.head} cx={SPLIT_X} cy="56" r="16" />
-        <path className={styles.hair} d={HAIR} />
+        {renderImage(cutoutUrl)}
       </g>
       <rect className={styles.frame} x="0.5" y="0.5" width={WIDTH - 1} height={HEIGHT - 1} rx={RADIUS - 0.5} />
     </svg>

@@ -1453,7 +1453,7 @@ const ui = {
     guide: {
       title: 'Як працює ШІ',
       eyebrow: 'ШІ на пристрої',
-      illustrationWord: 'ТИ',
+      illustrationWord: 'E=mc²',
       steps: AI_GUIDE_STEPS,
       privacy: 'Фото не покидає твій пристрій: ШІ завантажується один раз і працює просто на телефоні.',
       limitsTitle: 'Прибрати фон на місяць',

@@ -8,30 +8,6 @@ $loop: 4800ms;
   height: auto;
 }
 
-.sky {
-  fill: #232327;
-}
-
-.sun {
-  fill: #55555a;
-}
-
-.hills {
-  fill: #2f2f34;
-}
-
-.ground {
-  fill: #1a1a1d;
-}
-
-.trunk {
-  fill: #3a3a3f;
-}
-
-.tree {
-  fill: #44444a;
-}
-
 .transparent {
   fill: $surface;
 }
@@ -48,27 +24,8 @@ $loop: 4800ms;
   fill: $lime;
   font-family: $font-display;
   font-weight: 800;
-  font-size: 64px;
+  font-size: 40px;
   letter-spacing: -0.05em;
-}
-
-.body {
-  fill: $paper;
-}
-
-.collar {
-  fill: none;
-  stroke: $grey-3;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.head {
-  fill: #c9c8c3;
-}
-
-.hair {
-  fill: $ink;
 }
 
 .handleLine {
@@ -131,7 +88,7 @@ $loop: 4800ms;
 @keyframes sweep {
   0%,
   12% {
-    transform: translateX(80px);
+    transform: translateX(40px);
   }
 
   45%,
@@ -140,14 +97,14 @@ $loop: 4800ms;
   }
 
   100% {
-    transform: translateX(80px);
+    transform: translateX(40px);
   }
 }
 
 @keyframes sweep-late {
   0%,
   35% {
-    transform: translateX(80px);
+    transform: translateX(40px);
   }
 
   60%,
@@ -156,7 +113,7 @@ $loop: 4800ms;
   }
 
   100% {
-    transform: translateX(80px);
+    transform: translateX(40px);
   }
 }
 
