@@ -28,6 +28,7 @@ import { useTransformerAttach } from '../../hooks/useTransformerAttach';
 import { useZoomShortcuts } from '../../hooks/useZoomShortcuts';
 import { HudTelemetry } from '../HudTelemetry/HudTelemetry';
 import { PageStrip } from '../PageStrip/PageStrip';
+import { designStageUtils } from './utils/designStageUtils';
 import { TextEditOverlay } from '../TextEditOverlay/TextEditOverlay';
 import { ZoomControl } from '../ZoomControl/ZoomControl';
 import styles from './DesignStage.module.scss';
@@ -109,6 +110,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
   const canvasView = useCanvasView({ boxRef, areaRef, page: { width, height } });
   const { view, box, area } = canvasView;
   const scale = view.scale;
+  const gridStyle = designStageUtils.getGridStyle(view);
   const pageStyle = { left: view.x, top: view.y, width: width * scale, height: height * scale };
   const controlStyle = { right: box.width - area.x - area.width, bottom: box.height - area.y - area.height };
   const palette = designTokens.getPalette(document);
@@ -210,6 +212,7 @@ const DesignStage = ({ stageRef, onDownloadPage }: DesignStageProps) => {
       <div
         ref={boxRef}
         className={boxClassName}
+        style={gridStyle}
         data-vt-viewport
         onDragOver={fileDrop.handleDragOver}
         onDragLeave={fileDrop.handleDragLeave}

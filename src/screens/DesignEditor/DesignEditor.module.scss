@@ -73,16 +73,11 @@ $properties-width: 320px;
   justify-content: center;
   min-height: 0;
   padding: 34px 16px 12px;
-  background:
-    url($hud-grid) center / 120px 120px,
-    $ink;
+  background: $ink;
 
   @media (min-width: $bp-desktop) {
     padding: 52px 48px 24px;
-    background:
-      url($hud-grid) center / 120px 120px,
-      url($grain),
-      $surface;
+    background: url($grain), $surface;
   }
 }
 
